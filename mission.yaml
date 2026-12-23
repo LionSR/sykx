@@ -157,6 +157,74 @@ tasks:
     why: The first local law for the SYK spectrum, a step towards level statistics.
     adds: The resolvent and the local density of levels in Lean.
 
+  # Chaos, wormholes and evaporation: a line of papers by Xiao-Liang Qi and coauthors. syk-coupled is one of them too.
+  # It ends at the open problem syk-radiation.
+  - id: syk-operator-size
+    title: Operator growth at finite temperature
+    kind: numerical
+    paper: arxiv/1810.11958
+    uses: [syk-basics]
+    summary: >-
+      Compute the distribution of operator sizes from the large-q formulas, and compare it with exact results at finite N.
+      Done when: Figures 7 to 9 are compared, and the difference at finite N is reported for q = 4 at least.
+    why: It solves the growth of operators at large q for every temperature. 185 citations.
+    adds: The size distribution of an operator, at large q and at finite N.
+  - id: syk-brownian
+    title: Chaos in the Brownian SYK model
+    kind: numerical
+    paper: arxiv/1908.00775
+    uses: [syk-basics]
+    summary: >-
+      The couplings change randomly in time. Use the permutation symmetry to compute out-of-time-order correlators and the
+      tripartite information.
+      Done when: every numerical figure is compared, with the largest N stated.
+    why: The averages are exact at finite N, for the correlators up to a million fermions. 97 citations.
+    adds: Couplings that change in time, and exact averages from the permutation symmetry.
+  - id: syk-chain
+    title: Energy diffusion and chaos in a chain
+    kind: numerical
+    paper: arxiv/1609.07832
+    uses: [syk-large-n]
+    summary: >-
+      Compute the diffusion constant D and the butterfly velocity v of a chain of SYK dots from the four-point function.
+      The paper gives formulas for strong coupling (Eqs. 4.10 and 5.9) and no numerical figures.
+      Done when: both are compared at several temperatures T, with the deviation from v^2 = 2 pi T D.
+    why: A solvable model where energy diffuses and chaos spreads at a finite speed. 456 citations.
+    adds: Chains of Majorana dots, and four-point functions at finite momentum.
+  - id: syk-coupled-spectrum
+    title: Coupled SYK at finite temperature
+    kind: numerical
+    paper: arxiv/2003.03916
+    uses: [syk-coupled]
+    summary: >-
+      Solve the equations of two coupled copies in real time. Find the energies and lifetimes of the lowest peaks on both sides
+      of the phase transition.
+      Done when: Figures 2 to 6 are compared, for q = 4 and q = 20.
+    why: It shows what happens to the particles of the eternal wormhole as the temperature rises. 35 citations.
+    adds: Spectral functions and lifetimes of coupled copies.
+  - id: syk-page-curve
+    title: Page curve and replica wormhole
+    kind: numerical
+    paper: arxiv/2003.13147
+    uses: [syk-ramp]
+    summary: >-
+      Couple two copies to a bath, and compute the second Rényi entropy in real time. Find the Page time, where one saddle point
+      takes over from the other.
+      Done when: every numerical figure is compared, including the information that reaches the bath.
+    why: A microscopic model where a replica wormhole stops the growth of the entropy. 94 citations.
+    adds: A bath, and Rényi entropies of a subsystem in real time.
+  - id: syk-evaporation
+    title: Blast freezing a black hole
+    kind: numerical
+    paper: arxiv/2609.28962
+    uses: [syk-operator-size, syk-coupled-spectrum, syk-page-curve]
+    summary: >-
+      A black hole is suddenly coupled to a larger, colder bath. Reproduce the correlators, the bulk geometry, the operator sizes
+      and the second Rényi entropy. The authors' code is public, so write your own solver before you read it.
+      Done when: Figures 2 to 5 are compared.
+    why: It combines operator size, coupled copies and replicas in one model of evaporation. New in September 2026.
+    adds: Couplings that are switched on in time, and the bulk geometry from two-point functions.
+
   # Experiments to match with theory. Their results go to Delphi as experiment reports.
   - id: syk-trapped-ions
     title: Sparse SYK with 24 Majoranas on trapped ions
@@ -217,3 +285,12 @@ tasks:
     summary: >-
       Prove that neighboring energy levels follow the random-matrix statistics of their symmetry class as N grows.
       Done when: there is a proof for q = 4 in at least one symmetry class.
+  - id: syk-radiation
+    title: Information in part of the radiation
+    kind: open problem
+    url: https://github.com/LionSR/sykx/blob/main/problems/syk-radiation.yaml
+    uses: [syk-evaporation]
+    summary: >-
+      In the model of syk-evaporation, compute the second Rényi entropy of a part of the fermions after the evaporation, and find
+      which parts are enough to recover an infalling fermion.
+      Done when: this is computed at large N for each size of the part, and someone else has reproduced it.
