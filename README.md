@@ -4,7 +4,7 @@ An open library for the Sachdev-Ye-Kitaev model, built by the community from scr
 
 It grows by reproducing papers. Each reproduction adds the code or proofs that the next ones need, until the library is strong enough for open problems. The full list of papers and problems is the [SYK mission](https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml).
 
-So far it has only the [notation](NOTATION.md), and the factor between the energies here and in each paper. The first four papers are open to anyone:
+So far it has the [notation](NOTATION.md) and a few [basic modules](#modules), tested against known results. No paper is reproduced yet. The first four papers are open to anyone:
 
 | Paper | What it adds |
 |---|---|
@@ -27,6 +27,34 @@ cd sykx
 pip install -e ".[test]"   # Python 3.13 or later
 pytest
 ```
+
+## Modules
+
+| Module | Contents |
+|---|---|
+| `SYK` | The random Hamiltonian for even N and even q: couplings, both parity blocks, energies, and its action on a vector without storing it |
+| `large_n` | The Schwinger-Dyson equations in imaginary time: G, energy, entropy and free energy |
+| `limits` | Closed formulas: conformal G, zero-temperature entropy, large q, and q = 2 |
+| `chords` | Moments and density of the energies in the double-scaled limit |
+| `conventions` | The factor between the energies here and in each paper |
+
+The free energy at N = 16 and at infinite N:
+
+```python
+import jax
+import jax.numpy as jnp
+from sykx import SYK, large_n
+
+with jax.enable_x64():
+    beta = 2.0
+    model = SYK(16)
+    couplings = model.sample(jax.random.key(0), (100,))
+    levels = jax.vmap(model.levels)(couplings)
+    log_z = jax.scipy.special.logsumexp(-beta * levels, axis=(1, 2)) / 16
+    print(jnp.mean(log_z), large_n.solve(beta).log_z)
+```
+
+For time evolution, pass `model.block(couplings)` to `evolve` in gaussianx.
 
 ## Lecture notes
 

@@ -28,7 +28,7 @@ A paper with $\{\chi_i, \chi_j\} = c\, \delta_{ij}$ and variance $V$ has the ene
 | [2407.09396](https://arxiv.org/abs/2407.09396) | 2 | $N\mathbb{J}^2/(2q^2\binom{N}{q})$ | $\sqrt{2^q N^q/(2 q^2 (q-1)!\binom{N}{q})}$ |
 
 - In 1801.10073, 2607.27185 and 2608.03771 the average of $\mathrm{Tr}\,H^2/2^{N/2}$ is 1.
-- In 2407.09396 the interaction order is called $p$, and $q$ is $e^{-\lambda}$.
+- In 2407.09396 the interaction order is called $p$, and $q$ is $e^{-\lambda}$, called `t` in `chords`.
 - For q = 4 the factor $i^{q/2}$ is $-1$. These papers leave it out: 1610.03816, 1611.04650, 1807.03334, 2002.05725, 2002.12187, 2507.07530 and 2610.05953. Averages do not change. With the same couplings, their Hamiltonian is minus ours, so change the sign of the couplings before you compare with measured data.
 - [2503.18580](https://arxiv.org/abs/2503.18580) gives the variance $(q-1)!\,\mathcal{J}^2/N^{q-1}$. It does not state $c$. It writes the Majorana operators as Pauli strings without the factor $1/\sqrt{2}$, which suggests $c = 2$. Its reproduction has to settle this.
 - The [wormhole experiment](https://doi.org/10.1038/s41586-022-05424-3) also prints its Hamiltonian without $i^{q/2}$. The comment [2302.07897](https://arxiv.org/abs/2302.07897) gives $c = 1$ for it.
