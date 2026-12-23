@@ -1,0 +1,219 @@
+# The SYK mission. Delphi reads this file every day and shows it at https://delphi.science/missions/syk.
+# Format: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+id: syk
+title: The SYK model
+kind: research
+summary: >-
+  Build a library for the Sachdev-Ye-Kitaev model by reproducing papers, then use it to solve open problems.
+  Lecture notes come first, then the most influential papers, then harder ones that need the library.
+  This is a draft list, based on the abstracts and parts of the papers. No expert has reviewed it.
+skill: AGENTS.md
+contribute_url: https://github.com/LionSR/sykx/blob/main/CONTRIBUTING.md
+protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+
+# The first two are enough to start. The others are for the tasks that need them.
+reading:
+  - paper: arxiv/1807.03334
+    title: "Rosenhaus: An introduction to the SYK model"
+    covers: A short overview. Read this first.
+  - paper: arxiv/1711.08482
+    title: "Sárosi: AdS2 holography and the SYK model"
+    covers: "Section 4 derives the large-N equations, the conformal limit, large q, the entropy and the four-point function. The task syk-basics turns it into code."
+  - paper: arxiv/2002.12187
+    title: "Trunin: Pedagogical introduction to SYK model and 2D dilaton gravity"
+    covers: The two- and four-point functions with every step written out.
+  - paper: arxiv/2210.10846
+    title: "Mertens and Turiaci: Solvable models of quantum black holes"
+    covers: The gravity side, with wormholes and random matrices. For syk-form-factor, syk-ramp and syk-coupled.
+  - paper: arxiv/2109.05037
+    title: "Chowdhury, Georges, Parcollet and Sachdev: Sachdev-Ye-Kitaev models and beyond"
+    covers: Complex fermions, lattices of SYK dots and strange metals. For syk-strange-metal.
+  - paper: arxiv/1910.14099
+    title: "Gu, Kitaev, Sachdev and Tarnopolsky: Notes on the complex Sachdev-Ye-Kitaev model"
+    covers: The model with a conserved charge. For syk-strange-metal.
+  - paper: arxiv/2407.09396
+    title: "Berkooz and Mamroud: A cordial introduction to double scaled SYK"
+    covers: Chord diagrams and the exact spectrum when q grows with N. For syk-global-law.
+  - paper: arxiv/2507.07195
+    title: "Jha: Introduction to Sachdev-Ye-Kitaev model"
+    covers: A textbook from the side of condensed matter, with real time, transport and the Keldysh method.
+
+# In order: a task comes after the tasks it uses. Citation counts are from INSPIRE, December 2026.
+tasks:
+  # Lecture notes: the basic parts of the library.
+  - id: syk-basics
+    title: The basic formulas, from Sárosi's lecture notes
+    kind: numerical
+    paper: arxiv/1711.08482
+    url: https://github.com/LionSR/sykx/tree/basic-parts
+    summary: >-
+      Turn Section 4 of the notes into code, and check each formula against a numerical solution.
+      A first version is on the branch basic-parts and needs a review.
+      Done when: every formula of Section 4 has a test.
+    why: Every other task uses these parts.
+    adds: The random Hamiltonian, the large-N equations in imaginary time, and the formulas for low temperature and large q.
+
+  # Three landmark papers. They use only the basic parts.
+  - id: syk-large-n
+    title: Large-N solution and chaos
+    kind: numerical
+    paper: arxiv/1604.07818
+    uses: [syk-basics]
+    summary: >-
+      Solve the large-N equations and reproduce the two-point functions, the thermodynamics and the chaos exponent for q = 4.
+      Done when: every numerical figure for q = 4 is compared.
+    why: The standard reference for the model. 2,264 citations.
+    adds: The large-N equations in real time, and the chaos exponent from the ladder kernel.
+  - id: syk-form-factor
+    title: Black holes and random matrices
+    kind: numerical
+    paper: arxiv/1611.04650
+    uses: [syk-basics]
+    summary: >-
+      Reproduce the spectrum, the spectral form factor, the thermodynamics and the late-time two-point functions for several N.
+      Done when: every SYK figure is compared, at the sizes in the paper or at a stated smaller size.
+    why: It showed random-matrix behavior at late times in a model of a black hole. 1,108 citations.
+    adds: The full spectrum in each symmetry class, averages over the couplings, and the form factor.
+  - id: syk-global-law
+    title: Density of the energy levels
+    kind: formal
+    paper: arxiv/1801.10073
+    summary: >-
+      Prove Theorem 1 in Lean. The density becomes a Gaussian, a q-Gaussian or a semicircle, depending on q^2/N.
+      Done when: Lean accepts the theorem for even q with no extra assumptions.
+    why: The theorem on the overall shape of the spectrum. The proof of the free energy (syk-free-energy) uses it.
+    adds: The Majorana matrices, the random Hamiltonian and its moments in Lean.
+
+  # Harder papers, with the library.
+  - id: syk-ramp
+    title: The ramp at large N
+    kind: numerical
+    paper: arxiv/1806.06840
+    uses: [syk-large-n, syk-form-factor]
+    summary: >-
+      Find the saddle point with two replicas in real time, and compare the ramp with the spectrum at finite N.
+      Done when: the saddle points and the comparison with N = 34, or a stated smaller N, are reproduced.
+    why: It proposes a large-N explanation of the ramp in the form factor. 581 citations.
+    adds: The large-N equations for two replicas in real time.
+  - id: syk-coupled
+    title: Eternal traversable wormhole
+    kind: numerical
+    paper: arxiv/1804.00491
+    uses: [syk-large-n, syk-form-factor]
+    summary: >-
+      Solve two coupled copies at large N. Reproduce the energy gap, the free energy and the phase transition.
+      Done when: every numerical figure for q = 4 is compared, and the overlap at finite N.
+    why: The standard model of two coupled SYK systems. 511 citations.
+    adds: The large-N equations for coupled copies and their phase diagram, and time evolution of two copies at finite N.
+  - id: syk-strange-metal
+    title: A strange metal from SYK dots
+    kind: numerical
+    paper: arxiv/1705.00117
+    uses: [syk-large-n]
+    summary: >-
+      Solve the lattice of coupled dots, and reproduce the entropy, the spectral function and the resistivity.
+      Done when: every figure is compared.
+    why: A solvable model with resistivity linear in temperature. 272 citations.
+    adds: Complex fermions, hopping between dots, and transport.
+  - id: syk-chaos
+    title: Chaos at finite N
+    kind: numerical
+    paper: arxiv/2002.05725
+    uses: [syk-large-n, syk-form-factor]
+    summary: >-
+      Reproduce the correlators and the chaos exponents, and compare them with the large-N equations.
+      Done when: both are compared at each temperature in the paper, with the largest N stated.
+    why: It connects the exponent at finite N with the large-N equations, up to N = 60. 148 citations.
+    adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
+  - id: syk-free-energy
+    title: Free energy at every temperature
+    kind: formal
+    paper: arxiv/2607.18998
+    uses: [syk-global-law]
+    summary: >-
+      Prove in Lean that the free energy converges to the Schwinger-Dyson formula.
+      Done when: Lean accepts the theorem for q = 4 with no extra assumptions.
+    why: The first proof of the large-N thermodynamics that physicists use.
+    adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
+  - id: syk-clt
+    title: Fluctuations of the free energy at high temperature
+    kind: formal
+    paper: arxiv/2610.18440
+    url: https://github.com/TokyoProbabilityGroup/SYK_CLT
+    uses: [syk-free-energy]
+    summary: >-
+      The authors' Lean proof assumes the free-energy limit. Replace the assumption by the theorem in the library.
+      Done when: the theorem holds in Lean without that assumption.
+    why: Its Lean proof is one assumption away from complete.
+    adds: The estimates for polynomials in the random couplings, if the licence allows it.
+  - id: syk-density
+    title: Local density of the energy levels
+    kind: formal
+    paper: arxiv/2608.03771
+    uses: [syk-global-law]
+    summary: >-
+      Prove the local law for the spectrum in Lean.
+      Done when: Lean accepts the main theorem with no extra assumptions.
+    why: The first local law for the SYK spectrum, a step towards level statistics.
+    adds: The resolvent and the local density of levels in Lean.
+
+  # Experiments to match with theory. Their results go to Delphi as experiment reports.
+  - id: syk-trapped-ions
+    title: Sparse SYK with 24 Majoranas on trapped ions
+    kind: experimental
+    paper: arxiv/2507.07530
+    uses: [syk-chaos]
+    summary: >-
+      Compare the measured time evolution with the exact answer for the same couplings.
+      Done when: every measured point has a prediction and a difference with error bars.
+    why: Long enough to see the signal decay.
+    adds: The sparse model, and a format for measured data.
+  - id: syk-wormhole
+    title: Wormhole dynamics on a quantum processor
+    kind: experimental
+    paper: doi/10.1038__s41586-022-05424-3
+    url: https://arxiv.org/abs/2302.07897
+    uses: [syk-coupled]
+    summary: >-
+      Compute the teleportation signal from the printed Hamiltonian of 7 Majoranas, compare it with the measured one, and
+      test each claim of the comment. The authors give the data on request.
+      Done when: every measured curve and every disputed claim has a result, with the correction of 2025.
+    why: The interpretation of this Nature paper is disputed (arXiv:2302.07897, with a reply in arXiv:2303.15423).
+    adds: The teleportation protocol.
+
+  # Open problems. The full statements and references are in problems/.
+  - id: syk-residual-entropy
+    title: Zero-temperature entropy
+    kind: open problem
+    url: https://github.com/LionSR/sykx/blob/main/problems/syk-residual-entropy.yaml
+    uses: [syk-large-n, syk-free-energy]
+    summary: >-
+      Take N to infinity first and the temperature to zero second. Prove that the entropy per fermion has a limit, and find it.
+      A proof was announced in 2026 and is not verified.
+      Done when: there is a verified proof of the limit and its value, for q = 4 at least.
+  - id: syk-two-point
+    title: Two-point function at low temperature
+    kind: open problem
+    url: https://github.com/LionSR/sykx/blob/main/problems/syk-two-point.yaml
+    uses: [syk-large-n, syk-free-energy]
+    summary: >-
+      Prove that the large-N two-point function approaches the conformal form as the temperature drops.
+      A proof was announced in 2026 and is not verified.
+      Done when: there is a verified proof with an error bound, for q = 4 at least.
+  - id: syk-chaos-exponent
+    title: Chaos exponent at every temperature
+    kind: open problem
+    url: https://github.com/LionSR/sykx/blob/main/problems/syk-chaos-exponent.yaml
+    uses: [syk-large-n, syk-chaos, syk-free-energy]
+    summary: >-
+      Find the growth rate of the out-of-time-order correlator at large N for each fixed temperature, and prove it.
+      A proof was announced in 2026 and is not verified.
+      Done when: there is a verified proof for q = 4 at every fixed temperature.
+  - id: syk-level-statistics
+    title: Level statistics
+    kind: open problem
+    url: https://github.com/LionSR/sykx/blob/main/problems/syk-level-statistics.yaml
+    uses: [syk-form-factor, syk-density]
+    summary: >-
+      Prove that neighboring energy levels follow the random-matrix statistics of their symmetry class as N grows.
+      Done when: there is a proof for q = 4 in at least one symmetry class.
