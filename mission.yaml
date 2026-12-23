@@ -179,7 +179,7 @@ tasks:
       test each claim of the comment. The authors give the data on request.
       Done when: every measured curve and every disputed claim has a result, with the correction of 2025.
     why: The interpretation of this Nature paper is disputed (arXiv:2302.07897, with a reply in arXiv:2303.15423).
-    adds: The teleportation protocol.
+    adds: The teleportation protocol of Gao and Jafferis (arXiv:1911.07416).
 
   # Open problems. The full statements and references are in problems/.
   - id: syk-residual-entropy
