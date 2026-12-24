@@ -203,7 +203,7 @@ checks:
 
   basics-misprints:
     task: syk-basics
-    refs: [Eqs. 88, 93, 145 to 148, 152, 158, 160 to 162, 165, 167, 169, 172, 184, 186 and 191, and the line after 155]
+    refs: [Eqs. 88, 93, 145 to 148, 152, 158, 160 to 162, 165, 167, 169, 172, 184 and 191, the line after 155, and the step from 184 to 186]
     needs: author
     target: Whether later versions or the author's notes correct them.
     baseline: Each has a test of the printed form that fails and a test of the corrected form that passes.

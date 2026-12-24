@@ -42,13 +42,13 @@ A module imports only from modules above it in this table. [test/test_layers.py]
 - **Two-point function.** $G(\tau) = \langle\psi(\tau)\psi(0)\rangle$, so $G(0^+) = 1/2$, G is antiperiodic, and $G(\beta - \tau) = G(\tau)$. $1/G(\omega) = -i\omega - \Sigma(\omega)$ and $\Sigma = G^{q-1}$.
 - **Traces and entropies.** log Z includes $2^{N/2}$. Entropies are in nats. Say whether a number is per fermion or total.
 - **Averages.** Say whether an average is of Z (annealed) or of log Z (quenched), and whether a correlator is connected. The order of the limits N → ∞ and T → 0 matters.
-- **Finite N.** For q = 4 the fourth cumulant of the energies is $-32(N-4)(N^2-11N+36)/(N(N-1)(N-2)(N-3))$, which is far from its limit −32/N for N below about 20. A polynomial in 1/N fitted to small N can miss the limit by more than its statistical error.
+- **Finite N.** For q = 4 the fourth cumulant of the energies is $-32(N-4)(N^2-11N+36)/(N(N-1)(N-2)(N-3))$, which is far from its limit −32/N for N below about 20. So an extrapolation from small N depends on the form of the fit. Try several forms and give their spread, not only the statistical error.
 - **Blocks.** The parity blocks share their levels for N mod 8 = 2 and 6 and q divisible by 4, and levels are doubly degenerate in each block for N mod 8 = 4 (`symmetry_class`). A histogram or a form factor has to count this.
 
 ## 3. Numerical rules
 
 - Use 64-bit numbers inside `with jax.enable_x64():`. Never call `jax.config.update` for it, and never choose a device in the library. Functions that need 64 bits call `_need_double()`.
-- An iterative solver returns its last change or its residual. Its caller checks it. A script stores it, or a flag, in the same row as the number.
+- An iterative solver returns its last change or its residual. Its caller checks it. Test it over the whole range that its docstring names, also at low temperature: a series or a plain iteration can diverge there. A script stores it, or a flag, in the same row as the number.
 - State the order of the error in the docstring of a solver, such as `(beta / points)**2`, and test it.
 - Write iterations with `jax.lax.while_loop` or `scan`, and use `jax.vmap` or `jax.lax.map` over samples, so that a program compiles once.
 - Give random numbers a key from the caller. A script writes its seeds to the table.
@@ -59,7 +59,7 @@ A module imports only from modules above it in this table. [test/test_layers.py]
 - Each test compares with something that does not use the code under test: an exact result, another method, or a printed number with its source in the test. [test/reference.py](test/reference.py) is a second solver of the large-N equations.
 - A tolerance comes from the size of the error that you expect. If a test fails, find out why. Do not raise the tolerance until it passes.
 - A formula that is wrong as printed gets a test marked `xfail(strict=True)` with the reason, and the corrected formula a test that passes.
-- Compare through the fixture `compare(ours, printed)` where the numbers belong in a ledger. `pytest --ledger FILE` writes them to a table.
+- Compare through the fixture `compare(ours, printed)` where the numbers belong in a ledger: first the reference, then the value of the formula. `pytest --ledger FILE` writes them to a table.
 - Mark a test `@pytest.mark.slow` if it takes more than about ten seconds.
 
 ## 5. Records, data and figures
