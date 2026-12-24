@@ -97,7 +97,7 @@ def test_evolution_with_gaussianx():
     assert np.allclose(size.size_distribution(blocks, True), evolved[0, 0], atol=1e-6)
 
 
-@pytest.mark.parametrize("n, q", [(12, 4), (10, 6)])
+@pytest.mark.parametrize("n, q", [(12, 4), (10, 6), (20, 4)])
 def test_early_growth(n, q):
     """At infinite temperature, the first commutator has size q - 1 and norm 4 t^2 sum_I J_I^2, with psi^2 = 1."""
     model, t = SYK(n, q), 1e-3

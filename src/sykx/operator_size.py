@@ -45,7 +45,8 @@ def size_distribution(blocks, fermionic: bool = False):
             c = c.reshape(-1, 2, 2**k)
             c = jnp.stack([c[:, 0] + c[:, 1], c[:, 0] - c[:, 1]], axis=1)
         # Undo the Jordan-Wigner strings. A flipped qubit has one Majorana operator, any other has none or two.
-        strings = sum(((jnp.bitwise_count(flip >> (k + 1)) & 1) << k) for k in range(qubits))
+        # bitwise_count returns 8 bits, too few to shift.
+        strings = sum((jnp.bitwise_count(flip >> (k + 1)).astype(int) & 1) << k for k in range(qubits))
         sizes = jnp.bitwise_count(flip) + 2 * jnp.bitwise_count((states ^ strings) & ~flip)
         return jnp.bincount(sizes, jnp.abs(c.ravel()) ** 2, length=2 * qubits + 1)
 
@@ -178,6 +179,7 @@ def solve_growth(
         g, _, count = state
         kernel = (free * dz) @ (g ** (q - 1) * dz)
         new = jnp.linalg.solve(jnp.eye(len(dz)) - kernel, free.astype(complex))
+        new = (new - new.T) / 2  # exact for Majorana operators; rounding errors break it and then grow
         return (g + new) / 2, jnp.abs(new - g).max(), count + 1
 
     def unfinished(state):
