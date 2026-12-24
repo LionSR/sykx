@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
+reproductions:
+  - paper: arxiv/1611.04650
+    version: v3
+    task: LionSR/sykx#syk-form-factor
+    kind: numerical
+    outcome: partial
+    coverage: >-
+      Figs. 1 to 15 at N = 10 to 30, with 6 samples at N = 30. The N = 32 and 34 of the paper are missing. The printed
+      formulas and numbers that apply at our sizes agree, except that Eq. 113, an approximate formula, is up to 2.4% off,
+      and that the 1/N part of the energy (Eq. 23) depends on an unstated fit range. The drawn curves could not be read.
+    library: https://github.com/LionSR/sykx/pull/2
+    compute: 2 CPU cores, 7 GB of memory, no GPU
+    runtime: "4 hours of wall time for the runs"
+    ai:
+      - model: Claude Opus 5.6 (claude-opus-5-6)
+        agent: Claude Code
+        did: Read the paper through a web reader, wrote the library code, the tests and the scripts, ran them, and wrote this record.
+    claims:
+      - target: Table in Section 3.1 and Appendix A, the random-matrix class and degeneracy for each N mod 8
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/gap_ratios.csv
+        limits: Agrees for N = 16 to 30. N = 32 and 34 were not computed. The gap ratio at N = 22 is 3.0 errors (0.0006) high.
+      - target: Fig. 1, plateau time of about 3e4 at N = 34 and beta = 5
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/time_fits.csv
+        limits: Extrapolated from N = 18, 22, 26 and 30 to 2.6(3)e4, and from all N to 2.0(6)e4. The curve could not be read.
+      - target: Fig. 2 and Eqs. 31, 36 and 44, the form factor of GUE matrices
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/gue_form_factor.nc
+        limits: Compared with the formulas, with 600 samples at L = 4096. The drawn curve could not be read.
+      - target: Fig. 3, gaps between levels
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/gaps.csv
+        limits: N = 30 with 6 samples, and N = 20, 24 and 28. N = 32 was not computed.
+      - target: Fig. 4 and Fig. 12, the form factor and its connected part
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/form_factor.nc
+        limits: >-
+          N = 16 to 30 with fewer samples than the paper. At beta = 0 and tJ > 100, Eq. 44 with the formula of each class
+          describes the ramp within 0.2% to 1.2% at N = 16 to 22. At beta = 5 it is up to 6% off at N = 22.
+      - target: Eq. 6 and Section 3.1, the plateau is 2/L, or 1/L for N mod 8 = 0, at beta = 0
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/comparison.csv
+        limits: N = 10 to 30.
+      - target: Fig. 5 and Eq. 22, the energy at infinite N
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/extrapolation.csv
+        limits: N = 16 to 30. Within 0.0005 J of Eq. 22 for T = 0.05 to 0.3 J.
+      - target: Eq. 20, the large-N coefficients e0 and c/2
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/large_n_low_temperature.csv
+        limits: From the large-N equations, not from finite N.
+      - target: Eq. 23, the 1/N part of the energy
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/extrapolation.csv
+        limits: >-
+          0.012 to 0.021 J above the printed fit for T = 0.1 to 0.3 J, and 0.015 J below it at T = 0.05 J. The coefficient
+          of T is 1.6 to 3.2, depending on the range of the fit, which the paper does not give.
+      - target: Fig. 6, the entropy at infinite N
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/extrapolation.csv
+        limits: N = 16 to 30. Within 0.002 of the large-N equations for T >= 0.1 J. Below 0.05 J the extrapolation fails.
+      - target: Fig. 7, the large-N estimate of the form factor
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/figure7.csv
+        limits: >-
+          At N = 26 to 30. The density of levels is our choice, because the paper does not give its own. The exact plateau is
+          1.9 times higher and the exact ramp 11 to 17 times.
+      - target: Section 7, the plateau of about 0.0075 at N = 18 and the rule for N mod 8
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/two_point_plateau.csv
+        limits: The value 0.00756 is at beta = 0, which we inferred. The rule holds for N = 14 to 26.
+      - target: Fig. 8 and Fig. 9, the two-point function
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/two_point.nc
+        limits: >-
+          The sample numbers of the paper for N = 14 to 22. N = 24 has 50 samples and 8 fermions, and N = 26 has 6 samples and
+          4 fermions. The drawn curves could not be read.
+      - target: Fig. 10 and Eq. 62, one sample and the correlation of |Z|^2 in time
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/autocorrelation.csv
+        limits: >-
+          One sample at N = 26 and 30 instead of 34. Eq. 62 holds within 0.6% at N = 16 and beta = 0, and within 1.6% at
+          beta = 2.5.
+      - target: Fig. 11 and Eq. 113, subleading saddle points for q = 4
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/saddles.csv
+        limits: >-
+          The formula is approximate, as the paper suspects: our values are +1.3% to +2.4% off for n = 0 to 4 and -0.3% for
+          n = 5. The paper says within a percent or so.
+      - target: Fig. 13 and Appendix H, the plateau time grows as exp(0.249(14) N) at beta = 5
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/time_fits.csv
+        limits: 0.231(19) for N = 10 to 30 instead of 34. The dip time has no printed number.
+      - target: Fig. 14, the height of the plateau against beta and N
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/plateau.csv
+        limits: N = 10 to 30. Printed values exist only at beta = 0.
+      - target: Fig. 15, the density of levels
+        outcome: partial
+        evidence: benchmarks/syk-form-factor/data/density.csv
+        limits: N = 10 to 30. Only the second and fourth moments have an independent reference.
+      - target: Appendix F, f_2 = 1/binomial(N, q)
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/trace_pairs.csv
+        limits: q = 4 and N = 10 to 20.
+      - target: Footnote 7, annealed and quenched averages differ by about a percent
+        outcome: reproduced
+        evidence: benchmarks/syk-form-factor/data/quenched.csv
+        limits: At most 0.9%, for N = 16 to 22 and beta = 1 and 5.
