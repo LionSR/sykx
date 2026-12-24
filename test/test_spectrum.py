@@ -38,7 +38,7 @@ def test_time_reversal(n):
         assert np.allclose(moved[::-1, ::-1], model.block(couplings, partner))
         square = signs[parity] * signs[partner][::-1]
         n_d = n // 2
-        assert np.all(square == (-1) ** (n_d * (n_d - 1) // 2))  # Eq. 74
+        assert np.all(square == (-1) ** (n_d * (n_d - 1) // 2))  # Eq. 70
 
 
 @pytest.mark.parametrize("n", [8, 16])

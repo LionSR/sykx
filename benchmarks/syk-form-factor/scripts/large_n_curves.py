@@ -1,8 +1,8 @@
 """Curves at infinite N for Figs. 5, 6 and 7. Nothing here uses the levels at finite N.
 
 - data/large_n.csv: energy, entropy and log Z per fermion from `sykx.large_n`, on the temperatures of reduce.py.
-- data/figure7.csv: the large-N estimate of g(t) at beta = 5 (Eqs. 44, 49), for N = 34 and for our largest N.
-- data/large_n_low_temperature.csv: the coefficients of Eq. 20 from our large-N energies.
+- data/figure7.csv: the large-N estimate of g(t) at beta = 5 (Eqs. 42, 47), for N = 34 and for our largest N.
+- data/large_n_low_temperature.csv: the coefficients of Eq. 19 from our large-N energies.
 
     python large_n_curves.py
 """
@@ -32,7 +32,7 @@ def solutions(betas):
 
 
 def low_temperature():
-    """e0, c/2 and c2 of E/N = e0 + (c/2) T^2 + c2 T^3 + ... (Eqs. 19 and 20), from fits to our large-N energies.
+    """e0, c/2 and c2 of E/N = e0 + (c/2) T^2 + c2 T^3 + ... (Eqs. 18 and 19), from fits to our large-N energies.
 
     The next power is T^3.77, from the operator dimension 3.77 that the paper quotes in footnote 14.
     """
@@ -47,7 +47,7 @@ def low_temperature():
 
 
 def figure7():
-    """Eq. 44 with the density of levels of the large-N entropy, and Eq. 49 for the slope.
+    """Eq. 42 with the density of levels of the large-N entropy, and Eq. 47 for the slope.
 
     rho(E) = exp(S(E)) / sqrt(2 pi d^2 log Z / d beta^2) is the inverse Laplace transform of Z at the saddle point. With
     this density the integral of rho exp(-beta E) returns the large-N Z(beta), without the factor from the Schwarzian,
@@ -56,7 +56,7 @@ def figure7():
     betas = np.concatenate([np.linspace(0.02, 2, 100), np.geomspace(2.05, 300, 200)])
     beta, _, energy, entropy = solutions(betas).T
     curvature = -np.gradient(energy, beta)  # (1/N) d^2 log Z / d beta^2
-    c = 2 * 0.198  # Eq. 20
+    c = 2 * 0.198  # Eq. 19
     times = np.geomspace(0.1, 1e6, 449)
     rows = []
     for n in FIGURE7_SIZES:
@@ -75,7 +75,7 @@ def figure7():
         b = FIGURE7_BETA
         slope = b**3 / (b**2 + times**2) ** 1.5 * np.exp(-c * n * times**2 / (b * (b**2 + times**2)))
         rows += [(n, t, s, r) for t, s, r in zip(times, slope, np.asarray(ramp) / norm**2, strict=True)]
-    write_csv("figure7.csv", ["N", "time", "slope_eq49", "ramp_eq44"], rows)
+    write_csv("figure7.csv", ["N", "time", "slope_eq47", "ramp_eq42"], rows)
 
 
 if __name__ == "__main__":

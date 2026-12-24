@@ -1,4 +1,4 @@
-size,samples,window,time,connected,error,eq36
+size,samples,window,time,connected,error,eq35
 1024,2000,0.1,20.48,3.18504e-06,5.34e-08,3.10849e-06
 1024,2000,0.1,22.9847,3.55736e-06,6.62e-08,3.48866e-06
 1024,2000,0.1,25.7957,3.97283e-06,8.16e-08,3.91532e-06

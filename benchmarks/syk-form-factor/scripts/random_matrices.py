@@ -1,4 +1,4 @@
-"""Gaussian random matrices: the form factor of Fig. 2, Eq. 36, and the gaps between levels for Fig. 3.
+"""Gaussian random matrices: the form factor of Fig. 2, Eq. 35, and the gaps between levels for Fig. 3.
 
 The levels come from random tridiagonal matrices, so nothing here uses the SYK Hamiltonian.
 
@@ -27,7 +27,7 @@ def figure2():
     rng = np.random.default_rng(2)
     parts = [moments(spectrum.random_matrix_levels("GUE", SIZE, PER_GROUP, rng), betas, times) for _ in range(GROUPS)]
     result = form_factor(Moments(*(jnp.stack(x) for x in zip(*parts, strict=True))))
-    # Eqs. 30, 31 and 44 with the semicircle, integrated on a grid in energy.
+    # Eqs. 29, 30 and 42 with the semicircle, integrated on a grid in energy.
     energy = np.linspace(-2, 2, 40001)
     density = SIZE * np.sqrt(4 - energy**2) / (2 * np.pi)
     step = energy[1] - energy[0]
@@ -42,7 +42,7 @@ def figure2():
     variables |= {
         f"{name}_error": (("beta", "time"), np.asarray(getattr(result, f"{name}_error"))) for name in variables
     }
-    variables |= {"eq44_slope": (("beta", "time"), slope), "eq44_ramp": (("beta", "time"), ramp)}
+    variables |= {"eq42_slope": (("beta", "time"), slope), "eq42_ramp": (("beta", "time"), ramp)}
     variables["plateau"] = ("beta", np.asarray(result.plateau))
     attrs = {"matrix": "GUE, density sqrt(4 - x^2) / (2 pi)", "size": SIZE, "samples": GROUPS * PER_GROUP, "seed": 2}
     data = xr.Dataset(variables, {"beta": betas, "time": times}, attrs)
@@ -50,9 +50,9 @@ def figure2():
 
 
 def window():
-    """Eq. 36, which holds for levels near the center: weights exp(-E^2 / 2 w^2) select them, with w = 0.1.
+    """Eq. 35, which holds for levels near the center: weights exp(-E^2 / 2 w^2) select them, with w = 0.1.
 
-    Eq. 44 then gives g_c = integral of f(E)^2 min(t / 2 pi, rho(E)). Divided by L^2 times the integral of f^2, this is
+    Eq. 42 then gives g_c = integral of f(E)^2 min(t / 2 pi, rho(E)). Divided by L^2 times the integral of f^2, this is
     t / (2 pi L^2) before t = 2 L and 1 / (pi L) after it, up to the change of the density inside the window.
     """
     width, samples = 0.1, 2000
@@ -67,7 +67,7 @@ def window():
     connected = parts / (size**2 * np.sqrt(np.pi) * width)
     exact = np.where(times < 2 * size, times / (2 * np.pi * size**2), 1 / (np.pi * size))
     with open(DATA / "gue_window.csv", "w") as f:
-        f.write("size,samples,window,time,connected,error,eq36\n")
+        f.write("size,samples,window,time,connected,error,eq35\n")
         f.writelines(
             f"{size},{samples},{width},{t:.6g},{g:.6g},{e:.3g},{x:.6g}\n"
             for t, g, e, x in zip(times, connected.mean(0), connected.std(0) / np.sqrt(groups), exact, strict=True)

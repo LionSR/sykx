@@ -1,6 +1,6 @@
 """Subleading saddle points of the large-N action (Appendix D, Fig. 11).
 
-For q = 2 the equations decouple in frequency, and each frequency has the solutions G+ and G- (Eq. 110). The usual saddle
+For q = 2 the equations decouple in frequency, and each frequency has the solutions G+ and G- (Eq. 105). The usual saddle
 has G+ everywhere. G- at the frequencies n and -n-1 gives a subleading one. As in the paper, the solution is followed to
 q = 4 by raising q slowly. The paper iterates the Schwinger-Dyson equations at each q. We use Newton steps.
 
@@ -35,7 +35,7 @@ class Grid:
 
 
 def flipped_start(grid, flipped):
-    """The solution for q = 2 and J = 1 with G- at the given n and at -n-1 (Eq. 110)."""
+    """The solution for q = 2 and J = 1 with G- at the given n and at -n-1 (Eq. 105)."""
     sign = np.where(np.isin(grid.n, flipped) | np.isin(-grid.n - 1, flipped), -1, 1)
     return 1j * (-grid.omega + sign * np.sign(grid.omega) * np.sqrt(grid.omega**2 + 4)) / 2
 
@@ -77,7 +77,7 @@ def newton(grid, g, q, tolerance, steps=30):
 
 
 def action(grid, g, q):
-    """The real part of -I/N from Eq. 17, up to the constant log(2)/2. Each G- adds i pi/2, which is left out."""
+    """The real part of -I/N from Eq. 16, up to the constant log(2)/2. Each G- adds i pi/2, which is left out."""
     sigma, time = self_energy(grid, g, q)
     logs = np.log(np.abs(1 - 1j * sigma / grid.omega)).sum() / 2
     return logs - grid.beta**2 * (1 - 1 / q) * np.mean(np.abs(time) ** q) / 2
@@ -123,20 +123,20 @@ def main():
             gaps = [action(grid, a, q) - action(grid, b, q) for a, b, q in zip(standard, saddle, (2, 4), strict=False)]
             w = np.pi * (2 * np.array(flipped) + 1) / beta
             root = np.sqrt(1 + 4 / w**2)
-            eq111 = np.sum(np.log((root + 1) / (root - 1)) + w * np.sqrt(4 + w**2) / 2)
-            eq113 = np.sum((np.array(flipped) + 1) / 2)
+            eq106 = np.sum(np.log((root + 1) / (root - 1)) + w * np.sqrt(4 + w**2) / 2)
+            eq108 = np.sum((np.array(flipped) + 1) / 2)
             # The number of frequencies where the q = 4 solution still has the sign of G-.
             count = int(np.sum(saddle[1].imag * grid.omega < 0)) // 2
-            rows.append((beta, "+".join(map(str, flipped)), gaps[0], eq111, gaps[1], eq113, saddle[2], count))
+            rows.append((beta, "+".join(map(str, flipped)), gaps[0], eq106, gaps[1], eq108, saddle[2], count))
             print(rows[-1], flush=True)
-    # Eq. 113 holds up to O(1 / (beta J)): a parabola in 1 / (beta J) through the three largest beta.
+    # Eq. 108 holds up to O(1 / (beta J)): a parabola in 1 / (beta J) through the three largest beta.
     for n in range(8):
         found = [(1 / row[0], row[4], row[2]) for row in rows if row[1] == str(n)][-3:]
         x, q4, q2 = np.array(found).T
         rows.append((np.inf, str(n), np.polyfit(x, q2, 2)[2], 0.0, np.polyfit(x, q4, 2)[2], (n + 1) / 2, np.nan, 1))
         print(rows[-1])
     with open(DATA / "saddles.csv", "w") as f:
-        f.write("beta_J,flipped,gap_q2,gap_q2_eq111,gap_q4,gap_q4_eq113,residual_q4,negative_pairs_q4\n")
+        f.write("beta_J,flipped,gap_q2,gap_q2_eq106,gap_q4,gap_q4_eq108,residual_q4,negative_pairs_q4\n")
         f.writelines(",".join(x if isinstance(x, str) else f"{x:.8g}" for x in row) + "\n" for row in rows)
     with open(DATA / "saddle_curves.csv", "w") as f:
         f.write("q,saddle,tau_over_beta,g\n")

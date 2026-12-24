@@ -1,10 +1,10 @@
 """Claims that need the levels of many samples at once (Sections 3 and 8, and Appendix F).
 
-- data/autocorrelation.csv: the connected correlation of |Z(beta, t)|^2 at two late times (Eq. 59) against
-  <Z(2 beta)>^2 g(dt; 2 beta) (Eq. 62), for the smallest N mod 8 = 0 where no level is degenerate, and for N mod 8 = 2.
-- data/ramp.csv: the connected form factor against Eq. 44 for each ensemble, with the density of separate samples.
+- data/autocorrelation.csv: the connected correlation of |Z(beta, t)|^2 at two late times (Eq. 56) against
+  <Z(2 beta)>^2 g(dt; 2 beta) (Eq. 58), for the smallest N mod 8 = 0 where no level is degenerate, and for N mod 8 = 2.
+- data/ramp.csv: the connected form factor against Eq. 42 for each ensemble, with the density of separate samples.
 - data/quenched.csv: the average of |Z(beta, t)|^2 / Z(beta)^2 against the ratio of averages (footnote 7).
-- data/trace_pairs.csv: F(2,2) - 1 (Eq. 122) against 2 f_2 = 2 / binomial(N, 4), and f_k from its two forms.
+- data/trace_pairs.csv: F(2,2) - 1 (Eq. 117) against 2 f_2 = 2 / binomial(N, 4), and f_k from its two forms.
 
     python correlation_tests.py
 """
@@ -18,7 +18,7 @@ from levels import load
 from reduce import TIMES, jackknife, write_csv
 
 from sykx import symmetry_class
-from sykx.form_factor import Moments, form_factor, moments, partition_function, ramp_and_plateau
+from sykx.form_factor import moments, partition_function, ramp_and_plateau
 from sykx.spectrum import DYSON, sectors
 
 
@@ -31,49 +31,67 @@ def autocorrelation(n, samples, beta, groups=20):
     square = np.empty((groups, len(shifts), len(late)))
     product_mean = np.empty_like(square)
     double = np.empty((groups, len(shifts)))
+    fourth = np.empty(groups)
     for k, part in enumerate(np.split(levels, groups)):
         z = np.abs(partition_function(part, np.array([beta]), (late + shifts[:, None]).ravel(), degeneracy)[:, 0]) ** 2
         z = np.asarray(z).reshape(len(part), len(shifts), len(late))
         square[k], product_mean[k] = z.mean(0), (z * z[:, :1]).mean(0)
         exact = np.asarray(partition_function(part, np.array([2 * beta]), shifts, degeneracy))[:, 0]
         double[k] = np.mean(np.abs(exact) ** 2, 0)
+        fourth[k] = np.mean(np.asarray(partition_function(part, np.array([4 * beta]), np.zeros(1), degeneracy)).real)
 
-    def statistic(a, b, c):
-        left = np.mean(b - a * a[:1], axis=1)  # Eq. 59, averaged over the late times
-        return np.stack([left, c, left / c])
+    def statistic(a, b, c, z):
+        left = np.mean(b - a * a[:1], axis=1)  # Eq. 56, averaged over the late times
+        # Pairs of equal levels are counted twice in Eq. 58. Without them, and with the degeneracy d of every level:
+        full = degeneracy**2 * c - degeneracy**3 * z
+        return np.stack([left, c, left / c, full, left - full])
 
-    best, error = jackknife([square, product_mean, double], statistic)
-    return [(n, samples, beta, dt, *best[:, i], error[2, i]) for i, dt in enumerate(shifts)]
+    best, error = jackknife([square, product_mean, double, fourth], statistic)
+    return [(n, samples, beta, dt, *best[:3, i], error[2, i], *best[3:, i], error[4, i]) for i, dt in enumerate(shifts)]
 
 
 def ramps(n, samples, groups=20):
-    """The connected form factor over Eq. 44 for the ensemble of N, and for the two other ensembles.
+    """The connected form factor over Eq. 42 for the ensemble of N, and for the two other ensembles.
 
-    The density of levels in Eq. 44 comes from the first half of the samples, and g_c from the second half.
+    The density of levels in Eq. 42 comes from the first half of the samples, and g_c from the second half. Both are
+    averaged over 16 bins in time. The errors come from leaving out groups of samples in each half.
     """
     blocks, degeneracy = sectors(n)
+    half = samples // 2 // groups * groups
     levels = load(n, samples)
-    first, second = levels[: samples // 2], levels[samples // 2 :].reshape(samples // 2, -1)
+    first, second = levels[:half], levels[half : 2 * half].reshape(half, -1)
     edges = np.linspace(-0.12 * n, 0.12 * n, 1201)
     energy, step = (edges[1:] + edges[:-1]) / 2, edges[1] - edges[0]
-    density = np.histogram(first, edges)[0] / (len(first) * blocks * step)
+    density = [np.histogram(x, edges)[0] / (len(x) * blocks * step) for x in np.split(first, groups)]
     betas, times = np.array([0.0, 1.0, 5.0]), TIMES[TIMES > 10]
-    parts = [moments(x, betas, times, degeneracy) for x in np.split(second[: len(second) // groups * groups], groups)]
-    result = form_factor(Moments(*(np.stack(x) for x in zip(*parts, strict=True))), degeneracy)
-    norm = np.mean([x.norm for x in parts], axis=0)
+    parts = [moments(x, betas, times, degeneracy) for x in np.split(second, groups)]
+    square, amplitude = (np.stack([np.asarray(getattr(x, name)) for x in parts]) for name in ("square", "amplitude"))
+    ends = np.geomspace(30, 3e5, 17)
+    bins = [(times >= low) & (times < high) for low, high in pairwise(ends)]
+
+    def binned(values):
+        return np.array([np.mean(values[..., inside], axis=-1) for inside in bins])
+
     rows = []
     for i, beta in enumerate(betas):
+        connected, error = jackknife(
+            [square[:, i], amplitude[:, i]], lambda s, a: binned(s - np.abs(a) ** 2) * half / (half - 1)
+        )
         exact = {
-            name: np.asarray(ramp_and_plateau(times, beta, energy, density, name, blocks, degeneracy)) / norm[i] ** 2
+            name: jackknife(
+                [np.array(density)],
+                lambda d, name=name, beta=beta: binned(
+                    np.asarray(ramp_and_plateau(times, beta, energy, d, name, blocks, degeneracy))
+                ),
+            )
             for name in DYSON
         }
-        # The error is the scatter over the 64 times in a bin, over the square root of 64.
-        for low, high in pairwise(np.geomspace(30, 3e5, 17)):
-            inside = (times >= low) & (times < high)
-            connected = result.connected[i][inside]
-            ratios = [float(np.mean(connected) / np.mean(exact[name][inside])) for name in DYSON]
-            own = np.asarray(connected / exact[symmetry_class(n)][inside])
-            rows.append((n, samples, beta, np.sqrt(low * high), *ratios, own.mean(), own.std() / np.sqrt(len(own))))
+        own, own_error = exact[symmetry_class(n)]
+        ratio = connected / own
+        total = ratio * np.hypot(error / connected, own_error / own)
+        others = [connected / exact[name][0] for name in DYSON]
+        for k, (low, high) in enumerate(pairwise(ends)):
+            rows.append((n, 2 * half, beta, np.sqrt(low * high), *(x[k] for x in others), ratio[k], total[k]))
     return rows
 
 
@@ -122,7 +140,19 @@ if __name__ == "__main__":
     with jax.enable_x64():
         rows = autocorrelation(16, 20000, 0.0) + autocorrelation(16, 20000, 2.5)
         rows += autocorrelation(18, 10000, 0.0) + autocorrelation(18, 10000, 2.5)
-        header = ["N", "samples", "beta", "dt", "h_eq59", "square_2beta", "ratio", "ratio_error"]
+        header = [
+            "N",
+            "samples",
+            "beta",
+            "dt",
+            "h_eq56",
+            "square_2beta",
+            "ratio",
+            "ratio_error",
+            "full",
+            "h_minus_full",
+            "error",
+        ]
         write_csv("autocorrelation.csv", header, rows)
         rows = [
             row

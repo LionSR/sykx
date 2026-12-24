@@ -31,6 +31,10 @@ def smooth(values, width=17):
     return np.apply_along_axis(lambda x: np.convolve(x, kernel, "same"), -1, values) / weight
 
 
+def error_of_mean(values):
+    return np.std(values, axis=0, ddof=1) / np.sqrt(len(values))
+
+
 def dip(g):
     """The time of the smallest g, and the first and last time with g < 1.04 times the smallest (Appendix H)."""
     near = TIMES[g < 1.04 * g.min()]
@@ -126,14 +130,14 @@ def reduce(n):
 
     out["density"] = np.histogram(levels / n, EDGES)[0] / levels.size / np.diff(EDGES)
     ground = levels.min(1)
-    out["ground"] = np.array([ground.mean(), ground.std() / np.sqrt(len(ground)), ground.std()]) / n
+    out["ground"] = np.array([ground.mean(), error_of_mean(ground), ground.std(ddof=1)]) / n
     tr = [np.mean(levels**k, axis=1) for k in (2, 4)]
-    out["moments"] = np.array([[x.mean(), x.std() / np.sqrt(len(x))] for x in tr])
+    out["moments"] = np.array([[x.mean(), error_of_mean(x)] for x in tr])
     if n >= 16:
         some = raw[:2000]
         gaps = np.diff(spectrum.middle(spectrum.unfold(some), 0.8), axis=-1)
         histogram = np.stack([np.histogram(x, BINS)[0] for x in gaps]) / gaps[0].size / np.diff(BINS)
-        out["gaps"] = np.stack([histogram.mean(0), histogram.std(0) / np.sqrt(len(some))])
+        out["gaps"] = np.stack([histogram.mean(0), error_of_mean(histogram)])
     (RUNS / "reduced").mkdir(exist_ok=True)
     np.savez(RUNS / "reduced" / f"N{n}.npz", samples=len(levels), degeneracy=degeneracy, groups=count, **out)
     print(f"N = {n}: {len(levels)} samples in {count} groups", flush=True)
@@ -211,7 +215,7 @@ def collect():
     for n, _ in big:
         parts = np.array_split(load(n), 20) if n < 26 else [load(n)]
         ratios = np.concatenate([spectrum.gap_ratios(spectrum.middle(x)).mean(axis=(1, 2)) for x in parts])
-        rows.append((n, len(ratios), ratios.mean(), ratios.std() / np.sqrt(len(ratios))))
+        rows.append((n, len(ratios), ratios.mean(), error_of_mean(ratios)))
     write_csv("gap_ratios.csv", ["N", "samples", "ratio", "error"], rows)
     middle = (BINS[1:] + BINS[:-1]) / 2
     write_csv(

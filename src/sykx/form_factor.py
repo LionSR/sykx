@@ -1,6 +1,6 @@
 r"""The spectral form factor and the two-point function at late times, from all levels of many samples.
 
-With $Z(\beta, t) = \mathrm{Tr}\, e^{-\beta H - iHt}$ and an average over the couplings (Eqs. 11 to 13 of arXiv:1611.04650),
+With $Z(\beta, t) = \mathrm{Tr}\, e^{-\beta H - iHt}$ and an average over the couplings (Eqs. 10 to 12 of arXiv:1611.04650),
 
 $$g = \frac{\langle |Z(\beta,t)|^2 \rangle}{\langle Z(\beta) \rangle^2}, \qquad
 g_d = \frac{|\langle Z(\beta,t) \rangle|^2}{\langle Z(\beta) \rangle^2}, \qquad g_c = g - g_d.$$
@@ -111,7 +111,7 @@ def random_matrix_form_factor(tau, ensemble: str):
 def ramp_and_plateau(times, beta: float, energy, density, ensemble: str, blocks: int = 1, degeneracy: int = 1):
     r"""$\langle |Z(\beta, t)|^2 \rangle_c$ if the levels near each energy follow a random-matrix ensemble.
 
-    This is the second term of Eq. 44 of arXiv:1611.04650 for any ensemble,
+    This is the second term of Eq. 42 of arXiv:1611.04650 for any ensemble,
     $b\,d^2 \int dE\, e^{-2\beta E} \rho(E) K(t/2\pi\rho(E))$ for b independent blocks and degeneracy d.
     `density` is the number of distinct levels of one block per unit of energy, on the uniform grid `energy`.
     """
@@ -150,7 +150,7 @@ def matrix_elements(model: SYK, couplings, fermions=None, eigh=np.linalg.eigh) -
 def two_point(elements: Elements, betas, times):
     r"""$\frac{1}{N}\sum_i \mathrm{Tr}[e^{-\beta H} \psi_i(t) \psi_i]$ with shape (betas, times), for one sample.
 
-    Average it over samples and divide by the average of $Z(\beta)$ to get G(t) (Eq. 51 of arXiv:1611.04650). At t = 0 it
+    Average it over samples and divide by the average of $Z(\beta)$ to get G(t) (Eq. 49 of arXiv:1611.04650). At t = 0 it
     is $Z(\beta)/2$.
     """
     _need_double()
@@ -167,7 +167,7 @@ def two_point(elements: Elements, betas, times):
 
 
 def two_point_plateau(elements: Elements, betas, tolerance: float = 1e-9) -> np.ndarray:
-    r"""The average of `two_point` over all times, from pairs of states with equal energy (Eq. 52 of arXiv:1611.04650)."""
+    r"""The average of `two_point` over all times, from pairs of states with equal energy (Eq. 50 of arXiv:1611.04650)."""
     even, odd, square = (np.asarray(x) for x in elements)
     first, last = np.searchsorted(odd, even - tolerance), np.searchsorted(odd, even + tolerance)
     equal = np.array([row[a:b].sum() for row, a, b in zip(square, first, last, strict=True)])

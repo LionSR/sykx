@@ -1,16 +1,16 @@
 target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
-"Mean gap ratio at N = 16 (GOE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5307,0.530841,0.0001411,0.000123989,,"50000 samples, middle half of each block","our random matrices give 0.5306 +- 0.0002"
-"Mean gap ratio at N = 18 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599587,-1.341e-05,0.000127401,,"40000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
-"Mean gap ratio at N = 20 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.674255,-0.00014494,0.000206067,,"6000 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
-"Mean gap ratio at N = 22 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.600204,0.00060382,0.000200248,,"4000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
-"Mean gap ratio at N = 24 (GOE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5307,0.53092,0.00021965,0.000242916,,"800 samples, middle half of each block","our random matrices give 0.5306 +- 0.0002"
-"Mean gap ratio at N = 26 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.600574,0.00097367,0.00044947,,"200 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
-"Mean gap ratio at N = 28 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.673038,-0.00136216,0.000643862,,"20 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
-"Mean gap ratio at N = 30 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599666,6.613e-05,0.00120963,,"6 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
-"Fig. 3: P(s) minus random matrices, largest bin, N = 20 (GSE)","Fig. 3 and text: excellent agreement",0,-0.0186776,-0.0186776,0.0100973,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 0.77 errors^2 over 39 bins, at s = 1.125"
-"Fig. 3: P(s) minus random matrices, largest bin, N = 24 (GOE)","Fig. 3 and text: excellent agreement",0,-0.0161195,-0.0161195,0.00718332,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.32 errors^2 over 57 bins, at s = 1.025"
-"Fig. 3: P(s) minus random matrices, largest bin, N = 28 (GSE)","Fig. 3 and text: excellent agreement",0,-0.0303516,-0.0303516,0.0164437,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.13 errors^2 over 39 bins, at s = 0.875"
-"Fig. 3: P(s) minus random matrices, largest bin, N = 30 (GUE)","Fig. 3 and text: excellent agreement",0,-0.0360942,-0.0360942,0.0167777,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.52 errors^2 over 48 bins, at s = 0.975"
+"Mean gap ratio at N = 16 (GOE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5307,0.530841,0.0001411,0.00012399,,"50000 samples, middle half of each block","our random matrices give 0.5306 +- 0.0002"
+"Mean gap ratio at N = 18 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599587,-1.341e-05,0.000127402,,"40000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
+"Mean gap ratio at N = 20 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.674255,-0.00014494,0.000206084,,"6000 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
+"Mean gap ratio at N = 22 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.600204,0.00060382,0.000200273,,"4000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
+"Mean gap ratio at N = 24 (GOE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5307,0.53092,0.00021965,0.000243068,,"800 samples, middle half of each block","our random matrices give 0.5306 +- 0.0002"
+"Mean gap ratio at N = 26 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.600574,0.00097367,0.000450598,,"200 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
+"Mean gap ratio at N = 28 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.673038,-0.00136216,0.000660589,,"20 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
+"Mean gap ratio at N = 30 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599666,6.613e-05,0.00132508,,"6 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
+"Fig. 3: P(s) minus random matrices, largest bin, N = 20 (GSE)","Fig. 3 and text: excellent agreement",0,-0.0186776,-0.0186776,0.0100979,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 0.77 errors^2 over 39 bins, at s = 1.125"
+"Fig. 3: P(s) minus random matrices, largest bin, N = 24 (GOE)","Fig. 3 and text: excellent agreement",0,-0.0161195,-0.0161195,0.00718377,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.32 errors^2 over 57 bins, at s = 1.025"
+"Fig. 3: P(s) minus random matrices, largest bin, N = 28 (GSE)","Fig. 3 and text: excellent agreement",0,-0.0303516,-0.0303516,0.0167896,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.09 errors^2 over 39 bins, at s = 0.875"
+"Fig. 3: P(s) minus random matrices, largest bin, N = 30 (GUE)","Fig. 3 and text: excellent agreement",0,-0.0360942,-0.0360942,0.0180449,,"bins of 0.05 with P > 0.01, matrices with L = 2048","mean square deviation 1.35 errors^2 over 48 bins, at s = 0.975"
 "Plateau of g at N = 10, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",0.0625,0.0624968,-3.18885e-06,1.00485e-05,,"200000 samples, 3e5 < tJ < 1e6",
 "Plateau of g at N = 12, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",0.03125,0.0312607,1.06879e-05,8.16221e-06,,"100000 samples, 3e5 < tJ < 1e6",
 "Plateau of g at N = 14, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",0.015625,0.0156323,7.26245e-06,3.78513e-06,,"100000 samples, 3e5 < tJ < 1e6",
@@ -22,24 +22,24 @@ target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
 "Plateau of g at N = 26, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",0.000244141,0.000244808,6.66885e-07,1.4795e-06,,"200 samples, 3e5 < tJ < 1e6",
 "Plateau of g at N = 28, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",0.00012207,0.000121909,-1.61381e-07,2.23614e-06,,"20 samples, 3e5 < tJ < 1e6",
 "Plateau of g at N = 30, beta = 0","Sec. 3.1: 2/L, or 1/L for N mod 8 = 0",6.10352e-05,5.9349e-05,-1.68611e-06,2.09565e-06,,"6 samples, 3e5 < tJ < 1e6",
-"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = 1: largest in units of its error","Eq. 6 and Fig. 4 caption",0,0.00651348,0.00651348,0.00310248,,"N = 24",
-"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = 5: largest in units of its error","Eq. 6 and Fig. 4 caption",0,0.00203252,0.00203252,0.000981234,,"N = 20",
-"Fig. 5: E/N at T = 0.05","Eq. 22, fit to its extrapolation",-0.0396354,-0.0393388,0.000296591,0.000165773,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.05","Eq. 23",-0.158138,-0.173224,-0.0150862,0.00626166,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.05, equal weights","Eq. 22",-0.0396354,-0.0405323,-0.000896939,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.05, equal weights","Eq. 23",-0.158138,-0.127144,0.0309937,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.1","Eq. 22, fit to its extrapolation",-0.0385072,-0.0387759,-0.000268712,0.000154792,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.1","Eq. 23",-0.1011,-0.0886809,0.0124191,0.00581757,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.1, equal weights","Eq. 22",-0.0385072,-0.0393642,-0.000857009,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.1, equal weights","Eq. 23",-0.1011,-0.0659209,0.0351791,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.2","Eq. 22, fit to its extrapolation",-0.0350028,-0.0354247,-0.00042195,0.000137692,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.2","Eq. 23",-0.0228,-0.00164459,0.0211554,0.0051479,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.2, equal weights","Eq. 22",-0.0350028,-0.0358137,-0.000810951,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.2, equal weights","Eq. 23",-0.0228,0.0134562,0.0362562,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.3","Eq. 22, fit to its extrapolation",-0.0310368,-0.0312871,-0.000250293,0.00012212,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.3","Eq. 23",0.0223,0.037889,0.015589,0.00455302,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Fig. 5: E/N at T = 0.3, equal weights","Eq. 22",-0.0310368,-0.0316601,-0.000623347,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"1/N part of the energy at T = 0.3, equal weights","Eq. 23",0.0223,0.0524345,0.0301345,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = 1: largest in units of its error","Eq. 5 and Fig. 4 caption",0,0.00651348,0.00651348,0.00310248,,"N = 24",
+"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = 5: largest in units of its error","Eq. 5 and Fig. 4 caption",0,0.00203252,0.00203252,0.000981234,,"N = 20",
+"Fig. 5: E/N at T = 0.05","Eq. 21, fit to its extrapolation",-0.0396354,-0.0393388,0.000296591,0.000165773,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.05","Eq. 22",-0.158138,-0.173224,-0.0150862,0.00626166,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.05, equal weights","Eq. 21",-0.0396354,-0.0405323,-0.000896939,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.05, equal weights","Eq. 22",-0.158138,-0.127144,0.0309937,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.1","Eq. 21, fit to its extrapolation",-0.0385072,-0.0387759,-0.000268712,0.000154792,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.1","Eq. 22",-0.1011,-0.0886809,0.0124191,0.00581757,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.1, equal weights","Eq. 21",-0.0385072,-0.0393642,-0.000857009,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.1, equal weights","Eq. 22",-0.1011,-0.0659209,0.0351791,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.2","Eq. 21, fit to its extrapolation",-0.0350028,-0.0354247,-0.00042195,0.000137692,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.2","Eq. 22",-0.0228,-0.00164459,0.0211554,0.0051479,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.2, equal weights","Eq. 21",-0.0350028,-0.0358137,-0.000810951,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.2, equal weights","Eq. 22",-0.0228,0.0134562,0.0362562,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.3","Eq. 21, fit to its extrapolation",-0.0310368,-0.0312871,-0.000250293,0.00012212,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.3","Eq. 22",0.0223,0.037889,0.015589,0.00455302,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"Fig. 5: E/N at T = 0.3, equal weights","Eq. 21",-0.0310368,-0.0316601,-0.000623347,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
+"1/N part of the energy at T = 0.3, equal weights","Eq. 22",0.0223,0.0524345,0.0301345,,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
 "Fig. 5: E/N at T = 0.02, extrapolated","no printed number",,-0.0411985,,0.00017613,"J","N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give -0.04055; ours minus that is -0.00064"
 "Fig. 6: S/N at T = 0.02, extrapolated","no printed number",,0.196676,,0.00165079,,"N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give 0.24010; ours minus that is -0.04342"
 "Fig. 5: E/N at T = 0.05, extrapolated","no printed number",,-0.0393388,,0.000165773,"J","N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give -0.04018; ours minus that is +0.00085"
@@ -52,13 +52,13 @@ target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
 "Fig. 6: S/N at T = 0.5, extrapolated","no printed number",,0.325206,,8.51999e-05,,"N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give 0.32520; ours minus that is +0.00001"
 "Fig. 5: E/N at T = 1.0, extrapolated","no printed number",,-0.0144842,,5.52446e-05,"J","N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give -0.01448; ours minus that is -0.00001"
 "Fig. 6: S/N at T = 1.0, extrapolated","no printed number",,0.339595,,2.68322e-05,,"N = 16, 18, 20, 22, 24, 26, 28, 30","large-N equations give 0.33961; ours minus that is -0.00001"
-"Coefficient a of T in the 1/N energy","Eq. 23 (1.6; theory 3/2)",1.6,3.15786,1.55786,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.05 <= T <= 0.3",
-"Coefficient a of T in the 1/N energy","Eq. 23 (1.6; theory 3/2)",1.6,2.21505,0.615048,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.05 <= T <= 0.5",
-"Coefficient a of T in the 1/N energy","Eq. 23 (1.6; theory 3/2)",1.6,1.60992,0.0099153,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.1 <= T <= 0.5",
+"Coefficient a of T in the 1/N energy","Eq. 22 (1.6; theory 3/2)",1.6,3.15786,1.55786,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.05 <= T <= 0.3",
+"Coefficient a of T in the 1/N energy","Eq. 22 (1.6; theory 3/2)",1.6,2.21505,0.615048,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.05 <= T <= 0.5",
+"Coefficient a of T in the 1/N energy","Eq. 22 (1.6; theory 3/2)",1.6,1.60992,0.0099153,,,"N = 16, 18, 20, 22, 24, 26, 28, 30; cubic on 0.1 <= T <= 0.5",
 "Annealed minus quenched E/N at T = 0.1, extrapolated","not printed",,-0.0001859,,0.000154792,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
 "Annealed minus quenched E/N at T = 0.2, extrapolated","not printed",,-4.40855e-05,,0.000137692,"J","N = 16, 18, 20, 22, 24, 26, 28, 30",
-"Large-N equations: e0","Eq. 20",-0.0406,-0.0406303,-3.027e-05,,"J","sykx.large_n, fit for T <= 0.025",
-"Large-N equations: half_c","Eq. 20",0.198,0.19802,1.958e-05,,"J","sykx.large_n, fit for T <= 0.025",
+"Large-N equations: e0","Eq. 19",-0.0406,-0.0406303,-3.027e-05,,"J","sykx.large_n, fit for T <= 0.025",
+"Large-N equations: half_c","Eq. 19",0.198,0.19802,1.958e-05,,"J","sykx.large_n, fit for T <= 0.025",
 "Large-N equations: c2","footnote 13",-0.419,-0.423204,-0.00420427,,"J","sykx.large_n, fit for T <= 0.025",
 "Growth of the dip time with N at beta = 0","no printed number",,0.14952,,0.012704,,"N = 10 to 30",
 "Growth of the dip time with N at beta = 1","no printed number",,0.1146,,0.00382042,,"N = 10 to 30",
@@ -78,6 +78,8 @@ target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
 "Ramp exponent at N = 22, beta = 5 (GUE)","Sec. 3.1: 1 within a few percent, at N = 34",1,0.818862,-0.181138,0.0154274,,"4000 samples",
 "Ramp exponent at N = 26, beta = 5 (GUE)","Sec. 3.1: 1 within a few percent, at N = 34",1,0.845721,-0.154279,0.0380814,,"200 samples",
 "Ramp exponent at N = 30, beta = 5 (GUE)","Sec. 3.1: 1 within a few percent, at N = 34",1,0.844398,-0.155602,0.11796,,"6 samples",
+"Plateau of G(t) at N = 12, beta = 0","Sec. 7: zero unless N mod 8 = 2",0,0,0,0,,"10000 samples","late average -2.35e-06 +- 4e-05"
+"Plateau of G(t) at N = 12, beta = 5","Sec. 7: zero unless N mod 8 = 2",0,0,0,0,,"10000 samples","late average -4.23e-05 +- 7e-05"
 "Plateau of G(t) at N = 14, beta = 0","Sec. 7: zero unless N mod 8 = 2",0,3.04896e-34,3.04896e-34,1.61145e-37,,"10000 samples","late average 7.29e-06 +- 2e-05"
 "Plateau of G(t) at N = 14, beta = 5","Sec. 7: zero unless N mod 8 = 2",0,2.95196e-34,2.95196e-34,3.69816e-37,,"10000 samples","late average 4.19e-06 +- 4e-05"
 "Plateau of G(t) at N = 16, beta = 0","Sec. 7: zero unless N mod 8 = 2",0,0,0,0,,"10000 samples","late average -1.51e-05 +- 5e-06"
@@ -92,123 +94,193 @@ target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
 "Plateau of G(t) at N = 24, beta = 5","Sec. 7: zero unless N mod 8 = 2",0,2.51431e-10,2.51431e-10,2.51428e-10,,"50 samples","late average -3.71e-05 +- 2e-05"
 "Plateau of G(t) at N = 26, beta = 0","Sec. 7: zero unless N mod 8 = 2",,0.000669305,,6.48097e-06,,"6 samples","late average 0.000673 +- 6e-06"
 "Plateau of G(t) at N = 26, beta = 5","Sec. 7: zero unless N mod 8 = 2",,0.00183285,,5.96837e-05,,"6 samples","late average 0.00177 +- 0.0001"
-"Lowest G(t) at N = 14, beta = 0","Eq. 58 with G_p = 0: -1/L, as an estimate",-0.0078125,-0.0119498,-0.0041373,3.28271e-05,,"10000 samples, at tJ = 37",
-"Lowest G(t) at N = 22, beta = 0","Eq. 58 with G_p = 0: -1/L, as an estimate",-0.000488281,-0.0011294,-0.000641122,1.21671e-05,,"100 samples, at tJ = 87",
-"Action of the saddle with n = 0 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",0.5,0.506689,0.00668876,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 1 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",1,1.0163,0.0163008,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 2 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",1.5,1.5285,0.0284994,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 3 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",2,2.047,0.0469999,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 4 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",2.5,2.54032,0.0403213,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 5 flipped, q = 4","Eq. 113: (n + 1)/2, within a percent or so",3,2.99185,-0.0081474,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 6 flipped, q = 4","Eq. 113, beyond the n = 0 to 5 of the paper",3.5,3.40515,-0.0948549,,"per N","extrapolated from beta J = 800, 1600, 3200",
-"Action of the saddle with n = 7 flipped, q = 4","Eq. 113, beyond the n = 0 to 5 of the paper",4,3.78747,-0.212534,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Lowest G(t) at N = 14, beta = 0","Eq. 55 with G_p = 0: -1/L, as an estimate",-0.0078125,-0.0119498,-0.0041373,3.28271e-05,,"10000 samples, at tJ = 37",
+"Lowest G(t) at N = 22, beta = 0","Eq. 55 with G_p = 0: -1/L, as an estimate",-0.000488281,-0.0011294,-0.000641122,1.21671e-05,,"100 samples, at tJ = 87",
+"G(t) averaged over 150 < tJ < 600 at N = 16, beta = 0","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,3.50493e-06,3.50493e-06,5.41735e-06,,"10000 samples",
+"G(t) averaged over 150 < tJ < 600 at N = 16, beta = 5","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,-1.91046e-06,-1.91046e-06,1.41911e-05,,"10000 samples",
+"G(t) averaged over 150 < tJ < 600 at N = 20, beta = 0","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,4.97498e-05,4.97498e-05,5.78813e-06,,"1000 samples",
+"G(t) averaged over 150 < tJ < 600 at N = 20, beta = 5","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,0.000280261,0.000280261,4.07127e-05,,"1000 samples",
+"G(t) averaged over 150 < tJ < 600 at N = 24, beta = 0","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,-3.8103e-07,-3.8103e-07,4.15313e-06,,"50 samples",
+"G(t) averaged over 150 < tJ < 600 at N = 24, beta = 5","Sec. 7 and Fig. 9 caption: no ramp for N mod 8 = 0 and 4",0,1.28631e-05,1.28631e-05,2.03078e-05,,"50 samples",
+"Largest difference between the levels of the two blocks, N = 10 (GUE)","App. A: two-fold degeneracy",0,9.99e-16,9.99e-16,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.004"
+"Largest split of the pairs in a block, N = 12 (GSE)","App. A: two-fold degeneracy",0,1.67e-15,1.67e-15,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.02"
+"Largest difference between the levels of the two blocks, N = 14 (GUE)","App. A: two-fold degeneracy",0,3e-15,3e-15,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.002"
+"Smallest gap between levels, both blocks, N = 16 (GOE)","App. A: no degeneracy",,5.37e-05,,,"J","20 samples",
+"Largest difference between the levels of the two blocks, N = 18 (GUE)","App. A: two-fold degeneracy",0,1.1e-14,1.1e-14,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.0003"
+"Largest split of the pairs in a block, N = 20 (GSE)","App. A: two-fold degeneracy",0,1.31e-14,1.31e-14,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.0008"
+"Largest difference between the levels of the two blocks, N = 22 (GUE)","App. A: two-fold degeneracy",0,2.72e-14,2.72e-14,,"J","20 samples, full complex blocks","the smallest gap between other levels is 0.0001"
+"Smallest gap between levels, both blocks, N = 24 (GOE)","App. A: no degeneracy",,5.53e-06,,,"J","20 samples",
+"Largest difference between the levels of the two blocks, N = 26 (GUE)","App. A: two-fold degeneracy",0,4.15e-14,4.15e-14,,"J","1 samples, full complex blocks","the smallest gap between other levels is 3e-05"
+"Largest difference between the levels of the two blocks, N = 30 (GUE)","App. A: two-fold degeneracy",0,1.37e-13,1.37e-13,,"J","1 samples, full complex blocks","the smallest gap between other levels is 5e-06"
+"Action of the saddle with n = 0 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",0.5,0.506689,0.00668876,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 1 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",1,1.0163,0.0163008,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 2 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",1.5,1.5285,0.0284994,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 3 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",2,2.047,0.0469999,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 4 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",2.5,2.54032,0.0403213,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 5 flipped, q = 4","Eq. 108: (n + 1)/2, within a percent or so",3,2.99185,-0.0081474,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 6 flipped, q = 4","Eq. 108, beyond the n = 0 to 5 of the paper",3.5,3.40515,-0.0948549,,"per N","extrapolated from beta J = 800, 1600, 3200",
+"Action of the saddle with n = 7 flipped, q = 4","Eq. 108, beyond the n = 0 to 5 of the paper",4,3.78747,-0.212534,,"per N","extrapolated from beta J = 800, 1600, 3200",
 "F(2,2) - 1 at N = 10","App. F: 2 f_2 = 2/binomial(N, 4)",0.00952381,0.00956641,4.2602e-05,3.06389e-05,,"200000 samples",
 "F(2,2) - 1 at N = 12","App. F: 2 f_2 = 2/binomial(N, 4)",0.0040404,0.00406686,2.64542e-05,1.8285e-05,,"100000 samples",
 "F(2,2) - 1 at N = 14","App. F: 2 f_2 = 2/binomial(N, 4)",0.001998,0.00200341,5.409e-06,8.94463e-06,,"100000 samples",
 "F(2,2) - 1 at N = 16","App. F: 2 f_2 = 2/binomial(N, 4)",0.0010989,0.00108906,-9.8372e-06,6.93662e-06,,"50000 samples",
 "F(2,2) - 1 at N = 18","App. F: 2 f_2 = 2/binomial(N, 4)",0.000653595,0.000655775,2.1801e-06,4.64934e-06,,"40000 samples",
 "F(2,2) - 1 at N = 20","App. F: 2 f_2 = 2/binomial(N, 4)",0.000412797,0.000423551,1.07543e-05,7.62409e-06,,"6000 samples",
-"GUE near the center over Eq. 36: ramp, t < 1.8 L","Eq. 36",1,1.00699,0.00698582,0.00340794,,"L = 1024, 2000 samples, window 0.1",
-"GUE near the center over Eq. 36: plateau, t > 2.2 L","Eq. 36",1,0.994603,-0.00539719,0.00442776,,"L = 1024, 2000 samples, window 0.1",
-"GUE g_c over Eq. 44, average for t > 100, beta = 0","Eq. 44 with the semicircle, Eq. 30",1,0.998928,-0.00107241,0.00260724,,"L = 4096, 600 samples","rms deviation 1.06 errors"
-"GUE g_c over Eq. 44, average for t > 100, beta = 5","Eq. 44 with the semicircle, Eq. 30",1,0.996047,-0.00395298,0.00259821,,"L = 4096, 600 samples","rms deviation 1.07 errors"
-"GUE plateau times L at beta = 0","Eq. 6 with Z(0) = L: 1",1,0.999273,-0.000726883,0.003966,,"L = 4096",
-"GUE slope minus [J1(2t)/t]^2, largest for 0.2 < t < 3","Eq. 31",0,2.06214e-06,2.06214e-06,5.76487e-06,,"L = 4096",
-"Tr H^2 / L at N = 10","exact, from the variance of Eq. 7",0.07875,0.078765,1.4951e-05,1.72263e-05,"J^2","200000 samples",
-"Tr H^4 / L at N = 10","exact, NOTATION.md",0.0124622,0.0124671,4.9255e-06,5.74196e-06,"J^4","200000 samples",
-"Tr H^2 / L at N = 12","exact, from the variance of Eq. 7",0.107422,0.107383,-3.9295e-05,2.16553e-05,"J^2","100000 samples",
-"Tr H^4 / L at N = 12","exact, NOTATION.md",0.0226826,0.0226652,-1.74518e-05,9.44887e-06,"J^4","100000 samples",
-"Tr H^2 / L at N = 14","exact, from the variance of Eq. 7",0.136798,0.136779,-1.95094e-05,1.936e-05,"J^2","100000 samples",
-"Tr H^4 / L at N = 14","exact, NOTATION.md",0.0366985,0.0366876,-1.09655e-05,1.06186e-05,"J^4","100000 samples",
-"Tr H^2 / L at N = 16","exact, from the variance of Eq. 7",0.166626,0.166595,-3.13266e-05,2.45868e-05,"J^2","50000 samples",
-"Tr H^4 / L at N = 16","exact, NOTATION.md",0.0549792,0.0549597,-1.95908e-05,1.64527e-05,"J^4","50000 samples",
-"Tr H^2 / L at N = 18","exact, from the variance of Eq. 7",0.196759,0.196777,1.81107e-05,2.51955e-05,"J^2","40000 samples",
-"Tr H^4 / L at N = 18","exact, NOTATION.md",0.0778839,0.0778979,1.40105e-05,2.01504e-05,"J^4","40000 samples",
-"Tr H^2 / L at N = 20","exact, from the variance of Eq. 7",0.227109,0.227047,-6.2545e-05,6.03244e-05,"J^2","6000 samples",
-"Tr H^4 / L at N = 20","exact, NOTATION.md",0.10568,0.105624,-5.67896e-05,5.63862e-05,"J^4","6000 samples",
-"Tr H^2 / L at N = 22","exact, from the variance of Eq. 7",0.257619,0.257625,6.53835e-06,6.75107e-05,"J^2","4000 samples",
-"Tr H^4 / L at N = 22","exact, NOTATION.md",0.138569,0.138581,1.20531e-05,7.28765e-05,"J^4","4000 samples",
-"Tr H^2 / L at N = 24","exact, from the variance of Eq. 7",0.288249,0.288351,0.000102082,0.000142539,"J^2","800 samples",
-"Tr H^4 / L at N = 24","exact, NOTATION.md",0.176699,0.176809,0.000109591,0.00017512,"J^4","800 samples",
-"Tr H^2 / L at N = 26","exact, from the variance of Eq. 7",0.318972,0.318794,-0.000178163,0.000260516,"J^2","200 samples",
-"Tr H^4 / L at N = 26","exact, NOTATION.md",0.220187,0.219961,-0.000225753,0.000357957,"J^4","200 samples",
-"Tr H^2 / L at N = 28","exact, from the variance of Eq. 7",0.349769,0.349601,-0.000167354,0.00116705,"J^2","20 samples",
-"Tr H^4 / L at N = 28","exact, NOTATION.md",0.26912,0.269009,-0.000111321,0.0017609,"J^4","20 samples",
-"Tr H^2 / L at N = 30","exact, from the variance of Eq. 7",0.380625,0.381299,0.00067393,0.000868654,"J^2","6 samples",
-"Tr H^4 / L at N = 30","exact, NOTATION.md",0.323568,0.324855,0.00128644,0.00139256,"J^4","6 samples",
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 0","Eq. 62, for levels without degeneracy: 1",1,0.996994,-0.00300572,0.00100989,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 1","Eq. 62, for levels without degeneracy: 1",1,0.996371,-0.00362888,0.00092743,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 2","Eq. 62, for levels without degeneracy: 1",1,0.99407,-0.00592969,0.00155613,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 0","Eq. 62, for levels without degeneracy: 1",1,0.986965,-0.0130354,0.00154073,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 1","Eq. 62, for levels without degeneracy: 1",1,0.986115,-0.0138849,0.00157579,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 2","Eq. 62, for levels without degeneracy: 1",1,0.983839,-0.0161611,0.00166496,,"20000 samples, 1e6 < tJ < 1e8","degeneracy 1 multiplies the right side by 1"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 0, dt = 0","Eq. 62, for levels without degeneracy: 1",1,3.98808,2.98808,0.00906511,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 0, dt = 1","Eq. 62, for levels without degeneracy: 1",1,3.98618,2.98618,0.00945113,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 0, dt = 2","Eq. 62, for levels without degeneracy: 1",1,3.9747,2.9747,0.0122658,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 2.5, dt = 0","Eq. 62, for levels without degeneracy: 1",1,3.91326,2.91326,0.00879865,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 2.5, dt = 1","Eq. 62, for levels without degeneracy: 1",1,3.90995,2.90995,0.0089551,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 18, beta = 2.5, dt = 2","Eq. 62, for levels without degeneracy: 1",1,3.89821,2.89821,0.00940528,,"10000 samples, 1e6 < tJ < 1e8","degeneracy 2 multiplies the right side by 4"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 16, beta = 0","Eq. 44, with the density of separate samples",1,0.998118,-0.00188166,0.00121494,,"20000 samples, at tJ = 711","the other two ensembles deviate by up to 0.54 and 1.56"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 16, beta = 1","Eq. 44, with the density of separate samples",1,0.997806,-0.00219352,0.00104687,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.50 and 1.40"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 16, beta = 5","Eq. 44, with the density of separate samples",1,0.99273,-0.00727013,0.00137838,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.27 and 0.67"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 18, beta = 0","Eq. 44, with the density of separate samples",1,0.995096,-0.00490422,0.00146815,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.42 and 0.78"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 18, beta = 1","Eq. 44, with the density of separate samples",1,0.993144,-0.00685636,0.00123352,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.40 and 0.72"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 18, beta = 5","Eq. 44, with the density of separate samples",1,0.963525,-0.0364748,0.00113782,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.32 and 0.41"
-"g_c over Eq. 44 for GSE, largest deviation for tJ > 100, N = 20, beta = 0","Eq. 44, with the density of separate samples",1,1.01191,0.011912,0.00242085,,"6000 samples, at tJ = 711","the other two ensembles deviate by up to 0.43 and 0.66"
-"g_c over Eq. 44 for GSE, largest deviation for tJ > 100, N = 20, beta = 1","Eq. 44, with the density of separate samples",1,1.01406,0.0140631,0.00239409,,"6000 samples, at tJ = 400","the other two ensembles deviate by up to 0.41 and 0.64"
-"g_c over Eq. 44 for GSE, largest deviation for tJ > 100, N = 20, beta = 5","Eq. 44, with the density of separate samples",1,1.04226,0.0422577,0.00387347,,"6000 samples, at tJ = 225","the other two ensembles deviate by up to 0.29 and 0.48"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 22, beta = 0","Eq. 44, with the density of separate samples",1,0.99377,-0.00623035,0.00320508,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.47 and 0.92"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 22, beta = 1","Eq. 44, with the density of separate samples",1,0.986744,-0.0132559,0.00324001,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.46 and 0.87"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 22, beta = 5","Eq. 44, with the density of separate samples",1,0.936832,-0.0631683,0.00288421,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.41 and 0.61"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 24, beta = 0","Eq. 44, with the density of separate samples",1,1.01701,0.01701,0.00735287,,"800 samples, at tJ = 4001","the other two ensembles deviate by up to 0.95 and 2.79"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 24, beta = 1","Eq. 44, with the density of separate samples",1,1.02833,0.0283328,0.00655905,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.94 and 2.70"
-"g_c over Eq. 44 for GOE, largest deviation for tJ > 100, N = 24, beta = 5","Eq. 44, with the density of separate samples",1,1.13493,0.134935,0.0101939,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.93 and 2.31"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 26, beta = 0","Eq. 44, with the density of separate samples",1,1.03795,0.037951,0.0130229,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.48 and 1.04"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 26, beta = 1","Eq. 44, with the density of separate samples",1,1.06884,0.0688384,0.0128286,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.47 and 1.07"
-"g_c over Eq. 44 for GUE, largest deviation for tJ > 100, N = 26, beta = 5","Eq. 44, with the density of separate samples",1,1.22335,0.223351,0.00791173,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.44 and 1.17"
+"GUE near the center over Eq. 35: ramp, t < 1.8 L","Eq. 35",1,1.00699,0.00698582,0.00340794,,"L = 1024, 2000 samples, window 0.1",
+"GUE near the center over Eq. 35: plateau, t > 2.2 L","Eq. 35",1,0.994603,-0.00539719,0.00442776,,"L = 1024, 2000 samples, window 0.1",
+"GUE g_c over Eq. 42, average for t > 100, beta = 0","Eq. 42 with the semicircle, Eq. 29",1,0.998928,-0.00107241,0.00260724,,"L = 4096, 600 samples","rms deviation 1.06 errors"
+"GUE g_c over Eq. 42, average for t > 100, beta = 5","Eq. 42 with the semicircle, Eq. 29",1,0.996047,-0.00395298,0.00259821,,"L = 4096, 600 samples","rms deviation 1.07 errors"
+"GUE plateau times L at beta = 0","Eq. 5 with Z(0) = L: 1",1,0.999273,-0.000726883,0.003966,,"L = 4096",
+"GUE slope minus [J1(2t)/t]^2, largest for 0.2 < t < 3","Eq. 30",0,2.06214e-06,2.06214e-06,5.76487e-06,,"L = 4096",
+"Tr H^2 / L at N = 10","exact, from the variance of Eq. 6",0.07875,0.078765,1.4951e-05,1.72264e-05,"J^2","200000 samples",
+"Tr H^4 / L at N = 10","exact, NOTATION.md",0.0124622,0.0124671,4.9255e-06,5.74197e-06,"J^4","200000 samples",
+"Tr H^2 / L at N = 12","exact, from the variance of Eq. 6",0.107422,0.107383,-3.9295e-05,2.16554e-05,"J^2","100000 samples",
+"Tr H^4 / L at N = 12","exact, NOTATION.md",0.0226826,0.0226652,-1.74518e-05,9.44891e-06,"J^4","100000 samples",
+"Tr H^2 / L at N = 14","exact, from the variance of Eq. 6",0.136798,0.136779,-1.95094e-05,1.93601e-05,"J^2","100000 samples",
+"Tr H^4 / L at N = 14","exact, NOTATION.md",0.0366985,0.0366876,-1.09655e-05,1.06187e-05,"J^4","100000 samples",
+"Tr H^2 / L at N = 16","exact, from the variance of Eq. 6",0.166626,0.166595,-3.13266e-05,2.45871e-05,"J^2","50000 samples",
+"Tr H^4 / L at N = 16","exact, NOTATION.md",0.0549792,0.0549597,-1.95908e-05,1.64529e-05,"J^4","50000 samples",
+"Tr H^2 / L at N = 18","exact, from the variance of Eq. 6",0.196759,0.196777,1.81107e-05,2.51958e-05,"J^2","40000 samples",
+"Tr H^4 / L at N = 18","exact, NOTATION.md",0.0778839,0.0778979,1.40105e-05,2.01506e-05,"J^4","40000 samples",
+"Tr H^2 / L at N = 20","exact, from the variance of Eq. 6",0.227109,0.227047,-6.2545e-05,6.03294e-05,"J^2","6000 samples",
+"Tr H^4 / L at N = 20","exact, NOTATION.md",0.10568,0.105624,-5.67896e-05,5.63909e-05,"J^4","6000 samples",
+"Tr H^2 / L at N = 22","exact, from the variance of Eq. 6",0.257619,0.257625,6.53835e-06,6.75192e-05,"J^2","4000 samples",
+"Tr H^4 / L at N = 22","exact, NOTATION.md",0.138569,0.138581,1.20531e-05,7.28856e-05,"J^4","4000 samples",
+"Tr H^2 / L at N = 24","exact, from the variance of Eq. 6",0.288249,0.288351,0.000102082,0.000142628,"J^2","800 samples",
+"Tr H^4 / L at N = 24","exact, NOTATION.md",0.176699,0.176809,0.000109591,0.000175229,"J^4","800 samples",
+"Tr H^2 / L at N = 26","exact, from the variance of Eq. 6",0.318972,0.318794,-0.000178163,0.00026117,"J^2","200 samples",
+"Tr H^4 / L at N = 26","exact, NOTATION.md",0.220187,0.219961,-0.000225753,0.000358855,"J^4","200 samples",
+"Tr H^2 / L at N = 28","exact, from the variance of Eq. 6",0.349769,0.349601,-0.000167354,0.00119737,"J^2","20 samples",
+"Tr H^4 / L at N = 28","exact, NOTATION.md",0.26912,0.269009,-0.000111321,0.00180664,"J^4","20 samples",
+"Tr H^2 / L at N = 30","exact, from the variance of Eq. 6",0.380625,0.381299,0.00067393,0.000951563,"J^2","6 samples",
+"Tr H^4 / L at N = 30","exact, NOTATION.md",0.323568,0.324855,0.00128644,0.00152547,"J^4","6 samples",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 0","Eq. 58, for small dt and levels without degeneracy",1,0.996994,-0.00300572,0.00100989,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 0","ours, not in the paper",,0.000904059,,0.00101385,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 0.5","Eq. 58, for small dt and levels without degeneracy",1,0.996792,-0.00320821,0.000907823,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 0.5","ours, not in the paper",,0.000832648,,0.000874065,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 1","Eq. 58, for small dt and levels without degeneracy",1,0.996371,-0.00362888,0.00092743,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 1","ours, not in the paper",,0.000845084,,0.000786238,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 2","Eq. 58, for small dt and levels without degeneracy",1,0.99407,-0.00592969,0.00155613,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 2","ours, not in the paper",,0.000991987,,0.000768693,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 3","Eq. 58, for small dt and levels without degeneracy",1,0.982378,-0.0176217,0.00391324,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 3","ours, not in the paper",,0.000877957,,0.000675531,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 4","Eq. 58, for small dt and levels without degeneracy",1,0.819523,-0.180477,0.0267329,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 4","ours, not in the paper",,0.000281503,,0.000538056,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 6","Eq. 58, for small dt and levels without degeneracy",1,0.753048,-0.246952,0.0244254,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 6","ours, not in the paper",,-0.000717128,,0.000457511,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 8","Eq. 58, for small dt and levels without degeneracy",1,-0.529144,-1.52914,0.189157,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 8","ours, not in the paper",,-0.000239404,,0.000510807,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 12","Eq. 58, for small dt and levels without degeneracy",1,-3.53212,-4.53212,0.660929,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 12","ours, not in the paper",,-0.000202672,,0.000598404,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 20","Eq. 58, for small dt and levels without degeneracy",1,-7.79747,-8.79747,0.990846,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 20","ours, not in the paper",,8.88703e-05,,0.000442976,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 0, dt = 40","Eq. 58, for small dt and levels without degeneracy",1,-5.46128,-6.46128,0.839496,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 0, dt = 40","ours, not in the paper",,5.51455e-05,,0.000488308,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 0","Eq. 58, for small dt and levels without degeneracy",1,0.986965,-0.0130354,0.00154073,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 0","ours, not in the paper",,0.0035324,,0.00156486,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 0.5","Eq. 58, for small dt and levels without degeneracy",1,0.986702,-0.0132981,0.0015501,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 0.5","ours, not in the paper",,0.00342078,,0.00155623,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 1","Eq. 58, for small dt and levels without degeneracy",1,0.986115,-0.0138849,0.00157579,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 1","ours, not in the paper",,0.00330222,,0.00152857,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 2","Eq. 58, for small dt and levels without degeneracy",1,0.983839,-0.0161611,0.00166496,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 2","ours, not in the paper",,0.00303092,,0.00141534,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 3","Eq. 58, for small dt and levels without degeneracy",1,0.979732,-0.0202676,0.00176651,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 3","ours, not in the paper",,0.00267623,,0.001228,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 4","Eq. 58, for small dt and levels without degeneracy",1,0.973338,-0.0266624,0.00188114,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 4","ours, not in the paper",,0.00226462,,0.00102278,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 6","Eq. 58, for small dt and levels without degeneracy",1,0.952926,-0.0470739,0.00249257,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 6","ours, not in the paper",,0.00175802,,0.000795194,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 8","Eq. 58, for small dt and levels without degeneracy",1,0.921181,-0.078819,0.00307689,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 8","ours, not in the paper",,0.00183034,,0.000583492,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 12","Eq. 58, for small dt and levels without degeneracy",1,0.816176,-0.183824,0.00701216,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 12","ours, not in the paper",,0.00247128,,0.0005355,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 20","Eq. 58, for small dt and levels without degeneracy",1,0.332517,-0.667483,0.0191394,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 20","ours, not in the paper",,0.00182953,,0.0004178,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), N = 16, beta = 2.5, dt = 40","Eq. 58, for small dt and levels without degeneracy",1,-1.25385,-2.25385,0.0800108,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 16, beta = 2.5, dt = 40","ours, not in the paper",,0.00194002,,0.000522723,,"20000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 0","ours, not in the paper",,0.000930178,,0.00227516,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 0.5","ours, not in the paper",,0.0010107,,0.00218069,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 1","ours, not in the paper",,0.00108223,,0.00194199,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 2","ours, not in the paper",,0.00119627,,0.00132149,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 3","ours, not in the paper",,0.00114161,,0.000959947,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 4","ours, not in the paper",,0.000974822,,0.000859377,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 6","ours, not in the paper",,0.000826189,,0.000736727,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 8","ours, not in the paper",,-0.000481311,,0.000732557,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 12","ours, not in the paper",,-0.00041873,,0.000663153,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 20","ours, not in the paper",,0.000119026,,0.000736997,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 0, dt = 40","ours, not in the paper",,0.000417201,,0.000634941,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 0","ours, not in the paper",,-0.00265753,,0.00224237,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 0.5","ours, not in the paper",,-0.00254792,,0.00222697,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 1","ours, not in the paper",,-0.00240206,,0.00217292,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 2","ours, not in the paper",,-0.00200899,,0.00198291,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 3","ours, not in the paper",,-0.00149446,,0.00175705,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 4","ours, not in the paper",,-0.000906264,,0.00154084,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 6","ours, not in the paper",,0.000184956,,0.00118797,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 8","ours, not in the paper",,0.000533751,,0.000972471,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 12","ours, not in the paper",,0.000289731,,0.000836035,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 20","ours, not in the paper",,0.00152322,,0.000564093,,"10000 samples, 1e6 < tJ < 1e8",
+"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, N = 18, beta = 2.5, dt = 40","ours, not in the paper",,0.00117381,,0.000845697,,"10000 samples, 1e6 < tJ < 1e8",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 0","Eq. 42, with the density of separate samples",1,0.998092,-0.00190847,0.00107978,,"20000 samples, at tJ = 711","the other two ensembles deviate by up to 0.54 and 1.56"
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 1","Eq. 42, with the density of separate samples",1,0.998066,-0.00193359,0.00248819,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.50 and 1.40"
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 5","Eq. 42, with the density of separate samples",1,0.992017,-0.00798264,0.00402259,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.27 and 0.67"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 0","Eq. 42, with the density of separate samples",1,0.995773,-0.00422672,0.00148551,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.42 and 0.78"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 1","Eq. 42, with the density of separate samples",1,0.9938,-0.0062,0.00353847,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.40 and 0.72"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 5","Eq. 42, with the density of separate samples",1,0.964576,-0.0354235,0.00724159,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.32 and 0.41"
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 0","Eq. 42, with the density of separate samples",1,1.01179,0.0117928,0.00233767,,"6000 samples, at tJ = 711","the other two ensembles deviate by up to 0.43 and 0.66"
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 1","Eq. 42, with the density of separate samples",1,1.01386,0.0138621,0.0032176,,"6000 samples, at tJ = 400","the other two ensembles deviate by up to 0.41 and 0.64"
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 5","Eq. 42, with the density of separate samples",1,1.04566,0.0456611,0.0109339,,"6000 samples, at tJ = 225","the other two ensembles deviate by up to 0.29 and 0.48"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 0","Eq. 42, with the density of separate samples",1,1.00494,0.0049369,0.00239387,,"4000 samples, at tJ = 2250","the other two ensembles deviate by up to 0.47 and 0.92"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 1","Eq. 42, with the density of separate samples",1,0.989272,-0.0107283,0.00365385,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.46 and 0.87"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 5","Eq. 42, with the density of separate samples",1,0.939265,-0.0607347,0.00859118,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.41 and 0.61"
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 0","Eq. 42, with the density of separate samples",1,1.01714,0.0171409,0.00561203,,"800 samples, at tJ = 4001","the other two ensembles deviate by up to 0.95 and 2.79"
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 1","Eq. 42, with the density of separate samples",1,1.02634,0.0263437,0.0145711,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.94 and 2.70"
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 5","Eq. 42, with the density of separate samples",1,1.12468,0.124681,0.0319899,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.93 and 2.31"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 26, beta = 0","Eq. 42, with the density of separate samples",1,1.03795,0.0379544,0.0206677,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.48 and 1.04"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 26, beta = 1","Eq. 42, with the density of separate samples",1,1.07226,0.0722557,0.0345096,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.47 and 1.07"
+"g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 26, beta = 5","Eq. 42, with the density of separate samples",1,1.21752,0.217515,0.0748197,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.44 and 1.17"
 "Fig. 7: exact g_c over the large-N estimate, N = 26, ramp, tJ = 1000","text: ramp and plateau differ by order-one factors, at N = 34",,11.2907,,,,"beta = 5, 200 samples",
 "Fig. 7: exact g_c over the large-N estimate, N = 26, plateau, tJ = 3e5","text: ramp and plateau differ by order-one factors, at N = 34",,1.84602,,,,"beta = 5, 200 samples",
 "Fig. 7: exact g_c over the large-N estimate, N = 28, ramp, tJ = 1000","text: ramp and plateau differ by order-one factors, at N = 34",,16.6032,,,,"beta = 5, 20 samples",
 "Fig. 7: exact g_c over the large-N estimate, N = 28, plateau, tJ = 3e5","text: ramp and plateau differ by order-one factors, at N = 34",,1.85767,,,,"beta = 5, 20 samples",
 "Fig. 7: exact g_c over the large-N estimate, N = 30, ramp, tJ = 1000","text: ramp and plateau differ by order-one factors, at N = 34",,13.229,,,,"beta = 5, 6 samples",
 "Fig. 7: exact g_c over the large-N estimate, N = 30, plateau, tJ = 3e5","text: ramp and plateau differ by order-one factors, at N = 34",,1.90047,,,,"beta = 5, 6 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 1","footnote 7: about a percent",,1.88e-05,,1.78613e-07,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 10","footnote 7: about a percent",,-0.00013793,,8.54235e-06,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 100","footnote 7: about a percent",,-9.68e-05,,4.23806e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 1000","footnote 7: about a percent",,-5.287e-05,,3.70627e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 100000","footnote 7: about a percent",,-2.758e-05,,2.61355e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 1","footnote 7: about a percent",,-0.00227134,,1.86918e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 10","footnote 7: about a percent",,-0.00025154,,8.63917e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 100","footnote 7: about a percent",,-0.00868036,,0.000648727,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 1000","footnote 7: about a percent",,-0.00559999,,0.00061005,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 100000","footnote 7: about a percent",,-0.00546888,,0.000608858,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 1","footnote 7: about a percent",,1.55e-05,,1.62123e-07,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 10","footnote 7: about a percent",,0.0003031,,4.53996e-06,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 100","footnote 7: about a percent",,-8.096e-05,,4.15962e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 1000","footnote 7: about a percent",,-6.524e-05,,3.69033e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 100000","footnote 7: about a percent",,-6.538e-05,,2.81427e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 1","footnote 7: about a percent",,-0.00178065,,1.8297e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 10","footnote 7: about a percent",,-0.00031669,,6.26391e-05,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 100","footnote 7: about a percent",,-0.00701135,,0.000744143,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 1000","footnote 7: about a percent",,-0.00351645,,0.000557574,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 100000","footnote 7: about a percent",,-0.00413398,,0.000583823,,"20000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 1","footnote 7: about a percent",,1.29e-05,,3.46512e-07,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 10","footnote 7: about a percent",,0.0003204,,1.26154e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 100","footnote 7: about a percent",,2.36e-05,,7.36747e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 1000","footnote 7: about a percent",,0.0001319,,6.86974e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 100000","footnote 7: about a percent",,4.6e-06,,6.322e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 1","footnote 7: about a percent",,-0.00142466,,3.70905e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 10","footnote 7: about a percent",,-0.00052681,,9.01986e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 100","footnote 7: about a percent",,-0.00295526,,0.00109315,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 1000","footnote 7: about a percent",,-0.00178905,,0.00112716,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 100000","footnote 7: about a percent",,-0.00456467,,0.00127413,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 1","footnote 7: about a percent",,1.04e-05,,2.50952e-07,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 10","footnote 7: about a percent",,-5.831e-05,,1.01894e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 100","footnote 7: about a percent",,-9.85e-05,,5.35149e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 1000","footnote 7: about a percent",,-8.753e-05,,7.01943e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 100000","footnote 7: about a percent",,3.31e-05,,5.62409e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 1","footnote 7: about a percent",,-0.00112101,,2.72429e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 10","footnote 7: about a percent",,-0.00057854,,5.4498e-05,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100","footnote 7: about a percent",,-0.00412027,,0.00108441,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 1000","footnote 7: about a percent",,-0.0038506,,0.00120722,,"4000 samples",
-"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100000","footnote 7: about a percent",,-0.00086374,,0.000849024,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 1","footnote 7: well within a percent",,1.88e-05,,1.78613e-07,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 10","footnote 7: well within a percent",,-0.00013793,,8.54235e-06,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 100","footnote 7: well within a percent",,-9.68e-05,,4.23806e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 1000","footnote 7: well within a percent",,-5.287e-05,,3.70627e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 1, tJ = 100000","footnote 7: well within a percent",,-2.758e-05,,2.61355e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 1","footnote 7: well within a percent",,-0.00227134,,1.86918e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 10","footnote 7: well within a percent",,-0.00025154,,8.63917e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 100","footnote 7: well within a percent",,-0.00868036,,0.000648727,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 1000","footnote 7: well within a percent",,-0.00559999,,0.00061005,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 100000","footnote 7: well within a percent",,-0.00546888,,0.000608858,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 1","footnote 7: well within a percent",,1.55e-05,,1.62123e-07,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 10","footnote 7: well within a percent",,0.0003031,,4.53996e-06,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 100","footnote 7: well within a percent",,-8.096e-05,,4.15962e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 1000","footnote 7: well within a percent",,-6.524e-05,,3.69033e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 1, tJ = 100000","footnote 7: well within a percent",,-6.538e-05,,2.81427e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 1","footnote 7: well within a percent",,-0.00178065,,1.8297e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 10","footnote 7: well within a percent",,-0.00031669,,6.26391e-05,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 100","footnote 7: well within a percent",,-0.00701135,,0.000744143,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 1000","footnote 7: well within a percent",,-0.00351645,,0.000557574,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 18, beta = 5, tJ = 100000","footnote 7: well within a percent",,-0.00413398,,0.000583823,,"20000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 1","footnote 7: well within a percent",,1.29e-05,,3.46512e-07,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 10","footnote 7: well within a percent",,0.0003204,,1.26154e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 100","footnote 7: well within a percent",,2.36e-05,,7.36747e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 1000","footnote 7: well within a percent",,0.0001319,,6.86974e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 1, tJ = 100000","footnote 7: well within a percent",,4.6e-06,,6.322e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 1","footnote 7: well within a percent",,-0.00142466,,3.70905e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 10","footnote 7: well within a percent",,-0.00052681,,9.01986e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 100","footnote 7: well within a percent",,-0.00295526,,0.00109315,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 1000","footnote 7: well within a percent",,-0.00178905,,0.00112716,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 20, beta = 5, tJ = 100000","footnote 7: well within a percent",,-0.00456467,,0.00127413,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 1","footnote 7: well within a percent",,1.04e-05,,2.50952e-07,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 10","footnote 7: well within a percent",,-5.831e-05,,1.01894e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 100","footnote 7: well within a percent",,-9.85e-05,,5.35149e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 1000","footnote 7: well within a percent",,-8.753e-05,,7.01943e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 1, tJ = 100000","footnote 7: well within a percent",,3.31e-05,,5.62409e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 1","footnote 7: well within a percent",,-0.00112101,,2.72429e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 10","footnote 7: well within a percent",,-0.00057854,,5.4498e-05,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100","footnote 7: well within a percent",,-0.00412027,,0.00108441,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 1000","footnote 7: well within a percent",,-0.0038506,,0.00120722,,"4000 samples",
+"Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100000","footnote 7: well within a percent",,-0.00086374,,0.000849024,,"4000 samples",

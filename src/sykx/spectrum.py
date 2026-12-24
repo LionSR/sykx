@@ -1,7 +1,7 @@
 r"""All energies of the random Hamiltonian in each symmetry class, and the statistics of neighboring levels.
 
 For q divisible by 4, H commutes with the antiunitary $T = U K$, where K is complex conjugation and
-$U = 2^{N/4} \psi_0 \psi_2 \cdots \psi_{N-2}$. This is the operator P of arXiv:1611.04650, Eq. 14 and Appendix A.
+$U = 2^{N/4} \psi_0 \psi_2 \cdots \psi_{N-2}$. This is the operator P of arXiv:1611.04650, Eq. 13 and Appendix A.
 
 | N mod 8 | T | A block is | Independent blocks | Degeneracy |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ def distinct_levels(model: SYK, couplings, eigvalsh=np.linalg.eigvalsh) -> np.nd
 def random_matrix_levels(ensemble: str, size: int, samples: int, rng: np.random.Generator) -> np.ndarray:
     r"""Levels of Gaussian random matrices with density $\sqrt{4-\lambda^2}/2\pi$ at large size, each level once.
 
-    For GUE the weight is $\exp(-\frac{L}{2} \mathrm{Tr} M^2)$ (Eq. 25 of arXiv:1611.04650). The levels are those of a
+    For GUE the weight is $\exp(-\frac{L}{2} \mathrm{Tr} M^2)$ (Eq. 24 of arXiv:1611.04650). The levels are those of a
     random tridiagonal matrix (Dumitriu and Edelman, arXiv:math-ph/0206043), so no dense matrix is needed.
     """
     from scipy.linalg import eigvalsh_tridiagonal

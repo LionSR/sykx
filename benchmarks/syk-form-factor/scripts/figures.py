@@ -147,7 +147,7 @@ def thermodynamics():
     inside = (t >= 0.05) & (t <= 0.5)
     axes[2].errorbar(t[inside], fit["energy_1_over_N"][inside], fit["energy_1_over_N_error"][inside], fmt=".",
                      color=plotting.RUST, label="our fit")  # fmt: skip
-    axes[2].plot(t[inside], np.polyval([2.9, -3.4, 1.6, -0.23], t[inside]), color=plotting.INK, label="Eq. 23")
+    axes[2].plot(t[inside], np.polyval([2.9, -3.4, 1.6, -0.23], t[inside]), color=plotting.INK, label="Eq. 22")
     axes[2].set(xlabel="temperature $T/J$", title="Energy: coefficient of $1/N$")
     axes[2].legend()
     save(fig, "figure5_6_thermodynamics")
@@ -162,8 +162,8 @@ def estimate():
     for ax, n in zip(axes[0], sizes, strict=True):
         one, line = data.sel(N=n), theory[theory["N"] == n]
         ax.loglog(*thin(data.time.values, one.g), color=plotting.BLUE, label="exact levels")
-        ax.loglog(line["time"], line["slope_eq49"], color=plotting.RUST, ls="--", label="Eq. 49")
-        ax.loglog(line["time"], line["ramp_eq44"], color=plotting.TEAL, ls="--", label="Eq. 44, large N")
+        ax.loglog(line["time"], line["slope_eq47"], color=plotting.RUST, ls="--", label="Eq. 47")
+        ax.loglog(line["time"], line["ramp_eq42"], color=plotting.TEAL, ls="--", label="Eq. 42, large N")
         ax.set(title=rf"$N = {n}$, $\beta J = 5$", xlabel="time $tJ$", ylim=(1e-7, 2))
     axes[0, 0].set_ylabel(r"$g(t;\beta)$")
     axes[0, 0].legend()
@@ -252,8 +252,8 @@ def random_matrices():
     data = xr.open_dataset(DATA / "gue_form_factor.nc").sel(beta=5.0)
     fig, ax = plt.subplots(figsize=(4.4, 3.3))
     ax.loglog(data.time, data.g, color=plotting.BLUE, lw=0.9, label=f"{data.attrs['samples']} samples, $L = 4096$")
-    ax.loglog(data.time, data.eq44_slope, color=plotting.RUST, ls="--", lw=0.8, label="semicircle, Eqs. 30 and 31")
-    ax.loglog(data.time, data.eq44_ramp, color=plotting.TEAL, ls="--", lw=0.8, label="Eq. 44")
+    ax.loglog(data.time, data.eq42_slope, color=plotting.RUST, ls="--", lw=0.8, label="semicircle, Eqs. 29 and 30")
+    ax.loglog(data.time, data.eq42_ramp, color=plotting.TEAL, ls="--", lw=0.8, label="Eq. 42")
     ax.set(xlabel="time $t$", ylabel=r"$g(t;\beta=5)$", ylim=(1e-7, 2))
     ax.legend()
     save(fig, "figure2_gue")
@@ -275,7 +275,7 @@ def saddles():
         found = [gaps["gap_q4"][(gaps["beta_J"] == beta) & (gaps["flipped"] == str(k))][0] for k in n]
         label = "extrapolated" if np.isinf(beta) else rf"$\beta J = {beta:g}$"
         axes[2].plot(n, found, "o", color=color, label=label)
-    axes[2].plot(n, (n + 1) / 2, color=plotting.INK, lw=0.8, label="$(n+1)/2$, Eq. 113")
+    axes[2].plot(n, (n + 1) / 2, color=plotting.INK, lw=0.8, label="$(n+1)/2$, Eq. 108")
     axes[2].set(xlabel="flipped frequency $n$", title="difference of the action per $N$, $q = 4$")
     axes[2].legend()
     save(fig, "figure11_saddles")
