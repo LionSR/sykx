@@ -28,7 +28,8 @@ class Solution(NamedTuple):
 def solve(beta, q: int = 4, *, start=None, points: int = 2**14, tolerance: float = 1e-11, max_steps: int = 5000):
     """Solve at inverse temperature `beta` by damped iteration from `start`, or from the free G = 1/2.
 
-    Check `change < tolerance` in the result. The error falls as `(beta / points)**3`.
+    Check `change < tolerance` in the result. The error of G and of the energy falls as
+    `(beta / points)**4`, and that of log Z and of the entropy as `(beta / points)**3`.
     """
     _need_double()
     tau = (jnp.arange(points) + 0.5) * beta / points
