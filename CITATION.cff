@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use sykx, cite this repository and the papers and reports that the code names."
+title: "sykx: A library for the Sachdev-Ye-Kitaev model"
+type: software
+version: "0.1.0"
+# Everyone with an accepted report or a substantial review that was used, in alphabetical order.
+# CONTRIBUTORS.md says what each person did.
+authors:
+  - family-names: Lu
+    given-names: Sirui
+repository-code: "https://github.com/LionSR/sykx"
+license: Apache-2.0

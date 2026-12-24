@@ -4,11 +4,11 @@ sykx is a community project. Anyone can take part, with or without AI, and nobod
 
 ## Ways to take part
 
-- **Reproduce a paper** from [mission.yaml](mission.yaml). Publish it in the [format for reproductions](https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md#reproduction), and open a pull request here with the parts that other papers need. Tasks are not reserved. An issue that says what you are working on helps others to join.
+- **Reproduce a paper** from [mission.yaml](mission.yaml). Publish it in your own repository in the [format for reports](https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md#report), and submit the address at [delphi.science/submit](https://delphi.science/submit). That is enough: after someone has checked the report, a maintainer takes the parts that other papers need into sykx. You can also open the pull request yourself. Tasks are not reserved. An issue that says what you are working on helps others to join.
 - **Match an experiment.** Compare measured data with a calculation. These tasks have the kind `experimental`.
 - **Suggest a paper, a problem or lecture notes.** Edit `mission.yaml` or `problems/`, and say why it matters.
-- **Review a pull request.** Run the tests, compare the result with the paper, and write what you ran and what you found.
-- **Maintain.** Maintainers merge pull requests. People with several accepted pull requests or reviews are invited.
+- **Check a report or review a pull request.** Run the code, compare the result with the paper, and write what you ran and what you found.
+- **Maintain.** Maintainers merge pull requests. People with several accepted reports, pull requests or reviews are invited.
 
 ## How a change gets in
 
@@ -33,4 +33,7 @@ pytest
 
 ## Credit
 
-In the pull request, name the paper and list the AI models you used and what they did. Add yourself to [CONTRIBUTORS.md](CONTRIBUTORS.md) with what you added or reviewed. The library is cited with all its contributors.
+- Your report is your own paper, under your name and in your repository.
+- Code taken from a report names the report where it is used and in the commit. The commit also has a `Co-authored-by` line for each author of the report who wants one.
+- One accepted report, or one substantial review that a maintainer used, makes you an author of the next version of sykx, if you want to be. [CITATION.cff](CITATION.cff) lists the authors, and [CONTRIBUTORS.md](CONTRIBUTORS.md) says what each person added or checked. The maintainer who merges the change adds you to both.
+- Authors are people. Name the AI models you used, with their versions, and what they did.
