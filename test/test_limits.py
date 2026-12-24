@@ -41,6 +41,17 @@ def test_chord_density(t):
         assert np.isclose(np.mean(energy**k * weight) * np.pi, chords.moment(k, t))
 
 
+def test_chord_density_close_to_one():
+    """For t close to 1 the energies in units of their standard deviation have a Gaussian density."""
+    theta = (np.arange(4000) + 0.5) * np.pi / 4000
+    energy, weight = chords.density(theta, 0.998, 20000)
+    assert np.isclose(weight.mean() * np.pi, 1)
+    assert np.isclose(np.mean(energy**4 * weight) * np.pi, 2.998)
+    # The density in the energy, at E = 0, where dE/dtheta = 2/sqrt(1 - t).
+    centre = chords.density(np.pi / 2, 0.998, 20000)[1]
+    assert np.isclose(centre * np.sqrt(1 - 0.998) / 2, 1 / np.sqrt(2 * np.pi), rtol=1e-3)
+
+
 def test_crossing_tends_to_the_double_scaled_value():
     errors = [abs(chords.crossing(4 * q**2, q) - np.exp(-0.5)) for q in (4, 8, 16)]
     assert errors[2] < 0.55 * errors[1] < 0.55 * 0.6 * errors[0]

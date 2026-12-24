@@ -5,7 +5,7 @@ The reports below are unchanged. The auditor is one separate session of Claude O
 | Audit | Commit | What followed |
 | --- | --- | --- |
 | [First](#first-audit) | `da04a9cb8a910ebb97bedcb063b9975ab48df5ed` | All nine findings were confirmed and fixed. `four_point.ladder` works at low temperature now. The statement on Eq. 186 is corrected. |
-| [Second](#second-audit) | `28378cbd491f74f7a0f3f9986a833d713ebcac5a` | All nine remaining findings are fixed: wording, two tests with a better reference, and an error if `ladder` does not converge. No verdict changed. These last changes were not audited. |
+| [Second](#second-audit) | `28378cbd491f74f7a0f3f9986a833d713ebcac5a` | All nine remaining findings are fixed: wording, two tests with a better reference, and an error if `ladder` does not converge. No verdict changed. After it, the README also says where `large_n.solve` converges, and four functions of the library no longer overflow in extreme cases. The changes after the second audit were not audited. |
 
 ## First audit
 
