@@ -1,4 +1,7 @@
 target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
+"Mean gap ratio at N = 10 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599673,7.255e-05,0.000254214,,"200000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
+"Mean gap ratio at N = 12 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.674282,-0.00011753,0.000221961,,"100000 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
+"Mean gap ratio at N = 14 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599634,3.441e-05,0.000164689,,"100000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
 "Mean gap ratio at N = 16 (GOE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5307,0.530841,0.0001411,0.00012399,,"50000 samples, middle half of each block","our random matrices give 0.5306 +- 0.0002"
 "Mean gap ratio at N = 18 (GUE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.5996,0.599587,-1.341e-05,0.000127402,,"40000 samples, middle half of each block","our random matrices give 0.5997 +- 0.0002"
 "Mean gap ratio at N = 20 (GSE)","class: table in Sec. 3.1; value: arXiv:1212.5611, Table I",0.6744,0.674255,-0.00014494,0.000206084,,"6000 samples, middle half of each block","our random matrices give 0.6744 +- 0.0002"
@@ -217,36 +220,36 @@ target,source,paper,ours,ours_minus_paper,our_error,unit,settings,note
 "h(t, dt; beta) minus Eq. 58 with two more terms, over its value at dt = 0, N = 18, beta = 2.5, dt = 12","ours, not in the paper",,-0.00156214,,0.000841334,,"10000 samples, 1e6 < tJ < 1e8",
 "h(t, dt; beta) minus Eq. 58 with two more terms, over its value at dt = 0, N = 18, beta = 2.5, dt = 20","ours, not in the paper",,-0.000330932,,0.000550231,,"10000 samples, 1e6 < tJ < 1e8",
 "h(t, dt; beta) minus Eq. 58 with two more terms, over its value at dt = 0, N = 18, beta = 2.5, dt = 40","ours, not in the paper",,-0.000679702,,0.000853452,,"10000 samples, 1e6 < tJ < 1e8",
-"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 0","Eq. 42 with the formula for GOE from Mehta's book",1,1.00315,0.0031509,0.00271272,,"20000 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 0","Eq. 42 with the formula for GOE from Mehta's book",1,0.998092,-0.00190847,0.00107978,,"20000 samples, at tJ = 711","the other two ensembles deviate by up to 0.54 and 1.56"
-"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 1","Eq. 42 with the formula for GOE from Mehta's book",1,0.996324,-0.00367609,0.00302229,,"20000 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 1","Eq. 42 with the formula for GOE from Mehta's book",1,0.998066,-0.00193359,0.00248819,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.50 and 1.40"
-"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 5","Eq. 42 with the formula for GOE from Mehta's book",1,0.98678,-0.0132204,0.00578806,,"20000 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 5","Eq. 42 with the formula for GOE from Mehta's book",1,0.992017,-0.00798264,0.00402259,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.27 and 0.67"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 0","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.00315,0.0031509,0.00271272,,"20000 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 0","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,0.998092,-0.00190847,0.00107978,,"20000 samples, at tJ = 711","the other two ensembles deviate by up to 0.54 and 1.56"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 1","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,0.996324,-0.00367609,0.00302229,,"20000 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 1","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,0.998066,-0.00193359,0.00248819,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.50 and 1.40"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 16, beta = 5","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,0.98678,-0.0132204,0.00578806,,"20000 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 16, beta = 5","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,0.992017,-0.00798264,0.00402259,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.27 and 0.67"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 18, beta = 0","Eq. 42",1,0.997676,-0.00232429,0.00256731,,"20000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 0","Eq. 42",1,0.995773,-0.00422672,0.00148551,,"20000 samples, at tJ = 225","the other two ensembles deviate by up to 0.42 and 0.78"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 18, beta = 1","Eq. 42",1,0.995101,-0.0048993,0.00422306,,"20000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 1","Eq. 42",1,0.9938,-0.0062,0.00353847,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.40 and 0.72"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 18, beta = 5","Eq. 42",1,0.973848,-0.0261518,0.00798184,,"20000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 18, beta = 5","Eq. 42",1,0.964576,-0.0354235,0.00724159,,"20000 samples, at tJ = 127","the other two ensembles deviate by up to 0.32 and 0.41"
-"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 0","Eq. 42 with the formula for GSE from Mehta's book",1,1.00763,0.0076293,0.00503321,,"6000 samples",
-"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 0","Eq. 42 with the formula for GSE from Mehta's book",1,1.01179,0.0117928,0.00233767,,"6000 samples, at tJ = 711","the other two ensembles deviate by up to 0.43 and 0.66"
-"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 1","Eq. 42 with the formula for GSE from Mehta's book",1,1.02442,0.0244158,0.00662575,,"6000 samples",
-"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 1","Eq. 42 with the formula for GSE from Mehta's book",1,1.01386,0.0138621,0.0032176,,"6000 samples, at tJ = 400","the other two ensembles deviate by up to 0.41 and 0.64"
-"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 5","Eq. 42 with the formula for GSE from Mehta's book",1,1.10305,0.103055,0.0141889,,"6000 samples",
-"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 5","Eq. 42 with the formula for GSE from Mehta's book",1,1.04566,0.0456611,0.0109339,,"6000 samples, at tJ = 225","the other two ensembles deviate by up to 0.29 and 0.48"
+"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 0","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.00763,0.0076293,0.00503321,,"6000 samples",
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 0","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.01179,0.0117928,0.00233767,,"6000 samples, at tJ = 711","the other two ensembles deviate by up to 0.43 and 0.66"
+"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 1","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.02442,0.0244158,0.00662575,,"6000 samples",
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 1","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.01386,0.0138621,0.0032176,,"6000 samples, at tJ = 400","the other two ensembles deviate by up to 0.41 and 0.64"
+"g_c over Eq. 42 for GSE at tJ = 71, N = 20, beta = 5","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.10305,0.103055,0.0141889,,"6000 samples",
+"g_c over Eq. 42 for GSE, largest deviation for tJ > 100, N = 20, beta = 5","Eq. 42 and footnote 21, with the formula for GSE from Mehta's book",1,1.04566,0.0456611,0.0109339,,"6000 samples, at tJ = 225","the other two ensembles deviate by up to 0.29 and 0.48"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 22, beta = 0","Eq. 42",1,1.02156,0.0215582,0.00546049,,"4000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 0","Eq. 42",1,1.00494,0.0049369,0.00239387,,"4000 samples, at tJ = 2250","the other two ensembles deviate by up to 0.47 and 0.92"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 22, beta = 1","Eq. 42",1,1.05154,0.051535,0.0102391,,"4000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 1","Eq. 42",1,0.989272,-0.0107283,0.00365385,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.46 and 0.87"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 22, beta = 5","Eq. 42",1,1.25474,0.25474,0.0254853,,"4000 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 22, beta = 5","Eq. 42",1,0.939265,-0.0607347,0.00859118,,"4000 samples, at tJ = 225","the other two ensembles deviate by up to 0.41 and 0.61"
-"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 0","Eq. 42 with the formula for GOE from Mehta's book",1,1.05791,0.0579079,0.0152709,,"800 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 0","Eq. 42 with the formula for GOE from Mehta's book",1,1.01714,0.0171409,0.00561203,,"800 samples, at tJ = 4001","the other two ensembles deviate by up to 0.95 and 2.79"
-"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 1","Eq. 42 with the formula for GOE from Mehta's book",1,1.15127,0.151272,0.0178501,,"800 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 1","Eq. 42 with the formula for GOE from Mehta's book",1,1.02634,0.0263437,0.0145711,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.94 and 2.70"
-"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 5","Eq. 42 with the formula for GOE from Mehta's book",1,1.61765,0.617646,0.0478538,,"800 samples",
-"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 5","Eq. 42 with the formula for GOE from Mehta's book",1,1.12468,0.124681,0.0319899,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.93 and 2.31"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 0","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.05791,0.0579079,0.0152709,,"800 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 0","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.01714,0.0171409,0.00561203,,"800 samples, at tJ = 4001","the other two ensembles deviate by up to 0.95 and 2.79"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 1","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.15127,0.151272,0.0178501,,"800 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 1","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.02634,0.0263437,0.0145711,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.94 and 2.70"
+"g_c over Eq. 42 for GOE at tJ = 71, N = 24, beta = 5","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.61765,0.617646,0.0478538,,"800 samples",
+"g_c over Eq. 42 for GOE, largest deviation for tJ > 100, N = 24, beta = 5","Eq. 42 and footnote 21, with the formula for GOE from Mehta's book",1,1.12468,0.124681,0.0319899,,"800 samples, at tJ = 127","the other two ensembles deviate by up to 0.93 and 2.31"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 26, beta = 0","Eq. 42",1,1.02858,0.0285782,0.0248148,,"200 samples",
 "g_c over Eq. 42 for GUE, largest deviation for tJ > 100, N = 26, beta = 0","Eq. 42",1,1.03795,0.0379544,0.0206677,,"200 samples, at tJ = 127","the other two ensembles deviate by up to 0.48 and 1.04"
 "g_c over Eq. 42 for GUE at tJ = 71, N = 26, beta = 1","Eq. 42",1,1.14904,0.149037,0.0443462,,"200 samples",

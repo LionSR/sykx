@@ -172,3 +172,79 @@ What changed: all eight corrections and the four optional ones. The record and t
 > - The cause of the N = 20 signal.
 
 What changed: all eight corrections and the five optional ones. For Eq. 42 the record now gives the ratios at tJ = 71 next to those for tJ > 100. With both missing terms, Eq. 58 agrees within 2 errors at every point.
+
+## Third audit, commit ebe6c1e
+
+This audit covered the claims that changed after the second one.
+
+> # Third independent audit
+>
+> - **Auditor:** Claude Opus 5.6 (`claude-opus-5-6`), a separate session of the model that wrote the record. No person took part.
+> - **Commit:** ebe6c1e81d6c9c079bda590f91b75cacf6be2c42
+> - **Paper:** v3 PDF, read through a web reader that uses a small model, so quotations are second-hand.
+> - **Verdict: pass with corrections.** The numbers and the new Eq. 58 result are right. Some sentences and four verdict labels are not.
+>
+> Paths are relative to `benchmarks/syk-form-factor/`.
+>
+> ## Answers
+>
+> **1. Second audit's corrections: yes, all eight were made.** Two of them introduced new wording errors, listed under 2 and 4.
+>
+> **2. Numbers follow from `data/`: no** (README.md:14).
+> - `compare.py` and `ledger.py` reproduce `comparison.csv` and the ledger exactly. I recomputed most of the prose numbers and compared the rest with the files by eye.
+> - README.md:14 says the parabola does not fit the energies "below about T = 0.05 J". In `extrapolation.csv`, χ² per degree of freedom is already 9.0 at 0.05, 6.4 at 0.06, 4.4 at 0.07 and 3.1 at 0.08. The limit is about 0.08 J.
+> - README.md:7 says the β = 0 ramp agrees "at our sizes, N = 10 to 30". `ramp.csv` covers only N = 16 to 26. My own check for tJ > 100 (up to 2250) gives at most 11% ± 8% at N = 28 and 13% ± 10% at N = 30. That is consistent, but does not show 4%.
+>
+> **3. Eq. 58: yes.** For distinct levels with random phases, each with degeneracy d, I get
+>
+> h = d²⟨|Z(2β, dt)|²⟩ − d³⟨Z(4β)⟩ + d² Var Z(2β).
+>
+> This is the README's formula, with the same factors. I tested it on raw levels with my own code and other random times:
+>
+> | Remainder over h(0) | Eq. 58 alone | with −⟨Z(4β)⟩ | with both terms |
+> |---|---|---|---|
+> | N = 16, β = 2.5, dt = 20, 50000 samples | −1.46% (27 errors) | +0.21% (3.9) | −0.03% (0.5) |
+> | N = 16, β = 0, dt = 8, 50000 samples | −0.45% (12) | −0.06% (1.4) | −0.06% (1.4) |
+> | N = 18, β = 2.5, dt = 20, samples 10000 to 19999 | −1.8% (16) | +0.11% (1.0) | −0.07% (0.6) |
+>
+> - The variance term is 0.24% of h(0) at N = 16, β = 2.5, and zero at β = 0.
+> - Without the factors of d, N = 18 is off by 75% at dt = 0.
+> - On samples 20000 to 39999 alone, N = 16 reaches 2.8 errors. With all 50000 samples it stays within 1.4.
+>
+> **4. Nothing hidden: no** (README.md:9, 228; reproduction.yaml:50).
+> - `ramp.csv` has ratios of 2.18(3), 3.38(22) and 4.93(46) at tJ = 40, β = 5 for N = 22, 24 and 26. The record does not mention them.
+> - The yaml introduces tJ = 71 as "closer to the dip". The dips are at 92, 124 and 122, so tJ = 71 lies before them. For N = 24 and 26 the bin at tJ = 127 is the one at the dip.
+> - The opening is otherwise fair. But README.md:11 lists Eq. 58 as a disagreement because it holds "only for short time differences", and the paper itself restricts it to small dt.
+>
+> **5. Verdicts follow the rule: no** (README.md:104, 110, 111, 183; `scripts/ledger.py`:90).
+> - These rows say only "the error is 3%", "5%", "15%" and "19%". The differences are 3.9, 12.9, 5.9 and 8.1 errors. The labels make the largest disagreements look like noise.
+> - README.md:50 does not list an error above 3% as a reason for "partial".
+> - `reproduction.yaml` is otherwise consistent with the ledger, and the outcome `partial` is right.
+>
+> **6. Citations: yes.** c2 is in the text of Section 4 ("we believe it should be"), with its basis in footnote 13. The GOE and GSE rows now name Mehta's book, which is reference [36]. I did not check the formulas against the book.
+>
+> All 59 tests pass.
+>
+> ## Required corrections
+>
+> 1. README.md:14: change the limit for the energies to about T = 0.08 J.
+> 2. README.md:7: say that the ramp was tested for N = 16 to 26.
+> 3. reproduction.yaml:50: write "before the dip". There and at README.md:228, say that the deviation keeps growing at earlier times, up to a ratio of 4.9 at tJ = 40.
+> 4. `scripts/ledger.py`:90: give the difference in errors when it is above 3, also for rows with a large error. Add the case of a large error to README.md:50.
+> 5. README.md:11: say that the paper claims Eq. 58 only for small dt.
+>
+> ## Optional
+>
+> - Add the ramp exponents at β = 1 and 5 to the opening list. README.md counts them among the differences.
+> - The rise of the exponent with N (README.md:229) is 3.6 errors at β = 0 and 2.7 at β = 5, but only 1.1 at β = 1.
+> - With the reference error that the README says it counts, the gap ratio at N = 22 is 2.7 errors high, not 3.0 (README.md:215, reproduction.yaml:27).
+> - For the GOE and GSE rows, also cite footnote 21, which tells the reader to replace the ramp function and gives the factor d².
+> - `gap_ratios.csv` starts at N = 16. My values for N = 10, 12 and 14 are 0.5994(4), 0.6743(2) and 0.5995(4), which support README.md:7.
+>
+> ## Cannot tell
+>
+> - The drawn curves.
+> - The eight values of N behind Figs. 5 and 6, beyond the largest, 32.
+> - The gap ratios printed in arXiv:1212.5611.
+
+What changed: all five corrections and the optional ones. They concern sentences, labels and three more gap ratios, for N = 10, 12 and 14. No claim was added, so there was no further audit.

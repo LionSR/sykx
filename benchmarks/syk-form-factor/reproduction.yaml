@@ -23,8 +23,8 @@ reproductions:
         outcome: partial
         evidence: benchmarks/syk-form-factor/data/gap_ratios.csv
         limits: >-
-          Agrees for N = 16 to 30, with fewer samples than the paper. N = 32 and 34 were not computed. The gap ratio at
-          N = 22 is 3.0 errors (0.0006) high. The degeneracy was tested without using it in data/degeneracy.csv.
+          Agrees for N = 10 to 30, with fewer samples than the paper. N = 32 and 34 were not computed. The gap ratio at
+          N = 22 is 2.7 errors (0.0006) high. The degeneracy was tested without using it in data/degeneracy.csv.
       - target: Fig. 1, plateau time of about 3e4 at N = 34 and beta = 5
         outcome: partial
         evidence: benchmarks/syk-form-factor/data/time_fits.csv
@@ -47,8 +47,8 @@ reproductions:
         limits: >-
           N = 16 to 30 with fewer samples than the paper. At tJ > 100, Eq. 42 with the formula of each class describes the
           ramp within 0.2% to 4% at beta = 0 for N = 16 to 26. At beta = 5 it is off by 1% at N = 16, 6% at N = 22, 12% at
-          N = 24 and 22% +- 8% at N = 26. Closer to the dip it fails: at tJ = 71 and beta = 5 the ratio is 1.25, 1.62 and
-          1.89 for N = 22, 24 and 26. The curves are in data/form_factor.nc.
+          N = 24 and 22% +- 8% at N = 26. Before the dip it fails: at beta = 5 the ratio is
+          1.25, 1.62 and 1.89 at tJ = 71 for N = 22, 24 and 26, and 2.2, 3.4 and 4.9 at tJ = 40. The curves are in data/form_factor.nc.
       - target: Section 3.1, the ramp at N = 34 grows as t^1 within a few percent
         outcome: partial
         evidence: benchmarks/syk-form-factor/data/times.csv

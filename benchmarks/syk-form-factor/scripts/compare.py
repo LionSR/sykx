@@ -287,7 +287,9 @@ def ramps():
         for beta in (0.0, 1.0, 5.0):
             one = data[(data["N"] == n) & (data["beta"] == beta)]
             name = symmetry_class(int(n))
-            source = "Eq. 42" if name == "GUE" else f"Eq. 42 with the formula for {name} from Mehta's book"
+            source = (
+                "Eq. 42" if name == "GUE" else f"Eq. 42 and footnote 21, with the formula for {name} from Mehta's book"
+            )
             for early in one[one["time"] < 100][-1:]:
                 add(f"g_c over Eq. 42 for {name} at tJ = {early['time']:.0f}, N = {int(n)}, beta = {beta:g}", source, 1.0, early["over_own_class"], early["error"], "", f"{int(early['samples'])} samples")  # fmt: skip
             one = one[one["time"] > 100]

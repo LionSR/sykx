@@ -84,8 +84,8 @@ def verdict(entry, row):
         error = float(row["our_error"])
         if "gap ratio" in row["target"]:
             error = (error**2 + 1e-4**2) ** 0.5
-        if entry == RULE and error > 0.03 * float(row["paper"]) > 0:
-            return f"partial: the error is {100 * error / float(row['paper']):.0f}%"
+        if entry == RULE and error > 0.03 * float(row["paper"]) > 0 and difference <= 3 * error:
+            return f"partial: agrees, but the error is {100 * error / float(row['paper']):.0f}%"
         if difference <= 3 * error:
             return "matched" if entry == RULE else entry
         size = f"{100 * difference / float(row['paper']):.2g}% off" if float(row["paper"]) else "not 0"

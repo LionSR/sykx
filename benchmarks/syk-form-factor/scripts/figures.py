@@ -106,6 +106,7 @@ def largest(n=30, other=26):
 def gaps():
     data, reference = table("gaps.csv"), table("random_matrix_gaps.csv")
     ratios = table("gap_ratios.csv")
+    ratios = ratios[ratios["N"] >= 16]
     sizes = [int(n) for n in ratios["N"]]
     largest = {symmetry_class(n): n for n in sizes}
     fig, axes = plt.subplots(1, 4, figsize=(11, 2.9), width_ratios=(1, 1, 1, 1.2))

@@ -212,7 +212,7 @@ def collect():
     # Fig. 3
     big = [(n, f) for n, f in zip(sizes, files, strict=True) if n >= 16]
     rows = []
-    for n, _ in big:
+    for n in sizes:
         parts = np.array_split(load(n), 20) if n < 26 else [load(n)]
         ratios = np.concatenate([spectrum.gap_ratios(spectrum.middle(x)).mean(axis=(1, 2)) for x in parts])
         rows.append((n, len(ratios), ratios.mean(), error_of_mean(ratios)))
