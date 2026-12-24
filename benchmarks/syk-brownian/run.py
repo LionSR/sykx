@@ -11,6 +11,7 @@ python run.py convergence     # smaller time steps
 """
 
 import sys
+from math import comb
 from time import perf_counter
 
 import jax
@@ -130,7 +131,7 @@ def run_entropy():
     # The same with the region and its complement exchanged.
     files = {bar: f"points/region/n200/lbar{bar}.csv" for bar in (120, 160, 190)}
     for bar, name in files.items():
-        point(name, header, lambda bar=bar: np.column_stack([times, *map(np.asarray, renyi2(200, bar, times))]))
+        point(name, header, lambda bar=bar: complement(200, bar, times))
     collect("entropy_region/n200_complement.csv", "lbar", files.items())
     # Later than the last time of the paper.
     late = np.array([15, 20, 30, 60])
@@ -141,6 +142,16 @@ def run_entropy():
     # Beyond the largest N of the paper, for equal regions.
     for n in (1000, 2000):
         point(f"entropy_region/n{n}_half.csv", header, lambda n=n: entropies(n, n // 2, times))
+
+
+def complement(n, region, times):
+    """The entropies of the larger region, from the chain itself: renyi2 would exchange it with the smaller one."""
+    start = np.zeros((region + 1, n - region + 1))
+    start[:, 0] = [comb(region, k) / 2**region for k in range(region + 1)]
+    end = np.asarray(SizeChain((region, n - region)).evolve(start, times))
+    ac = -np.log(end[:, :, 0].sum(axis=1))
+    ad = (n / 2 - region) * np.log(2) - np.log(end[:, 0].sum(axis=1))
+    return np.column_stack([times, ac, ad, n / 2 * np.log(2) - ac - ad])
 
 
 def run_average():

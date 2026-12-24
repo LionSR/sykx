@@ -292,7 +292,13 @@ def renyi2(n: int, region: int, times, *, q: int = 4) -> Renyi2:
     A is a set of `region` fermions at time 0 and B is the rest; C and D are the same two sets at time t. The entropy is
     minus the logarithm of the average purity (Eqs. 14 to 17 of arXiv:1908.00775). The purity of A and C is
     $2^{-|A|}$ times the sum, over all products of operators in A, of the weight that is in C at time t.
+
+    A region and its complement have the same entropies, so the smaller of the two is used. It can have up to 1000
+    fermions: the purities are of the order of $2^{-|A|}$, and beyond that they are below the smallest double.
     """
+    region = min(region, n - region)
+    if not 0 <= region <= 1000:
+        raise ValueError(f"The smaller of the region and its complement must have 0 to 1000 fermions; got {region}")
     chain = SizeChain((region, n - region), q)
     start = np.zeros((region + 1, n - region + 1))
     start[:, 0] = [comb(region, k) / 2**region for k in range(region + 1)]

@@ -111,3 +111,7 @@ What changed: all five corrections and the optional one.
 > **Optional:** README.md:62 should state the criterion behind its new verdict: a ratio below 0.9 for every ℓ̄ ≥ 20, tested only at N = 200. At ℓ̄ = 10 the ratio is 0.931.
 
 What changed: the three rows now say "not tested (consistency check)", and the row for Fig. 13(a) states its criterion. No data or other claim changed after this check.
+
+## Later change to the library, not audited
+
+The automatic Codex review of the pull request found that `renyi2` gave an infinite S_AD for a region with more than about 1070 fermions, because 2^-|A| is below the smallest double. No saved result was affected: the scripts had already passed the smaller region. `renyi2` now takes the smaller of the region and its complement, and refuses more than 1000 fermions. The row on the exchange of ℓ̄ and N - ℓ̄ was computed again with `SizeChain` for the larger region. It changed by less than 1e-13, and the ledger did not change.

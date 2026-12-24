@@ -161,9 +161,21 @@ def test_haar(n, region):
 def test_entropy_symmetry():
     """Before any evolution S_AC = 0 and S_AD = (N/2) log 2; exchanging a region and its complement changes nothing."""
     times = [0.0, 0.8, 5.0]
-    one, two = renyi2(60, 12, times), renyi2(60, 48, times)
-    assert np.allclose(one.ac, two.ac) and np.allclose(one.ad, two.ad)
+    one = renyi2(60, 12, times)
     assert np.allclose([one.ac[0], one.ad[0], one.tripartite[0]], [0, 30 * np.log(2), 0], atol=1e-12)
+    # renyi2 always takes the smaller region, so the larger one is followed here with the chain itself.
+    start = np.zeros((49, 13))
+    start[:, 0] = [comb(48, k) / 2**48 for k in range(49)]
+    end = SizeChain((48, 12)).evolve(start, times)
+    assert np.allclose(-np.log(end[:, :, 0].sum(axis=1)), one.ac)
+    assert np.allclose((30 - 48) * np.log(2) - np.log(end[:, 0].sum(axis=1)), one.ad)
+
+
+def test_large_region():
+    """2^-1990 is below the smallest double, but the complement has only 10 fermions."""
+    large, small = renyi2(2000, 1990, [0.0, 0.1]), renyi2(2000, 10, [0.0, 0.1])
+    assert np.isclose(large.ad[0], 1000 * np.log(2)) and np.isfinite(large.ad[1])
+    assert np.allclose(large, small)
 
 
 def test_input():
@@ -171,6 +183,9 @@ def test_input():
         SizeChain((4, 4), 3)
     with pytest.raises(ValueError):
         otoc(8, [1.0], shared=0, left=8, right=1)
+    for n, region in ((10, -1), (10, 11), (2400, 1200)):
+        with pytest.raises(ValueError, match="0 to 1000"):
+            renyi2(n, region, [1.0])
     with pytest.raises(ValueError, match="even size"):
         SizeChain((10,)).evolve_implicit(jnp.ones(11), [1.0])
     with jax.enable_x64(False), pytest.raises(RuntimeError, match="64-bit"):
