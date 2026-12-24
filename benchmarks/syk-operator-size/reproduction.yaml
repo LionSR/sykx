@@ -38,9 +38,11 @@ reproductions:
         evidence: benchmarks/syk-operator-size/data/low_temperature.csv
         limits: 0.8928 at beta J = 800, where the limit is 0.8932. The paper prints 0.9.
       - target: An error of at worst 10% for q = 4, after Eq. 5.3
-        outcome: discrepancy
-        evidence: benchmarks/syk-operator-size/data/low_temperature.csv
-        limits: Small. The error is 10.6% at beta J = 800 and tends to 10.7%. The paper rounds c(4) to 0.9.
+        outcome: reproduced
+        evidence: benchmarks/syk-operator-size/data/figure7.csv
+        limits: >-
+          At the printed precision. The paper does not name the quantity. The mean size is off by at most 7.1%. The error of
+          G(beta/2) tends to 1 - c(4) = 10.7%, and the paper rounds c(4) to 0.9.
       - target: Eq. 5.4, a variance of the size proportional to N
         outcome: partial
         evidence: benchmarks/syk-operator-size/data/thermal_variance.csv

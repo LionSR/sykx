@@ -10,10 +10,10 @@ Here the formulas for large q are compared with two independent calculations: th
 
 - **At large q the formulas hold.** The large-N equations at q = 32, 64 and 128, extrapolated to infinite q, agree with the mean size of $\rho^{1/2}$ (Eq. 5.2, Fig. 7), the effective coupling (Eq. 5.12, Fig. 9) and the generating function of the sizes (Eq. 5.5), within 0.03% or better.
 - **The distribution of Fig. 8 (Eqs. 5.10, 5.11 and 5.14) is not right for small sizes at finite temperature.** These equations use $\alpha$ where Eq. 5.5 has $\alpha_\mu$. The paper states them for the Lyapunov regime, $\log N \gg \alpha t \gg 1$, without a reason for the replacement. Our calculation agrees with $\alpha_\mu$, and the difference at fixed $\mu$ grows with time. With $\alpha$, the mean is right, and at late times so are sizes near the mean. The weight of the smallest size is wrong: at q = 4, $\beta\mathcal{J} = 8$ and $\mathcal{J}t = 8$, Eq. 5.11 gives 0.051 and Eq. 5.5 gives 0.017. At infinite temperature the two agree.
-- **At q = 4 and infinite N,** the mean size of $\rho^{1/2}$ is within 0.016 N of the formula. The paper says that its error is "at worst 10%" for q = 4. We find 10.7%, which is 1 − c(4) with the paper's own c(4) = $(2/\pi)^{1/4}$. The growth is slower than the formula: the effective coupling starts at $\sqrt{1 - 2/q}\,\mathcal{J} = 0.71\mathcal{J}$ instead of $\mathcal{J}$.
+- **At q = 4 and infinite N,** the mean size of $\rho^{1/2}$ is within 0.016 N, or 7.1%, of the formula. This confirms the error of "at worst 10%" that the paper gives. In $\delta_\beta$ the error tends to 1 − c(4) = 10.7%, with the paper's c(4) = $(2/\pi)^{1/4}$, which it rounds to 0.9. The growth is slower than the formula: the effective coupling starts at $\sqrt{1 - 2/q}\,\mathcal{J} = 0.71\mathcal{J}$ instead of $\mathcal{J}$.
 - **At N = 24 and q = 4** the mean size of $\rho^{1/2}$ is up to 0.081 N above the formula, five times the difference at infinite N. The size that $\psi_1(t)$ adds is limited by N/2, so it falls behind infinite N from $\mathcal{J}t \approx 1$ on: at infinite temperature it is 3.0% smaller at $\mathcal{J}t = 1$ and 27% smaller at 2.
 
-**Classification: partial, with a discrepancy** in Eqs. 5.10, 5.11 and 5.14 at finite temperature, and a small one in "at worst 10%". Figures 7 to 9 are partial because the curves in the paper are drawings that could not be read here. The comparison is with the formulas named in their captions.
+**Classification: partial, with a discrepancy** in Eqs. 5.10, 5.11 and 5.14 at finite temperature. Figures 7 to 9 are partial because the curves in the paper are drawings that could not be read here. The comparison is with the formulas named in their captions.
 
 ## Model
 
@@ -25,7 +25,7 @@ Conversion to the library, where $\{\psi_i, \psi_j\} = \delta_{ij}$ and $J = 1$:
 - $G$ of the paper is twice $G$ of the library. The sign $i^{q/2}$ is the same.
 - Sizes do not depend on the normalization of $\psi$.
 
-**Equation numbers** are those of the PDF of v3. The HTML version at ar5iv numbers fewer equations: 3.12, 3.17, 3.19, 4.10, 4.11, 5.2, 5.11, 5.12, 5.13 and 5.14 here are 3.11, 3.21, 3.23, 4.16, 4.17, 5.1, 5.7, 5.8, 5.9 and 5.10 there. The equations themselves are the same in both.
+**Equation numbers** are those of the PDF of v3. The HTML version at ar5iv has other numbers: 3.12, 3.17, 3.19, 4.10, 4.11, 5.2, 5.11, 5.12, 5.13 and 5.14 here are 3.11, 3.21, 3.23, 4.16, 4.17, 5.1, 5.7, 5.8, 5.9 and 5.10 there. The equations themselves are the same in both.
 
 ## Size at finite temperature
 
@@ -56,7 +56,7 @@ $n[\rho^{1/2}]/N$ against Eq. 5.2, $\frac{1}{2}(1 - (\alpha/\mathcal{J})^{2/q})$
 | N = 12 | +0.0028 ± 0.0001 | +0.0457 ± 0.0004 | +0.0924 ± 0.0006 | +0.0749 ± 0.0012 | +0.0515 ± 0.0016 |
 
 - At infinite N the largest difference in the size is +0.0161 at $\beta\mathcal{J} = 13$ for q = 4, +0.0096 for q = 6 and +0.0065 for q = 8.
-- Relative to $\delta_\beta = G(\beta/2)$, the difference for q = 4 grows to −10.1% at $\beta\mathcal{J} = 100$ and −10.6% at 800, and tends to c(4) − 1 = −10.7%. The paper prints c(4) ≈ 0.9 and "at worst 10%".
+- Relative to $\delta_\beta = G(\beta/2)$, the difference for q = 4 grows to −10.1% at $\beta\mathcal{J} = 100$ and −10.6% at 800, and tends to c(4) − 1 = −10.7%. The paper prints c(4) ≈ 0.9 and an error of "at worst 10%", without naming the quantity. The size itself is off by at most 7.1% of the formula, at $\beta\mathcal{J} = 5.6$.
 
 The variance of the size, divided by N, by $\beta\mathcal{J}$. Eq. 5.4 says that it does not depend on N at large N, and with Eq. 4.10 it gives the first row (`large_q_thermal_variance`):
 
@@ -153,7 +153,7 @@ The size that $\psi_1(t)$ adds, against Eq. 5.6, by $\beta\mathcal{J}$ and $\mat
 
 ## Ledger
 
-Verdicts follow the [protocol of gaussianx](https://sirui-lu.com/gaussianx/benchmarks/protocol/). A match needs a converged independent calculation at the settings of the claim. "Large q" is infinite N at q = 32, 64 and 128, extrapolated with $a + b/q + c/q^2$. The error after ± is the difference from the line through q = 64 and 128, and is cautious. Tables are in `data/`.
+Verdicts follow the [protocol of gaussianx](https://sirui-lu.com/gaussianx/benchmarks/protocol/). A match needs a converged independent calculation at the settings of the claim. "Large q" is infinite N at q = 32, 64 and 128, extrapolated with $a + b/q + c/q^2$. The error after ± is the difference from the line through q = 64 and 128. It does not include the error from the spacing of the grids. In 10 of 165 rows of `large_q_limit.csv` the difference from the formula is larger than this error, by less than 0.0001. Tables are in `data/`.
 
 | Target | Paper value, and where | Ours | Ours minus paper | Settings | Verdict |
 |---|---|---|---|---|---|
@@ -161,7 +161,7 @@ Verdicts follow the [protocol of gaussianx](https://sirui-lu.com/gaussianx/bench
 | Eq. 5.2, the curve of Fig. 7 | q log δ_β = −2.32254 at $\beta\mathcal{J} = 8$ | −2.32254 ± 0.00003 | −0.0000004 | large q; `large_q_limit.csv` | matched |
 | Fig. 7 at q = 4 | 0.2444 at $\beta\mathcal{J} = 10$ (Eq. 5.2) | 0.2602 | +0.0158 | infinite N; `figure7.csv` | partial: drawing, its q and its range not read |
 | c(4) = $(2/\pi)^{1/4}$, after Eq. 5.3 | 0.8932, printed as ≈ 0.9 | 0.8928 | −0.0004 | $\delta_\beta(\beta\mathcal{J}/\pi)^{1/2}$ at $\beta\mathcal{J} = 800$, infinite N, still rising; `low_temperature.csv` | matched |
-| Error of large q, after Eq. 5.3 | "at worst 10%" for q = 4 | 10.6% at $\beta\mathcal{J} = 800$, 10.7% in the limit | +0.7 points | δ_β at infinite N; `low_temperature.csv` | discrepancy, small: the paper rounds c(4) to 0.9 |
+| Error of large q, after Eq. 5.3 | "at worst 10%" for q = 4; the paper does not name the quantity | mean size: at most 7.1%; $\delta_\beta$: 10.6% at $\beta\mathcal{J} = 800$, 10.7% in the limit | mean size: below the bound; $\delta_\beta$: +0.7 points | infinite N; `figure7.csv`, `low_temperature.csv` | matched at the printed precision |
 | Eq. 5.4, variance proportional to N | variance/N constant at large N | 0.422 ± 0.001 at N = 24, 0.410 at infinite N for $\beta\mathcal{J} = 4$; 0.505 and 0.716 for 16 | +3%; −29% | q = 4, N = 24 against infinite N; `thermal_variance.csv` | partial: N ≤ 24 is too small at $\beta\mathcal{J}$ = 8 and 16 |
 | Eq. 5.5, $\mathcal{G}_\mu(t)$ | −15.0679 for q log $\mathcal{G}$ at $\beta\mathcal{J} = 8$, $\hat\mu = 1$, $\mathcal{J}t = 8$ | −15.0679 ± 0.0017 | −0.0000005; at most 0.0002 anywhere | large q; `large_q_limit.csv` | matched |
 | Eqs. 5.6 and 5.7, added size | 1490.48 at $\beta = 0$, $\mathcal{J}t = 4$, the largest | 1490.08 ± 6.95 | −0.40 (−0.03%) | large q; `large_q_limit.csv` | matched |
@@ -197,7 +197,7 @@ The formula is Eq. 5.2 for the mean size, Eq. 5.11 for $K_0$ and Eq. 5.12 for th
 - **$\alpha_\mu$ and $\alpha$.** Eq. 5.10 is Eq. 5.5 with $\alpha_\mu$ replaced by its value at $\mu = 0$. The paper introduces it with "in the Lyapunov regime" ($\log N \gg \alpha t \gg 1$).
   - The replacement is harmless for $\hat\mu$ of order $\alpha^2/(\mathcal{J}\sinh\alpha t)^2$, which fixes the sizes near the mean. For $\beta\mathcal{J} = 8$ and that $\hat\mu$, q log $\mathcal{G}$ from Eq. 5.10 is off by 0.034 at $\mathcal{J}t = 4$ and 0.008 at 8 (`alpha_shift.csv`, from the formulas).
   - At fixed $\hat\mu$ the error grows with time, because $\alpha_\mu > \alpha$ is a different growth rate. At $\beta\mathcal{J} = 8$, $\alpha_\mu/\mathcal{J}$ goes from 0.313 at $\hat\mu = 0$ to 0.515 at infinity.
-  - The limit $\hat\mu \to \infty$ is exact in another way. The weight of size 1 in $\psi_1(t)\rho^{1/2}$, divided by the weight of size 0 in $\rho^{1/2}$, is $\sum_j |\mathrm{Tr}(\psi_j \psi_1(t) \rho^{1/2})|^2 / |\mathrm{Tr}\,\rho^{1/2}|^2$. This is the square of a two-point function at inverse temperature $\beta/2$, so its decay is set by $\alpha(\beta/2)$, which is 0.515 for $\beta\mathcal{J} = 8$, and not by $\alpha(\beta)$. Eq. 5.5 has this property and Eq. 5.11 does not. The audit found this argument, and `test_thermal_sizes` and `test_large_q_formulas` check it.
+  - The limit $\hat\mu \to \infty$ is exact in another way. The weight of size 1 in $\psi_1(t)\rho^{1/2}$, divided by the weight of size 0 in $\rho^{1/2}$, is $\sum_j |\mathrm{Tr}(\psi_j \psi_1(t) \rho^{1/2})|^2 / |\mathrm{Tr}\,\rho^{1/2}|^2$. At large N only j = 1 remains, and this is the square of a two-point function at inverse temperature $\beta/2$. At large q its decay is set by $\alpha(\beta/2)$, which is 0.515 for $\beta\mathcal{J} = 8$, and not by $\alpha(\beta)$. Eq. 5.5 has this property and Eq. 5.11 does not. The audit found this argument and confirmed it with the solver at large q. `test_large_q_formulas` checks that Eq. 5.5 has the property.
   - So the statement that $K^\beta$ has the same form at every temperature holds for sizes near the mean at late times, and not for small sizes.
 - **$K^\beta$ is not a probability at finite N.** The sizes of $\rho^{1/2}$ are even and those of $\psi_1\rho^{1/2}$ are odd, so m in Eq. 3.12 is at least 1. But at t = 0 the mean of m is $\delta_\beta < 1$, so some $K^\beta_m$ is negative. For N = 20, q = 4 and $\beta\mathcal{J} = 2$, $K_3 = 0.109$ and $K_5 = -0.109$ (`growth_kernel.csv`). The positive form in Eq. 5.11 has sizes $\delta_\beta(1 + qn)$, which are not integers. It is a statement about large N and large q.
 - **Eq. 2.19** prints a factor 1/k! that the k-th moment does not have. It changes nothing here.

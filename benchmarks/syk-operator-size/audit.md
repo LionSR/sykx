@@ -108,3 +108,76 @@ Variance of the size of $\rho^{1/2}$ divided by N, for q = 4 (`thermal_variance.
 The calculations are sound. Every number that I recomputed with independent code agrees with the saved data, and the README tables match the files. The main claims hold: the formulas are right at large q, and Eqs. 5.10, 5.11 and 5.14 give wrong weights for small sizes at finite temperature.
 
 **The record is not yet accurate in how it reports some results.** Findings 1 and 2 are verdicts that the data do not support as written, and findings 3 to 5 leave out or misstate information that a reader needs. All can be fixed in the text without new runs, except the optional q = 128. I recommend correcting findings 1 to 5 before merge.
+
+---
+
+# Second audit
+
+- **Audited commit:** `7fee4165aeb7d6dd1e11b0e429510f0bab1ea7e7`, branch `claude/syk-operator-size`.
+- **Date:** 2026-12-24.
+- **Auditor:** Claude Opus 5.6 (`claude-opus-5-6`), the same auditor as in the first report, and the same model as the author.
+- **Paper:** v3, read again through WebFetch, which gives a transcription by a small model.
+
+**What I ran**, with my own code except for the solver and the test suite:
+
+- All 165 rows of `large_q_limit.csv`, recomputed from the three values of q and from my own formulas.
+- The 303 table cells, the finite-N table, the new variance table, and the costs.
+- q = 128 at $\beta\mathcal{J}$ = 0, 2 and 8, on grids with spacing 0.08 instead of 0.07.
+- The weight of size 1 at large q, from q = 32, 64 and 128 at $\hat\mu = 14$.
+- The test suite (40 passed), and 7 mutations of a scratch copy.
+
+The repository is unchanged.
+
+## The nine findings
+
+| | Finding | Status |
+|---|---|---|
+| 1 | Eq. 5.4 shown at one temperature | fixed: all temperatures, verdict "partial" |
+| 2 | "at worst 10%" | **changed, but still not right** (see below) |
+| 3 | Error of the extrapolation in 1/q | fixed: q = 128, an error, and the worst point |
+| 4 | Condition and evidence for the discrepancy | fixed |
+| 5 | Overall classification | fixed: "partial, with a discrepancy" is correct under protocol.yml |
+| 6 | Stored convergence of $P_n$ | fixed: 9.9e-13 for q = 4 and 8; $P_n$ is unchanged |
+| 7 | Equation numbers | fixed, and they agree with the PDF |
+| 8 | Test of the convention, row in NOTATION.md | fixed: the test is new, and the row is on `main` |
+| 9 | Small items | fixed |
+
+## Checks
+
+**Numbers: yes.**
+- I found no mismatch between README.md, `reproduction.yaml` and `data/`. The rows for the other values of q did not change.
+- My q = 128 values agree with the saved ones to 1.1e-5 in q log $\mathcal{G}$ and to 6e-6 of the added size, at all points compared.
+
+**Verdicts: yes, except "at worst 10%".**
+- c(4), Eq. 5.2, Eqs. 5.5 to 5.7, 5.10 and 5.11 at infinite temperature, and 5.12: "matched" is justified.
+- Eq. 5.4: "partial" is right.
+- Eqs. 5.10, 5.11 and 5.14 at finite temperature: "discrepancy" is right.
+
+**Size 1 and $\alpha(\beta/2)$: yes.** The numerical solution at large q confirms it, at $\beta\mathcal{J} = 8$:
+
+| q log(weight of size 1) at $\mathcal{J}t$ = | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| numerical, infinite q | −1.4759 | −3.7833 | −8.0911 | −16.3598 |
+| formula with $\alpha(\beta/2)$ | −1.4758 | −3.7832 | −8.0910 | −16.3597 |
+| formula with $\alpha(\beta)$, Eq. 5.11 | −1.4191 | −3.4279 | −6.6155 | −11.8698 |
+
+**Lyapunov regime: fair to the paper.** The text states the paper's condition, gives $\alpha t = 2.5$ for the latest time, and says where the replacement is harmless. The error at fixed $\hat\mu$ grows with time, so later times do not remove the discrepancy.
+
+**New tests: they can fail.**
+- All 7 mutations were caught: the variance, $c$ and the binomial of this paper, $\alpha$ at infinite $\hat\mu$ off by 0.3%, the angles without the twist, a wrong temperature of $\rho^{1/2}$, and the test that must fail when it is given the right angles.
+- The new assertion on size 1 in `test_thermal_sizes` restates the definition of $P_1$ and $P_0$. The test of $\alpha(\beta/2)$ is the one in `test_large_q_formulas`.
+
+## Findings, by importance
+
+1. **The error of "at worst 10%" is given for the wrong quantity, and "discrepancy" is too strong** (README.md:13, :16 and :164, `reproduction.yaml:40-43`).
+   - README.md:13 speaks of the mean size of $\rho^{1/2}$, then says "its error" is 10.7%. That number is the error of $\delta_\beta$. The mean size itself is off by at most 7.1% at q = 4 and infinite N (at $\beta\mathcal{J} = 5.6$), and by 0.7% at $\beta\mathcal{J} = 800$.
+   - The paper does not name the quantity. Its text is about the mean size and the factor c(q), with c(4) ≈ 0.9. For the mean size the statement is true. For $\delta_\beta$ the error is 1 − c(4) = 10.7%, which is 10% only at the one digit that the paper prints for c(4).
+   - My first report missed this. It called the verdict wrong without asking which quantity is meant, and this correction followed it.
+   - Fix: use "matched at the printed precision", give both numbers with their quantities, and remove "and a small one in 'at worst 10%'" from the classification.
+2. **The error after ± is not always "cautious"** (README.md:156). In 10 of the 165 rows of `large_q_limit.csv` the difference from the formula is larger than the column `error`, by up to 25 times at $t > 0$, because the error from the spacing is not included. These differences are all below 7e-5, and no ledger row is affected. Fix: say that the spacing is not included.
+3. **"The square of a two-point function" is exact only at large N** (README.md:200). The weight is a sum over j. In my samples at $\beta\mathcal{J} = 8$ and $\mathcal{J}t = 2$, the terms with $j \ne 1$ are 24%, 15% and 6% of it at N = 8, 12 and 16. The decay with $\alpha(\beta/2)$ also needs large q. Fix: add "at large N and large q".
+4. **Cosmetic:** the docstring at `compare.py:269` has a line of 172 characters. README.md:28 says that ar5iv "numbers fewer equations", but its numbers in Sections 3 and 4 are mostly higher.
+
+## Overall
+
+**The record is accurate apart from finding 1.** The data, the new runs, the tables and the main discrepancy hold up under independent recomputation. Finding 1 is a wrong statement in the summary and an unfair verdict on a minor claim of the paper, so it should be corrected before merge. It needs no new runs. Findings 2 to 4 are small changes of wording.

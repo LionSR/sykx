@@ -265,8 +265,8 @@ def alpha_shift(q=4):
     """What alpha in place of alpha_mu changes, from the closed formulas (no independent calculation).
 
     `first` is the weight of the smallest size: Eq. 5.11 for n = 0, and Eq. 5.5 for mu_hat to infinity. The latter has
-    the alpha of half the inverse temperature, `alpha_half_beta`, as it must: this weight is exactly the square of a
-    two-point function at beta/2 (see README.md). The last columns are q log G at mu_hat = (alpha / sinh(alpha t))^2, the scale of the mean size, from Eq. 5.5 and Eq. 5.10.
+    the alpha of half the inverse temperature, `alpha_half_beta`, as it must at large N and q (see README.md). The last
+    columns are q log G at mu_hat = (alpha / sinh(alpha t))^2, the scale of the mean size, from Eq. 5.5 and Eq. 5.10.
     """
     rows = []
     for beta in (2.0, 8.0, 16.0):
