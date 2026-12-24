@@ -67,6 +67,16 @@ def growth():
         add("Fig. 6(a): growth rate lambda_xy", 4 / 3, "Eq. 69", slope, where, verdict[0])
         add("Fig. 6(a): prefactor c_xy", 2, "Eq. 69", np.exp(constant), where, verdict[1])
 
+    # Without a window: before saturation 1 + F_xy = 2 [exp(4t/3) - exp(-2t/3)]/N, where the last term is the weight
+    # that has not left x. This correction is ours.
+    data = read_csv("otoc/n1000000.csv")
+    t = data["t"]
+    prefactor = 1e6 * (1 + data["F_0_1_1"]) * np.exp(-4 * t / 3) / (1 - np.exp(-2 * np.maximum(t, 0.1)))
+    early = (t >= 0.5) & (t <= 2)
+    d = largest(prefactor[early], 2)
+    where = "N (1 + F_xy) exp(-4t/3)/(1 - exp(-2t)) at every time in 0.5 <= t <= 2, N = 1e6; no fit"
+    add("Fig. 6(a): prefactor and rate together", 2, "Eq. 69", 2 + d, where, within(d, 0.02))
+
     def half_time(n):
         data = read_csv(f"otoc/n{n}.csv")
         return np.interp(-0.5, data["F_0_1_1"], data["t"])
@@ -88,38 +98,54 @@ def growth():
     d = spread[800]
     where = f"F_xy at N = 800 minus N = 1e6, both shifted by t*(N); {spread[400]:.4f} for N = 400"
     add("Fig. 6(b): collapse at N = 800", "perfect for N >= 800", "text on Eq. 70", "", where, within(d, 0.01), d)
-    exact = {n: np.nanmax(np.abs(shifted[n] - scaling_otoc(x))) for n in (10**4, 10**6)}
-    print("largest distance from the scaling function:", exact)
+    distance = {}
+    for n in (10**4, 10**6):
+        data = read_csv(f"otoc/n{n}.csv")
+        x = data["t"] - scrambling_time(n)
+        distance[n] = np.abs(data["F_0_1_1"] - scaling_otoc(x))[x > -8].max()
+    print("largest distance from the scaling function, at the saved times:", distance)
 
-    d = [read_csv(f"otoc/n{n}.csv") for n in (10**4, 10**6)]
-    gaps = [
-        np.interp(scrambling_time(n), c["t"], c["F_1_0_0"] - c["F_0_1_1"]) for n, c in zip((1e4, 1e6), d, strict=True)
-    ]
-    add("Fig. 5(c): F_xx - F_xy at t*(N)", "indistinguishable", "text on Fig. 5(c)", "", "N = 1e6", "matched", gaps[1])
+    at_star, later = {}, 0
+    for n in (100, 1000, 10**4, 10**5, 10**6):
+        data = read_csv(f"otoc/n{n}.csv")
+        gap = data["F_1_0_0"] - data["F_0_1_1"]
+        at_star[n] = np.interp(scrambling_time(n), data["t"], gap)
+        later = max(later, np.abs(gap[data["t"] >= 7]).max())
+    # The paper gives no time and no threshold, and we do not choose one: the verdict is partial.
+    sizes = ", ".join(f"{at_star[n]:.3f} (N = {n:.0e})" for n in (100, 10**4, 10**6))
+    where = f"largest F_xx - F_xy for t >= 7, N = 100 to 1e6; at t*(N) it is {sizes}"
+    paper = "indistinguishable after an initial window"
+    add("Fig. 5(c): F_xx and F_xy", paper, "text on Fig. 5(c)", "", where, "partial", later)
 
 
 def decay():
-    """Eq. 73 and Fig. 7(b): the fit a - t/tau - b/t. The paper does not give the window, so several are tried."""
+    """Eq. 73 and Fig. 7(b): the fit a - t/tau - b/t. The paper does not give the window, so several are tried.
+
+    A fit in a window that we chose cannot establish agreement, so its verdict is partial.
+    """
     rows = []
     for n in (10**3, 10**4, 10**5):
         data = read_csv(f"otoc_late/n{n}.csv")
         t, f = data["t"], data["F_0_1_1"]
-        for start, stop in ((10, 20), (10, 25), (12, 25), (15, 30), (20, 40), (10, 40)):
+        for start, stop in ((5, 15), (8, 16), (10, 15), (10, 20), (10, 25), (12, 25), (15, 30), (20, 40), (10, 40)):
             window = (t >= start) & (t <= stop)
             columns = np.stack([np.ones(window.sum()), -t[window], -1 / t[window]], axis=1)
             (a, rate, b), residual, *_ = np.linalg.lstsq(columns, np.log(-f[window]))
             rows.append([n, start, stop, a, 1 / rate, b, np.sqrt(residual[0] / window.sum())])
     write_csv("decay_fits.csv", ["N", "t_from", "t_to", "a", "tau", "b", "rms_residual"], rows)
     taus = [row[4] for row in rows if row[0] == 10**5]
-    where = f"N = 1e5, fit for 10 <= t <= 40; six windows give {min(taus):.3f} to {max(taus):.3f}"
-    verdict = "matched" if all(abs(tau - 1.53) <= 0.04 for tau in taus) else "partial"
+    long = [row[4] for row in rows if row[0] == 10**5 and row[2] >= 20]
+    where = (
+        f"N = 1e5, fit for 10 <= t <= 40. Six windows that end at t >= 20 give {min(long):.3f} to {max(long):.3f}, "
+        f"three that end at t <= 16 give {min(taus):.3f} to {max(taus):.3f}"
+    )
     add(
         "Fig. 7(b): decay time tau_N, same fit",
         "1.53 +- 0.04",
         "text on Eq. 73",
         taus[-1],
         where,
-        verdict,
+        "partial",
         taus[-1] - 1.53,
     )
     rates = read_csv("decay_rates.csv")
@@ -173,7 +199,7 @@ def entropies():
         "(N/2) ln 2",
         "text on Fig. 8(b)",
         "",
-        "N = 400, every lbar",
+        "N = 400, every lbar; only a consistency check, since it follows from U(0) = 1",
         within(start, 1e-9),
         start,
     )
@@ -231,25 +257,23 @@ def entropies():
         0,
         "text on Fig. 9",
         d,
-        "N = 200, lbar = 120, 160, 190",
+        "N = 200, lbar = 120, 160, 190; only a consistency check of our code with itself",
         within(d, 1e-9),
     )
 
-    for n in (50, 100, 200, 400):
-        if not (DATA / f"entropy_average/n{n}.csv").exists():
-            continue
-        data = read_csv(f"entropy_average/n{n}.csv")
-        turn = data["t"][data["mean_S_AD"].argmin()]
-        where = f"N = {n}, S_AD averaged over lbar = 0 ... N, grid of 0.1"
-        verdict = within(turn - scrambling_time(n), 0.5)
-        add(
-            "Fig. 10: time where S_AD stops decreasing",
-            scrambling_time(n),
-            "text on Fig. 10: t*(N)",
-            turn,
-            where,
-            verdict,
-        )
+    # N = 20 and 40 are also calculated with the printed equations of the paper, in paper_method.py.
+    small = read_csv("paper_average.csv")
+    for n in (20, 40, 50, 100, 200, 400):
+        if n < 50:
+            t, mean = small["t"][small["N"] == n], small["ours"][small["N"] == n]
+        else:
+            data = read_csv(f"entropy_average/n{n}.csv")
+            t, mean = data["t"], data["mean_S_AD"]
+        turn, star = t[mean.argmin()], scrambling_time(n)
+        where = f"N = {n}, S_AD averaged over lbar = 0 ... N, grid of 0.1 in t"
+        verdict = within(turn - star, 0.5)
+        paper = f"t* = 3 ln(N)/4, which is {star:.2f}"
+        add("Fig. 10: time where S_AD stops decreasing", paper, "text on Fig. 10", turn, where, verdict, turn - star)
 
 
 def quadratic():
@@ -310,6 +334,13 @@ def printed_formulas():
     d = float(table[np.argmax(np.abs(table[:, 3])), 3])
     where = f"N = 4, 8, 12, 16, {len(table)} values, 0 <= t <= 4"
     add("Eqs. 50, 56, 59, 60, 80, 88-93", "printed formulas", "the same equations", "", where, within(d, 1e-10), d)
+    table = np.genfromtxt(DATA / "paper_quadratic.csv", delimiter=",", names=True, dtype=None, encoding="utf8")
+    for equation, what in (("A6", "Eq. A6, H for q = 2"), ("A7", "Eq. A7, H for q = 2"), ("A12", "Eq. A12, mean size")):
+        rows = table[[name.startswith(f"Eq. {equation} ") for name in table["quantity"]]]
+        d = float(rows["ours_minus_paper"][np.argmax(np.abs(rows["ours_minus_paper"]))])
+        where = "q = 2 and 4, N = 50 and 400" if equation == "A12" else "N = 4, 8, 12"
+        where += f", {len(rows)} values, 0 <= t <= 2"
+        add(what, "printed formula", f"Eq. {equation}", "", where, within(d, 1e-10), d)
 
 
 def trajectories():

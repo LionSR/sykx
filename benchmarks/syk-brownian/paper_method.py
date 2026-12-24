@@ -1,7 +1,7 @@
 """The paper's own route to the averages: four replicas, bosonic modes and Eqs. 80 to 93, at small N.
 
 Writes data/paper_algebra.csv (the 8 x 8 matrices), data/paper_method.csv (correlators and purities from the printed
-Hamiltonian and vectors, next to those of sykx.brownian) and data/paper_average.csv (S_AD averaged over the regions).
+Hamiltonian and vectors, next to those of sykx.brownian), data/paper_average.csv (S_AD averaged over the regions) and data/paper_quadratic.csv (Eqs. A6, A7 and A12).
 Equation numbers are those of arXiv:1908.00775v2.
 """
 
@@ -14,7 +14,7 @@ from common import write_csv
 from scipy.linalg import expm
 from scipy.special import gammaln
 
-from sykx.brownian import otoc, renyi2
+from sykx.brownian import SizeChain, otoc, renyi2
 
 PAIRS = ["ab", "ac", "ad", "bc", "bd", "cd"]
 BASIS = ["", *PAIRS, "abcd"]
@@ -116,6 +116,21 @@ class Bosons:
             total += SIGN[pair] * (x2 @ x2 - (8 - 6 * n) * x2 + 3 * n * (n - 2) * one) / 24
         return total / n**3
 
+    def quadratic(self):
+        """The Hamiltonian for q = 2 in its two printed forms, Eqs. A6 and A7."""
+        n, one = self.n, np.eye(len(self.states))
+        squares = [np.linalg.matrix_power(self.bilinear(PRINTED_B[pair][:4, :4]), 2) for pair in PAIRS]
+        first = ((-2 * comb(n, 2) - 3 * n) * one - sum(squares) / 2) / n
+        # b_1 b_3 - b_2 b_4 removes two bosons, so its square needs the states with n - 2.
+        less = Bosons(n - 2)
+        pair = np.zeros((len(less.states), len(self.states)))
+        for column, (a, b, c, d) in enumerate(self.states):
+            if a and c:
+                pair[less.index[a - 1, b, c - 1, d], column] += np.sqrt(a * c)
+            if b and d:
+                pair[less.index[a, b - 1, c, d - 1], column] -= np.sqrt(b * d)
+        return first, -4 / n * pair.T @ pair
+
     def power(self, *factors):
         """Product of (c . b^dagger)^k over the factors (c, k), applied to the vacuum."""
         poly = {(0, 0, 0, 0): 1.0}
@@ -186,6 +201,41 @@ def main():
     print("largest difference:", max(abs(row[-1]) for row in rows), "of", len(rows), "values")
 
 
+def quadratic_model():
+    """Eqs. A6 and A7 for q = 2, and Eq. A12 for the mean size of an evolved fermion, for q = 2 and q = 4."""
+    rows = []
+    times = np.array([0.0, 0.2, 0.7, 2.0])
+    with jax.enable_x64():
+        for n in (4, 8, 12):
+            space = Bosons(n)
+            start = space.power(((1, -1, -1, -1), n)) / factorial(n)
+            for name, h in zip(("A6", "A7"), space.quadratic(), strict=True):
+                assert np.allclose(h, h.real)
+                for p, l, m in ((1, 0, 0), (0, 1, 1), (0, 2, 1)):
+                    sign = (-1) ** (m * (m - 1) // 2 + l * (l - 1) // 2 + l * m)
+                    factors = (
+                        ((0, 0, -1, 0), p),
+                        ((0, -1, 0, 0), l),
+                        ((0, 0, 0, -1), m),
+                        ((1, 0, 0, 0), n - p - l - m),
+                    )
+                    w = sign * space.power(*factors)
+                    ours = np.asarray(otoc(n, times, shared=p, left=l, right=m, q=2))
+                    paper = [float(w @ expm(h.real * t) @ start) for t in times]
+                    rows += [[f"Eq. {name} F_{p}_{l}_{m}", 2, n, *x] for x in zip(times, ours, paper, strict=True)]
+        for q, n in ((2, 50), (4, 50), (4, 400)):
+            first = np.zeros(n + 1)
+            first[1] = 1
+            size = np.asarray(SizeChain((n,), q).evolve(first, times, np.arange(n + 1.0)[None]))[:, 0]
+            same = np.asarray(otoc(n, times, shared=1, left=0, right=0, q=q))
+            other = np.asarray(otoc(n, times, q=q))
+            paper = (n + same + (n - 1) * other) / 2
+            rows += [["Eq. A12 mean size", q, n, *x] for x in zip(times, size, paper, strict=True)]
+    rows = [[*row, row[-2] - row[-1]] for row in rows]
+    write_csv("paper_quadratic.csv", ["quantity", "q", "N", "t", "ours", "paper_eqs", "ours_minus_paper"], rows)
+    print("Eqs. A6, A7 and A12: largest difference", max(abs(row[-1]) for row in rows), "of", len(rows), "values")
+
+
 def average_entropy():
     """S_AD averaged over all regions, from Eqs. 58 and 60 with the printed Hamiltonian. The text on Fig. 10 is about it.
 
@@ -222,4 +272,5 @@ def average_entropy():
 
 if __name__ == "__main__":
     main()
+    quadratic_model()
     average_entropy()
