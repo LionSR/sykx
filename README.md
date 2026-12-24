@@ -38,6 +38,8 @@ To take part, read [CONTRIBUTING.md](CONTRIBUTING.md).
 - `src/sykx/`: Python code in JAX. Fock spaces and time evolution come from [gaussianx](https://github.com/LionSR/gaussianx).
 - `lean/`: proofs in Lean 4 with Mathlib. The first proof starts it.
 - `test/`: tests.
+- `benchmarks/`: one folder for each reproduced paper, with the [protocol](benchmarks/README.md) and the [open runs and checks](benchmarks/queue.yml).
+- `scripts/check_records.py`: checks the records in `benchmarks/`.
 
 ```sh
 git clone https://github.com/LionSR/sykx

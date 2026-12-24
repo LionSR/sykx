@@ -20,7 +20,7 @@ A change to [NOTATION.md](NOTATION.md) affects everyone, so open an issue first.
 
 ## Rules for code
 
-- Code that more than one paper needs goes here. Scripts, data and figures of one paper stay with that reproduction. Code that is not specific to SYK goes to [gaussianx](https://github.com/LionSR/gaussianx).
+- Code that more than one paper needs goes here. Scripts, data and figures of one paper stay with that reproduction, in [benchmarks/](benchmarks/README.md). Code that is not specific to SYK goes to [gaussianx](https://github.com/LionSR/gaussianx).
 - Follow [NOTATION.md](NOTATION.md). If a paper uses another normalization, add it to `PAPERS` in `src/sykx/conventions.py`.
 - Every addition has a test against something independent: an exact result, another method, or a number printed in a paper. Name the source.
 - Use 64-bit numbers with `with jax.enable_x64():`, and leave the global setting alone. An iterative solver returns its residual.
@@ -29,6 +29,7 @@ A change to [NOTATION.md](NOTATION.md) affects everyone, so open an issue first.
 ```sh
 ruff check . && ruff format --check .
 pytest
+python scripts/check_records.py
 ```
 
 ## Credit
