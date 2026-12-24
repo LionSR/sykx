@@ -74,14 +74,19 @@ def collect():
                 "couplings": f"jax.random.fold_in(jax.random.key({1000 * q + n}), sample); Majorana operator 0",
             },
         )
-        write_arrays(DATA / f"finite_n_q{q}_n{n}.nc", data)
+        single = {name: data[name].astype(np.float32) for name in ("root", "evolved", "fine")}  # half the size
+        write_arrays(DATA / f"finite_n_q{q}_n{n}.nc", data.assign(single))
         print(f"q = {q}, N = {n}: {len(index)} samples, {sum(seconds):.0f} s")
 
 
 def check(q, n, index):
     saved, new = read_arrays(DATA / f"finite_n_q{q}_n{n}.nc").sel(sample=index), one_sample(q, n, index)
     for name, values in new.items():
-        print(name, "largest difference from the saved sample:", np.abs(saved[name].values - values).max())
+        print(
+            name,
+            "largest difference from the saved sample, in single precision:",
+            np.abs(saved[name].values - values).max(),
+        )
 
 
 if __name__ == "__main__":
