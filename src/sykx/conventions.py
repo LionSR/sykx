@@ -40,6 +40,7 @@ PAPERS = {
     "1801.10073": Convention(2, lambda n, q: 1 / comb(n, q)),
     "1804.00491": Convention(1, variance),
     "1806.06840": Convention(1, variance),
+    "1810.11958": Convention(2, lambda n, q: 1 / (2 * q * comb(n - 1, q - 1))),
     "2002.05725": Convention(1, variance),
     "2507.07530": Convention(2, variance),
     "2607.18998": Convention(2, lambda n, q: variance(n, q) / 2**q),
