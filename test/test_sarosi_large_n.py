@@ -294,7 +294,9 @@ def test_eq112_to_116_135_action(compare, q):
         slopes.append(np.abs(inverse - g)[d != 0].max())
     assert np.allclose(np.array(slopes[1:]) / slopes[:-1], 0.5, atol=0.02)  # first order in the step
     first = 2 * np.array(values[1:]) - values[:-1]
-    compare((4 * first[1] - first[0]) / 3, large_n.solve(beta, q=q).log_z, rtol=0, atol=1e-6)
+    compare(
+        reference_log_z(beta, q), (4 * first[1] - first[0]) / 3, rtol=0, atol=1e-6
+    )  # from the integral of the energy
     # The action is stationary: with the solution for another temperature, it changes by the square of the difference.
     changes = []
     for x in (0.1, 0.2):

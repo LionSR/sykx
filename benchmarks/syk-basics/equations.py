@@ -49,7 +49,7 @@ ROWS = [
     ("112 to 114", "G and Σ as fields, and the determinant", ["test_eq112_to_116_135_action"], "steps from Eq. 110 to Eq. 115", P,
      "Tested only through the value of Eq. 116"),
     ("115, 116, 135", r"$I = -\frac12\log\det(\partial_\tau - \Sigma) + \frac12\iint(\Sigma G - \frac{J^2}{q}G^q)$, $Z \sim e^{-NI}$",
-     ["test_eq112_to_116_135_action"], "determinants on a lattice at βJ = 4, extrapolated, q = 4, 6: value and stationary point", M, ""),
+     ["test_eq112_to_116_135_action"], "log Z from the integral of the energy of the second solver, βJ = 4, q = 4, 6; the action is a determinant on a lattice, extrapolated", M, ""),
     # 4.4
     ("117", r"$1/G(\omega) = -i\omega - \Sigma(\omega)$", ["test_eq117_frequency_form"],
      "numerical transforms of the second solution, βJ = 10", M, ""),

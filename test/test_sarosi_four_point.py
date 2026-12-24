@@ -218,18 +218,30 @@ def test_eq172_to_176_ladder(compare):
 
 
 def ladder_and_formula(power, q=4, beta=6.0, points=24):
-    r"""F of Eq. 167 from `ladder`, and $\pm|G_{12}|^{power} |G_{34}|^{power}\, 2Q^{-1}/(q - 1)$, for tau_1 > tau_2 and then tau_1 < tau_2.
+    r"""F of Eq. 167 from `ladder`, and $\pm|G_{12}|^{power} |G_{34}|^{power}\, 2Q^{-1}/(q - 1)$, for both signs of both times.
 
-    $Q^{-1}$ is antisymmetric in the first two times and F of Eq. 167 is symmetric, so the sign is that of tau_12.
+    The sign is $\mathrm{sgn}(\tau_{12})\,\mathrm{sgn}(\tau_{34})$, and $Q^{-1}$ is antisymmetric in each pair of times.
     """
     kernel, g, step, (first, second) = dense_kernel(beta, q, points)
-    column = np.flatnonzero((first == points // 3) & (second == 0))[0]
-    inverse = np.linalg.solve(np.eye(len(kernel)) - kernel, kernel)[:, column]
-    size = np.abs(g[first, second])
-    formula = size**power * inverse * size[column] ** power / (q - 1) / step**2
-    f = np.asarray(four_point.ladder(beta, q, tau3=points // 3, points=points).f)
-    ours = [f[x, y] / (g[x, y] * size[column]) for x, y in ((first, second), (second, first))]
-    return np.concatenate(ours), np.concatenate([formula, formula])
+    third = points // 3
+    column = np.flatnonzero((first == third) & (second == 0))[0]
+    inverse = np.zeros_like(g)
+    inverse[first, second] = np.linalg.solve(np.eye(len(kernel)) - kernel, kernel)[:, column] / (q - 1) / step**2
+    inverse -= inverse.T
+    off = ~np.eye(points, dtype=bool)
+    size, sign = np.abs(g) + np.eye(points), np.where(off, np.sign(g), 1)  # the diagonal is not used
+    # tau_3 = c and tau_4 = 0, for the index c = `third`.
+    f = np.asarray(four_point.ladder(beta, q, tau3=third, points=points).f)
+    ours = [f / (sign * size * g[third, 0])]
+    formula = [sign * size**power * inverse * size[third, 0] ** power]
+    # tau_3 = 0 and tau_4 = c: subtract c from all times. A fermion that leaves [0, beta) comes back with a minus sign.
+    f = np.asarray(four_point.ladder(beta, q, tau3=points - third, points=points).f)
+    index = np.arange(points) - third
+    wrap = np.where(index < 0, -1, 1)
+    f = -np.outer(wrap, wrap) * f[np.ix_(index % points, index % points)]
+    ours.append(f / (sign * size * g[0, third]))
+    formula.append(-sign * size**power * -inverse * size[0, third] ** power)
+    return tuple(np.concatenate([x[off] for x in side]) for side in (ours, formula))
 
 
 def test_eq169_172_with_the_exponent_q_over_2(compare):
@@ -257,9 +269,11 @@ def test_eq172_173_low_temperature(compare, q):
     compare(np.asarray(ours.f)[first, second], edge * inverse * edge[column] / (q - 1) / step**2, rtol=0, atol=1e-7)
 
 
-def test_ladder_input():
+def test_ladder_errors():
     with pytest.raises(ValueError):
         four_point.ladder(1.0, tau3=0)
+    with pytest.raises(RuntimeError, match="did not converge"):
+        four_point.ladder(20.0, tau3=16, max_steps=5)
 
 
 def test_ladder_error_is_second_order(compare):

@@ -51,7 +51,7 @@ def ladder(beta: float, q: int = 4, *, tau3: int, points: int = 64, tolerance: f
     `tau3` is the index of $\tau_3$, and $\tau_4 = 0$. The kernel is
     $K(\tau_1, \tau_2; \tau_3, \tau_4) = -(q-1)\, G(\tau_{13}) G(\tau_{24}) G(\tau_{34})^{q-2}$, with G from `large_n.solve`.
     At low temperature K has eigenvalues below -1, where the series $\sum_n K^n \mathcal{F}_0$ diverges, so this solves the
-    linear equation. Check `residual` in the result. The error falls as `(beta / points)**2`, so two grids give a better
+    linear equation. It raises an error if `residual` is above 1e-6. The error falls as `(beta / points)**2`, so two grids give a better
     value, `(4 * fine - coarse) / 3`. At low temperature use at least several points for each unit of time.
     """
     if not 0 < tau3 < points:
@@ -67,6 +67,8 @@ def ladder(beta: float, q: int = 4, *, tau3: int, points: int = 64, tolerance: f
     edge = np.sqrt(q - 1) * beta / points * half(np.abs(difference)) ** (q / 2 - 1)
     first = np.outer(g[:, 0], g[:, tau3]) - np.outer(g[:, tau3], g[:, 0])
     f, residual = _sum_ladders(jnp.asarray(g), jnp.asarray(edge), jnp.asarray(first), tolerance, max_steps)
+    if not residual < 1e-6:
+        raise RuntimeError(f"the ladder equation did not converge at beta = {beta}: residual {residual:.1e}")
     return Ladder(jnp.asarray(tau), jnp.asarray(g), f, jnp.asarray(first), residual)
 
 

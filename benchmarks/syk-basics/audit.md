@@ -1,10 +1,11 @@
 # Audits
 
-The reports below are unchanged. The auditor is a separate session of Claude Opus 5.6, the model that wrote the record, and got only the paper, the branch and the questions. It is not an independent review by a person.
+The reports below are unchanged. The auditor is one separate session of Claude Opus 5.6, the model that wrote the record. It got the paper, the branch and the questions, and for the second audit its own first report. It is not an independent review by a person.
 
 | Audit | Commit | What followed |
 | --- | --- | --- |
 | [First](#first-audit) | `da04a9cb8a910ebb97bedcb063b9975ab48df5ed` | All nine findings were confirmed and fixed. `four_point.ladder` works at low temperature now. The statement on Eq. 186 is corrected. |
+| [Second](#second-audit) | `28378cbd491f74f7a0f3f9986a833d713ebcac5a` | All nine remaining findings are fixed: wording, two tests with a better reference, and an error if `ladder` does not converge. No verdict changed. These last changes were not audited. |
 
 ## First audit
 
@@ -187,3 +188,130 @@ The errors are in what the record says about two of them: findings 1 and 5.
 - The drawings in Figs. 5 and 6.
 - The rows of `four_point_finite_n.csv` for N ≥ 12, and the statement that 13 sizes gave the same values in an earlier run.
 - MS beyond the parts named above. My reading of its Eq. 3.149 is supported by the numerical check in finding 1.
+
+## Second audit
+
+# Second audit of `benchmarks/syk-basics` (arXiv:1711.08482v6, Section 4)
+
+- **Commit audited:** `28378cbd491f74f7a0f3f9986a833d713ebcac5a` (`basic-parts`, also the head of the branch when I finished)
+- **Date:** 24 to 25 December 2026
+- **Auditor:** Claude Opus 5.6 (`claude-opus-5-6`). I am the same session that wrote the first audit, and the same model that wrote the record. Several changes follow my own suggestions, so this is a weaker check than a new auditor would give.
+
+**Result.** Eight of the nine findings are resolved and one is partly resolved. The new solver is right, and the new tests can fail. The remaining findings are about wording and disclosure. None changes a physics result.
+
+## What I ran
+
+- The tests of this section with `--ledger`, and the other four test files.
+- `compare.py compute` and `compare.py ledger` in a separate copy, `ruff`, and the schema check of `reproduction.yaml` (valid).
+- The README command for N = 8, βJ = 1. It took 26 s and gave the four committed rows digit for digit.
+- My own scripts in `/home/claude/audit/scripts`:
+  - `newladder.py` compares the new solver with my own.
+  - `eq186.py` measures how close the new Eq. 186 test is to its limits.
+  - `mutate.py` puts ten errors into a copy, to see whether the tests catch them.
+  - `last.py` computes log Z from the energy.
+- I did not read the paper again. I used my readings from the first audit.
+
+## 1. The nine findings
+
+| # | Finding | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Eq. 186 and the double pole | Resolved | `README.md:92-93`, `:122`, `:125`, `equations.py:149-154`, `reproduction.yaml:113-120`, docstring at `four_point.py:189`. My calculation at βJ = 256 agrees with Eq. 186 within 2.3%. |
+| 2 | `ladder` returns NaN | Resolved | `four_point.py:48-83`. See part 2. It still raises no error without convergence (finding 8). |
+| 3 | Finite-N extrapolation | Partly resolved | The table, the spread, the data without scaling and the shared couplings are now stated (`README.md:142-165`). The history of the fits is not told correctly (finding 1). |
+| 4 | "Ours" and "printed" exchanged | Resolved | All six rows are right in `data/ledger.csv` and in `README.md:36,44,74,81,85,88`. |
+| 5 | Sign in Eqs. 169/172 | Resolved | `README.md:120`. The test covers only one of the two signs (finding 5). |
+| 6 | Coverage too strong | Resolved | `README.md:5`, `reproduction.yaml:10` and `:38-41`. Eq. 189 now has a test. |
+| 7 | No failing test for 146, 147 | Resolved | `test_eq146_147_printed_sign` fails as it should. The corrected form passes. |
+| 8 | Audit reported before it was done | Resolved | `audit.md` is there. Reading it, I found no change to my report. The new text says "sessions" too early (finding 3). |
+| 9 | Small points | Resolved | "A few points" at `README.md:87`. The commutation with K̃ is tested. The tests that could not fail are now plain assertions or compare something real. |
+
+## 2. What is new
+
+**Solver.** The equation, the symmetric form and the residual are right.
+- For βJ = 1 to 80 and q = 2, 4, 6, 8 it agrees with my own solver within 1e-10.
+- The residual is below 1e-12 there, and 3e-14 at βJ = 200 and 400.
+- The lowest eigenvalue reaches −1 at βJ = 9.2 for q = 4, so "about 9" is right.
+
+**New and changed tests**
+
+| Test | Independent? | Can it fail? |
+| --- | --- | --- |
+| `test_eq172_173_low_temperature` | Yes: a dense linear solve with G from the second solver | Yes. It fails with the old iteration, and with q instead of q − 1 in the kernel. |
+| `test_eq186_low_temperature` | Yes: `ladder` does not use the conformal formulas | Yes. It fails without h₁, and with the sum times 0.9 or 1.1. |
+| `test_eq177_178_commute_with_the_kernel` | Yes: automatic derivatives of the kernel | Yes. It fails with a wrong generator. |
+| `test_eq189_191_peaked_field` | Partly: C is a differential operator, but K̃⁻¹ enters through its eigenvalue. The docstring says so. | Yes. It fails with the other sign, and with a slope 2% too large. |
+| `test_eq146_147_*`, `test_eq147_expansion` | Yes: S₀ from solutions, and numerical integration | Yes. Both fail when the subtracted term has the wrong sign. |
+| `test_eq93_ordered_sum`, `_printed_sum` | Yes: matrices | Yes. The first now sees the sign. |
+| `test_eq169_172_*` | Yes for the exponent, partly for the sign (finding 5) | Yes |
+
+**The Eq. 186 test in numbers.** The largest relative distance from the limit is 0.58, 0.26 and 0.084 at βJ = 32, 64 and 128. The ratios are 0.45 and 0.32, and the test asks for less than 0.6. At βJ = 128 the tolerance is 10%. The values with the double pole are 3.8 to 6.4 times the ladders.
+
+**Numbers.** The table of fits, `four_point.csv` and the text agree with each other and with my own fits. `reproduction.yaml` agrees apart from finding 7.
+
+## 3. Tests
+
+- **This section: 151 passed, 24 xfailed, 0 failed, in 121 s.**
+- The other four files: 70 passed.
+- The new ledger has the same 510 rows as `data/ledger.csv`, with no difference above 1e-7 relative.
+- `compare.py compute` and `ledger` reproduce the README and the CSV files byte for byte.
+
+## 4. README read from start to end, and remaining findings
+
+**1. The history of the fits is not told correctly.**
+- *Where:* `README.md:142` and `:195`.
+- *What:*
+  - Line 142 says the forms other than a(1−R) and (1−R)(a + b/N) came "after the audit asked for them". The version before the audit said "a polynomial in 1/N misses the limit" (`README.md:138` at `da04a9cb`), so a polynomial had been tried. I asked for the spread between forms, not for these forms.
+  - Line 195 no longer lists "the order of the extrapolation" in the finite-N ladder test. The earlier version listed it as set after a first look (`:183` at `da04a9cb`).
+  - The new limits in `test_eq186_low_temperature` (10%, 0.6 and 3; `test_sarosi_four_point.py:472-474`) are not mentioned. The measured value is 8.4%, and the first audit had already printed nearby values.
+- *Fix:* Say which forms were tried, and when. Put the item back. Say how the new limits were chosen.
+
+**2. The effect of the sign in Eq. 191 is described wrongly.** I missed this in the first audit.
+- *Where:* `README.md:123`.
+- *What:* It says the sign matters for "the overall sign of the bulk action in Eq. 193". Eq. 193 as printed drops the factor of Eq. 191. k_c′(h_m) is negative, so the corrected factor −k_c′/(2h_m − 1) is positive (0.68 for h₁). Eq. 193 therefore has the right sign as printed.
+- *Fix:* "Not in Eq. 193, which drops this factor. With the right sign the factor is positive."
+
+**3. "Separate sessions" is not right.**
+- *Where:* `README.md:11`, `reproduction.yaml:22`.
+- *What:* One auditor session did both audits. At this commit `audit.md` has only the first.
+- *Fix:* "Audited twice by one separate session of the same model."
+
+**4. The reference for the value of the action uses the same action.** I missed this too.
+- *Where:* `test_sarosi_large_n.py:297`, `README.md:47-48`.
+- *What:* The lattice value of Eq. 116 is compared with `large_n.solve(...).log_z`, which evaluates the same action in frequency space. The value is right: from the integral of the energy I get 0.433357 (q = 4) and 0.363933 (q = 6), as in the ledger.
+- *Fix:* Compare with `reference_log_z(4.0, q)`, which is already in the file.
+
+**5. The sign of τ₃₄ in Eqs. 169/172 is not tested.**
+- *Where:* `test_sarosi_four_point.py:220-232`, `README.md:106` and `:120`.
+- *What:* τ₃₄ is always positive in the test. For τ₁₂ < 0 the formula is not evaluated: its values for τ₁₂ > 0 are used again. So the test shows that F is symmetric, and the rest is argument. Line 106 says the correct form "is what our tests confirm".
+- *Fix:* Evaluate Q⁻¹ for both orders with the sign written out, or say that the sign of τ₃₄ follows from symmetry.
+
+**6. The summary of the errors is incomplete.**
+- *Where:* `README.md:7`.
+- *What:* "By a sign, a factor or an index" does not cover the exponent in Eqs. 169/172, the range of the sum in Eq. 93, or the missing term in the step from 184 to 186.
+- *Fix:* Add "an exponent, a range or a missing term".
+
+**7. A condition is missing in `reproduction.yaml`.**
+- *Where:* `reproduction.yaml:102`.
+- *What:* "By 2.5% at beta J = 1" holds only with β scaled. Without scaling the forms go from −39% to +25%. At βJ = 2 the table has up to +12% for two constants, and −20% for one, not "about 10%".
+- *Fix:* Add "with β scaled" and "about 12%".
+
+**8. Nothing stops when `ladder` does not converge.**
+- *Where:* `four_point.py:81-83`, `compare.py:55`.
+- *What:* With `max_steps=5` it returns a residual of 0.009 and no error. The docstring says to check the residual, but `compare.py` does not. The committed values are not affected.
+- *Fix:* Add an assertion in `compare.py`, or raise an error in `ladder`.
+
+**9. One line on the fits needs a number.**
+- *Where:* `README.md:163`.
+- *What:* "They agree with the ladders within 3.5%" is right. But the second-degree polynomial is 8 to 10 standard errors off with an acceptable χ² (about 6 for 2). This shows best that χ² does not bound the error of the form.
+- *Fix:* Say so in that line.
+
+I found no other statement in the README that is wrong or unsupported.
+
+**Correction to my first report.** I wrote that the third-degree polynomial agrees with the ladders within 2 standard errors for all eight rows. For the first configuration at βJ = 2 it is 2.04.
+
+## What I could not check
+
+- The paper itself this time, and the statement that each formula was read from both sources (`README.md:106`).
+- The drawings in Figs. 5 and 6.
+- The rows of `four_point_finite_n.csv` for N ≥ 12, and the 13 sizes of the earlier run (`README.md:207`).
+- When the tolerances were chosen. I can only compare the two versions of the text.

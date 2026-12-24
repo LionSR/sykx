@@ -4,11 +4,11 @@ G. Sárosi, *AdS2 holography and the SYK model*, [arXiv:1711.08482](https://arxi
 
 These lecture notes derive the large-N equations, the conformal limit, the limit of large q, the entropy, the Schwarzian action and the four-point function. Every numbered formula of Section 4, Eqs. 87 to 194, is in a row of the ledger. Formulas are compared with something that does not use them. The exceptions are marked in their rows: definitions (96 to 98, 101, 150, 151, 154, 156, 157, 159, 166 and 189) are only used in tests, the steps 112 to 114 are tested through their result, and 140 and 141 are consistency checks.
 
-**Result.** The results of the section hold: the equations and the action, the conformal solution, the thermodynamics at large q, the entropy at zero temperature, the eigenvalues of the ladder kernel, the operator dimensions, the operator expansion, and the bulk equation. Fifteen rows of the ledger have a formula or a step that is wrong as printed, by a sign, a factor or an index. Most of them have no effect on the next step.
+**Result.** The results of the section hold: the equations and the action, the conformal solution, the thermodynamics at large q, the entropy at zero temperature, the eigenvalues of the ladder kernel, the operator dimensions, the operator expansion, and the bulk equation. Fifteen rows of the ledger have a formula or a step that is wrong as printed: a sign, a factor, an index, an exponent, the range of a sum or a missing term. Most of them have no effect on the next step.
 
 One changes a stated result. **The Schwarzian action (Eqs. 160 to 162) is too small by a factor of 2:** the coefficient in the short-time expansion is 1/(6q), not 1/(12q). The notes use the action only to estimate that it scales as 1/J, which holds.
 
-This record was written by Claude Opus 5.6 (`claude-opus-5-6`) in Claude Code and audited by separate sessions of the same model ([audit.md](audit.md)). No person has reviewed it yet. The author of the notes has not been asked about the list.
+This record was written by Claude Opus 5.6 (`claude-opus-5-6`) in Claude Code and audited twice by one separate session of the same model ([audit.md](audit.md)). No person has reviewed it yet. The author of the notes has not been asked about the list.
 
 ## Model
 
@@ -44,8 +44,8 @@ A formula that is wrong as printed has a test that must fail (`xfail(strict=True
 | 108 | path integral for fixed couplings | `test_eq108_path_integral_for_two_body_couplings` | exact diagonalization at q = 2, N = 8, where it is a determinant | -1.5e-14 of 5.375. Not tested directly for q = 4. There the sign $i^{q/2}$ is left out, which does not change averages | partial |
 | 109, 110 | average over the couplings | `test_eq109_110_average_over_the_couplings` | numerical average of Z at N = 4 with the library | -1.8e-15 of 4.304 | matched |
 | 111 | $\sum_{i<j<k<l} (\psi\psi\psi\psi)(\tau)(\psi\psi\psi\psi)(\tau') = \frac{1}{4!}[\sum_i \psi_i(\tau)\psi_i(\tau')]^4$ | `test_eq111_quartic_term` | products of anticommuting numbers written out, N = 6, q = 2, 4, 6 | holds. Exact. For q = 2 and 6 it needs the factor $i^q$ from Eq. 94 | matched |
-| 112 to 114 | G and Σ as fields, and the determinant | `test_eq112_to_116_135_action` | steps from Eq. 110 to Eq. 115 | -7.7e-09 of 0.4334. Tested only through the value of Eq. 116 | partial |
-| 115, 116, 135 | $I = -\frac12\log\det(\partial_\tau - \Sigma) + \frac12\iint(\Sigma G - \frac{J^2}{q}G^q)$, $Z \sim e^{-NI}$ | `test_eq112_to_116_135_action` | determinants on a lattice at βJ = 4, extrapolated, q = 4, 6: value and stationary point | -7.7e-09 of 0.4334 | matched |
+| 112 to 114 | G and Σ as fields, and the determinant | `test_eq112_to_116_135_action` | steps from Eq. 110 to Eq. 115 | +7.7e-09 of 0.4334. Tested only through the value of Eq. 116 | partial |
+| 115, 116, 135 | $I = -\frac12\log\det(\partial_\tau - \Sigma) + \frac12\iint(\Sigma G - \frac{J^2}{q}G^q)$, $Z \sim e^{-NI}$ | `test_eq112_to_116_135_action` | log Z from the integral of the energy of the second solver, βJ = 4, q = 4, 6; the action is a determinant on a lattice, extrapolated | +7.7e-09 of 0.4334 | matched |
 | 117 | $1/G(\omega) = -i\omega - \Sigma(\omega)$ | `test_eq117_frequency_form` | numerical transforms of the second solution, βJ = 10 | +5.4e-08 of 0.2839i | matched |
 | 118, 121, 122 | $G_c = b\,\mathrm{sgn}\,\tau/\vert \tau\vert ^{2\Delta}$ solves the equations without $\partial_\tau$ | `test_eq118_121_122_125_conformal_solution` | numerical Fourier integrals, q = 4, 6, 8 | +1.9e-14 of -1 | matched |
 | 119, 120 | $G \to [\phi'\phi']^\Delta G(\phi, \phi)$ is a symmetry | `test_eq119_120_reparametrization` | numerical integral of GΣ for a map that is not projective, q = 4, 6 | -2.5e-09 of 0. The integral relative to its parts, at different times. The coefficient −1 of the delta function is tested for one map, in Eq. 126 | matched |
@@ -120,7 +120,7 @@ A formula that is wrong as printed has a test that must fail (`xfail(strict=True
 | 169, 172 | $G_*(\tau_{12})^{-2/q}\,G_*(\tau_{34})^{-2/q}$ | $\mathrm{sgn}(\tau_{12})\,\mathrm{sgn}(\tau_{34})\,\lvert G_*(\tau_{12})\rvert^{-q/2}\,\lvert G_*(\tau_{34})\rvert^{-q/2}$, and in Eq. 172 the constant $2/(J^2(q-1))$ | the relation of $\mathcal F$ to the kernel |
 | 184 | residues | 2π times the residues, with the integral over ds of Eq. 183 | the weights are not given in the notes |
 | 184 to 186 | the contour gives the sum over $h_m$ | the sum over $h_m$ plus the residue at a double pole at λ = 2 | not in Eq. 186, see below |
-| 191 | $+k_c'/(2h_m - 1)$ | $-k_c'/(2h_m - 1)$, as Eq. 190 gives | the overall sign of the bulk action in Eq. 193 |
+| 191 | $+k_c'/(2h_m - 1)$ | $-k_c'/(2h_m - 1)$, as Eq. 190 gives | not in Eq. 193, which drops this factor. With the right sign the factor is positive |
 
 **From Eq. 184 to Eq. 186.** Without the term n = 1, the integral and the sum of Eq. 184 are not equal to the sum over $h_m$. Both $1/\tan(\pi\lambda/2)$ in the weight and $1/(1-k_c)$ have a pole at λ = 2, and its residue is more than 90% of Eq. 184 at the cross ratios 0.2 and 0.5. Still, Eq. 186 is the right conformal part of $\mathcal F$. arXiv:1604.07818 says in Section 3.4 that the double pole cancels against corrections to the modes with λ = 2. Our sum of ladders at βJ = 32, 64 and 128 confirms it: its dependence on the distance of the pairs approaches Eq. 186, and is far from the value with the double pole.
 
@@ -139,7 +139,7 @@ $\mathcal F$ is compared in the normalization of `sykx.four_point`, without the 
 
 At these sizes the corrections are large, and the limit depends on the form of the fit. Two exact facts help. The average self-energy at finite N is smaller by (1 − 1/N)(1 − 2/N)(1 − 3/N), which can be absorbed in β ("β scaled" in the table). The fourth cumulant of the energies is $-32R(N)/N$, with $R = (N-4)(N^2-11N+36)/((N-1)(N-2)(N-3))$ ([arXiv:1610.03816](https://arxiv.org/abs/1610.03816)). R is 0.23 at N = 8, 0.56 at N = 18 and 1 at infinite N.
 
-The table has the relative difference of the extrapolation from the sum of ladders for five forms, with the statistical error and χ² per degree of freedom. We first tried a(1−R), then (1−R)(a + b/N), and the others after the audit asked for them.
+The table has the relative difference of the extrapolation from the sum of ladders for five forms, with the statistical error and χ² per degree of freedom. We first used polynomials in 1/N of second degree on data up to N = 14, then a(1−R), then (1−R)(a + b/N) on the data shown here. The first audit found that the result depends on the form, so the table has all of these and two more.
 
 <!-- four-point: written by compare.py -->
 | βJ | β scaled | Times / β | Ladders | No rungs | a(1−R) | (1−R)(a + b/N) | (1−R)(a + b(1−R)) | 1/N, 1/N² | 1/N, 1/N², 1/N³ |
@@ -160,7 +160,7 @@ The table has the relative difference of the extrapolation from the sum of ladde
 
 - **At βJ = 1, with β scaled,** all forms agree with the ladders within 2.5% for the order 1 > 2 > 3 > 4 and within 0.2% for the crossed order.
 - **At βJ = 2** the forms with two or three constants scatter between −10% and +12% for the first order, and between −2% and +3% for the crossed one. This spread, and not the statistical error, is the uncertainty. The ladders are inside it.
-- **Without scaling β** only the polynomials in 1/N describe the data. They agree with the ladders within 3.5%.
+- **Without scaling β** only the polynomials in 1/N describe the data. They agree with the ladders within 3.5%. The polynomial of second degree is still 8 to 10 standard errors off, with an acceptable χ², so χ² does not bound the error of the form.
 - The rungs are needed. Without them the values at the first order are a third to a quarter of the ladders, far outside the spread.
 - The same couplings are used for all configurations and temperatures at one N, so the lines of the table are not independent.
 
@@ -192,7 +192,7 @@ The notes have two figures in this section. Both are drawings without numbers, w
 - **Low temperature.** Solutions at βJ = 100, 200 and 400, or 200, 400 and 800, extrapolated in the temperature.
 - **Four-point function.** `four_point.ladder` solves $\mathcal F = \mathcal F_0 + K\mathcal F$ on a grid with conjugate gradients. The series of Eq. 173 diverges for βJ above about 9 at q = 4. The error falls with the square of the spacing, and two grids are extrapolated. `four_point.thermal_average` is exact at finite N.
 - **Conformal limit.** Numerical Fourier integrals with the singular ends treated by a change of variables. The spectral sum has an integral that oscillates without decay, so it is multiplied by a function that is 1 up to $|{\rm Im}\,\lambda| \approx 30$.
-- **Tolerances** were set from the expected errors. These were set after a first look: the 6% in the test of G at finite N (`test_eq97_98_average_at_finite_n`), the 10% in the test of the ladder at finite N, and the forms of the fits above.
+- **Tolerances** were set from the expected errors. These were set after a first look: the 6% in the test of G at finite N (`test_eq97_98_average_at_finite_n`), the 10% and the straight line in 1 − R in the test of the ladder at finite N (`test_eq166_167_173_ladder_at_finite_n`), the 10%, 0.6 and 3 in the test of Eq. 186 (`test_eq186_low_temperature`, where the largest difference is 8.4%), and the forms of the fits above.
 
 ## Cost
 
