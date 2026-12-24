@@ -621,8 +621,9 @@ def residual_entropy(q):
     """S_0/N from solutions at low temperature, extrapolated in the temperature."""
     betas = np.array([100.0, 200.0, 400.0])
     with jax.enable_x64():
-        values = [float(large_n.solve(b, q=q, points=2**16).entropy) for b in betas]
-    return np.polyfit(1 / betas, values, 2)[-1]
+        solutions = [large_n.solve(b, q=q, points=2**16) for b in betas]
+        assert all(s.change < 2e-11 for s in solutions)
+    return np.polyfit(1 / betas, [float(s.entropy) for s in solutions], 2)[-1]
 
 
 @pytest.mark.parametrize("q", [3.5, 4, 5, 6, 8])
