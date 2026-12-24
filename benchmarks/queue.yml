@@ -203,11 +203,20 @@ checks:
 
   basics-misprints:
     task: syk-basics
-    refs: [Eqs. 145, 148, 152, 158, 160 to 162, 165, 169, 172, 184, 186 and 191]
+    refs: [Eqs. 88, 93, 145 to 148, 152, 158, 160 to 162, 165, 167, 169, 172, 184, 186 and 191, and the line after 155]
     needs: author
     target: Whether later versions or the author's notes correct them.
     baseline: Each has a test of the printed form that fails and a test of the corrected form that passes.
     compare: Write to the author before the list is published anywhere outside the record.
+    evidence: https://github.com/LionSR/sykx/pull/4
+
+  basics-figures:
+    task: syk-basics
+    refs: [Fig. 5, Fig. 6]
+    needs: source
+    target: The drawn histograms and curves.
+    baseline: Recomputed. Only the statements in the text and the captions are compared.
+    compare: Read the curves of Fig. 6 and compare them with Eq. 143.
     evidence: https://github.com/LionSR/sykx/pull/4
 
   basics-review:
