@@ -13,7 +13,7 @@ reproductions:
       The drawn curves could not be read.
     library: https://github.com/LionSR/sykx/pull/3
     compute: 2 CPU cores, 7 GB of memory, no GPU
-    runtime: "2.4 hours of wall time for the runs"
+    runtime: "3.2 hours of wall time for the runs"
     ai:
       - model: Claude Opus 5.6 (claude-opus-5-6)
         agent: Claude Code

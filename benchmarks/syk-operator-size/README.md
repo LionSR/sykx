@@ -11,7 +11,7 @@ Here the formulas for large q are compared with two independent calculations: th
 - **At large q the formulas hold.** The large-N equations at q = 32 and 64, extrapolated in 1/q, agree with the mean size of $\rho^{1/2}$ (Eq. 5.2, Fig. 7), the effective coupling (Eq. 5.12, Fig. 9) and the generating function of the sizes (Eq. 5.5).
 - **The distribution of Fig. 8 (Eqs. 5.10, 5.11 and 5.14) is incomplete at finite temperature.** These equations use $\alpha$ where Eq. 5.5 has $\alpha_\mu$. The paper writes "in the Lyapunov regime" and gives no reason. Our calculation agrees with $\alpha_\mu$. With $\alpha$, the mean is right, and at late times so are sizes near the mean. The weight of small sizes is wrong: for $\beta\mathcal{J} = 8$ and $\mathcal{J}t = 8$ at q = 4, Eq. 5.11 gives 0.051 for the smallest size and Eq. 5.5 gives 0.017. At infinite temperature the two are equal.
 - **At q = 4 and infinite N,** the mean size of $\rho^{1/2}$ is within 0.016 N of the formula, which confirms the error of "at worst 10%" that the paper gives for q = 4. The growth is slower than the formula: the effective coupling starts at $\sqrt{1 - 2/q}\,\mathcal{J} = 0.71\mathcal{J}$ instead of $\mathcal{J}$.
-- **At N = 24 and q = 4** the mean size of $\rho^{1/2}$ is up to 0.081 N above the formula, five times the difference at infinite N. The size that $\psi_1(t)$ adds is limited by N/2, so the exponential growth is visible only up to $\mathcal{J}t \approx 2$.
+- **At N = 24 and q = 4** the mean size of $\rho^{1/2}$ is up to 0.081 N above the formula, five times the difference at infinite N. The size that $\psi_1(t)$ adds is limited by N/2, so it falls behind infinite N from $\mathcal{J}t \approx 1$ on: at infinite temperature it is 3.0% smaller at $\mathcal{J}t = 1$ and 27% smaller at 2.
 
 Figures 7 to 9 are **partial**. The curves in the paper are drawings that could not be read here, so the comparison is with the formulas named in their captions.
 
@@ -37,7 +37,7 @@ $\delta_\beta = G(\beta/2) = 1 - 2n[\rho^{1/2}]/N$ is the size that one fermion 
 
 ## Results by figure
 
-Every difference is **ours minus paper**. "Infinite N" is the solution of the large-N equations. At finite N, ± is the standard error of the mean over the couplings, with 400, 300, 60, 6 and 3 samples at N = 12, 16, 20, 22 and 24. All these tables are for q = 4, and `compare.py print` prints them. The files in `data/` also have N = 14 and 18, and q = 6 and 8.
+Every difference is **ours minus paper**. "Infinite N" is the solution of the large-N equations. At finite N, ± is the standard error of the mean over the couplings, with 400, 300, 60, 20 and 8 samples at N = 12, 16, 20, 22 and 24. All these tables are for q = 4, and `compare.py print` prints them. The files in `data/` also have N = 14 and 18, and q = 6 and 8.
 
 ### Figure 7: mean size of $\rho^{1/2}$
 
@@ -49,15 +49,15 @@ $n[\rho^{1/2}]/N$ against Eq. 5.2, $\frac{1}{2}(1 - (\alpha/\mathcal{J})^{2/q})$
 |---|---|---|---|---|---|
 | formula | 0.0256 | 0.1152 | 0.2444 | 0.3472 | 0.4123 |
 | infinite N | +0.0006 | +0.0074 | +0.0158 | +0.0138 | +0.0089 |
-| N = 24 | +0.0016 ± 0.0002 | +0.0242 ± 0.0006 | +0.0649 ± 0.0011 | +0.0812 ± 0.0021 | +0.0688 ± 0.0023 |
-| N = 22 | +0.0016 ± 0.0001 | +0.0257 ± 0.0006 | +0.0685 ± 0.0009 | +0.0846 ± 0.0016 | +0.0721 ± 0.0024 |
+| N = 24 | +0.0018 ± 0.0001 | +0.0248 ± 0.0004 | +0.0654 ± 0.0006 | +0.0812 ± 0.0010 | +0.0682 ± 0.0010 |
+| N = 22 | +0.0019 ± 0.0001 | +0.0264 ± 0.0003 | +0.0688 ± 0.0005 | +0.0839 ± 0.0008 | +0.0713 ± 0.0009 |
 | N = 20 | +0.0021 ± 0.0001 | +0.0288 ± 0.0002 | +0.0738 ± 0.0004 | +0.0849 ± 0.0006 | +0.0631 ± 0.0010 |
 | N = 16 | +0.0024 ± 0.0001 | +0.0348 ± 0.0002 | +0.0862 ± 0.0004 | +0.1002 ± 0.0006 | +0.0737 ± 0.0005 |
 | N = 12 | +0.0028 ± 0.0001 | +0.0457 ± 0.0004 | +0.0924 ± 0.0006 | +0.0749 ± 0.0012 | +0.0515 ± 0.0016 |
 
 - At infinite N the largest difference in the size is +0.0161 at $\beta\mathcal{J} = 13$ for q = 4, +0.0096 for q = 6 and +0.0065 for q = 8.
 - Relative to $\delta_\beta = G(\beta/2)$, the difference for q = 4 grows to −10.1% at $\beta\mathcal{J} = 100$ and tends to c(4) − 1 = −10.7%. The paper prints c(4) ≈ 0.9 and "at worst 10%".
-- The variance divided by N changes slowly with N, as in Eq. 5.4. At $\beta\mathcal{J} = 4$ it is 0.431, 0.427, 0.425 and 0.421 for N = 12, 16, 20 and 24, and 0.410 at infinite N. The large-q value 0.263 is much smaller. For q = 64 at $\beta\mathcal{J} = 8$ the two are 0.927 and 0.892.
+- The variance divided by N changes slowly with N, as in Eq. 5.4. At $\beta\mathcal{J} = 4$ it is 0.431, 0.427, 0.425 and 0.422 for N = 12, 16, 20 and 24, and 0.410 at infinite N. The large-q value 0.263 is much smaller. For q = 64 at $\beta\mathcal{J} = 8$ the two are 0.927 and 0.892.
 
 ### Figure 8: distribution of the added size
 
@@ -69,8 +69,8 @@ At infinite temperature $K^{\beta=0}_n$ is $P_n[\psi_1(t)]$. Eq. 5.11 puts the w
 |---|---|---|---|---|---|
 | formula | 0.9950 | 0.6481 | 0.2658 | 0.0993 | 0.0366 |
 | infinite N | -0.0000 | -0.0301 | -0.0960 | -0.0745 | -0.0349 |
-| N = 24 | -0.0000 ± 0.0001 | -0.0341 ± 0.0059 | -0.0995 ± 0.0068 | -0.0691 ± 0.0027 | -0.0312 ± 0.0007 |
-| N = 22 | -0.0000 ± 0.0000 | -0.0369 ± 0.0028 | -0.1041 ± 0.0034 | -0.0708 ± 0.0015 | -0.0314 ± 0.0004 |
+| N = 24 | -0.0000 ± 0.0001 | -0.0332 ± 0.0033 | -0.0980 ± 0.0037 | -0.0681 ± 0.0015 | -0.0307 ± 0.0004 |
+| N = 22 | -0.0000 ± 0.0000 | -0.0363 ± 0.0028 | -0.1020 ± 0.0034 | -0.0692 ± 0.0016 | -0.0307 ± 0.0005 |
 | N = 20 | -0.0000 ± 0.0000 | -0.0345 ± 0.0015 | -0.0989 ± 0.0017 | -0.0664 ± 0.0008 | -0.0294 ± 0.0003 |
 | N = 16 | -0.0000 ± 0.0000 | -0.0358 ± 0.0012 | -0.1010 ± 0.0014 | -0.0646 ± 0.0006 | -0.0278 ± 0.0002 |
 | N = 12 | +0.0000 ± 0.0000 | -0.0369 ± 0.0017 | -0.1049 ± 0.0019 | -0.0599 ± 0.0008 | -0.0186 ± 0.0004 |
@@ -81,8 +81,8 @@ For k = 1 (size 3 for q = 4, and 5 in the formula):
 |---|---|---|---|---|---|
 | formula | 0.0049 | 0.1879 | 0.1235 | 0.0492 | 0.0183 |
 | infinite N | +0.0000 | +0.0789 | +0.0992 | +0.0131 | -0.0091 |
-| N = 24 | +0.0000 ± 0.0001 | +0.0909 ± 0.0039 | +0.1013 ± 0.0005 | +0.0099 ± 0.0020 | -0.0065 ± 0.0009 |
-| N = 22 | +0.0001 ± 0.0000 | +0.0950 ± 0.0020 | +0.1070 ± 0.0022 | +0.0121 ± 0.0013 | -0.0054 ± 0.0006 |
+| N = 24 | +0.0000 ± 0.0001 | +0.0903 ± 0.0020 | +0.1013 ± 0.0010 | +0.0101 ± 0.0013 | -0.0065 ± 0.0005 |
+| N = 22 | +0.0001 ± 0.0000 | +0.0938 ± 0.0020 | +0.1046 ± 0.0010 | +0.0117 ± 0.0010 | -0.0052 ± 0.0005 |
 | N = 20 | +0.0000 ± 0.0000 | +0.0937 ± 0.0010 | +0.1068 ± 0.0008 | +0.0154 ± 0.0006 | -0.0018 ± 0.0003 |
 | N = 16 | +0.0000 ± 0.0000 | +0.1001 ± 0.0008 | +0.1250 ± 0.0007 | +0.0335 ± 0.0006 | +0.0170 ± 0.0002 |
 | N = 12 | +0.0000 ± 0.0000 | +0.1124 ± 0.0012 | +0.1775 ± 0.0012 | +0.1029 ± 0.0008 | +0.1005 ± 0.0006 |
@@ -92,8 +92,8 @@ Total variation distance between the two distributions:
 | $\mathcal{J}t$ | 0.1 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
 | infinite N | 0.0000 | 0.0789 | 0.2962 | 0.4485 | 0.5175 |
-| N = 24 | 0.0000 | 0.0950 | 0.4449 | 0.7590 | 0.9138 |
-| N = 22 | 0.0001 | 0.0994 | 0.4624 | 0.7676 | 0.9155 |
+| N = 24 | 0.0000 | 0.0942 | 0.4433 | 0.7579 | 0.9132 |
+| N = 22 | 0.0001 | 0.0984 | 0.4594 | 0.7656 | 0.9146 |
 | N = 20 | 0.0000 | 0.0983 | 0.4709 | 0.7753 | 0.9155 |
 | N = 16 | 0.0000 | 0.1039 | 0.4969 | 0.7958 | 0.9205 |
 | N = 12 | 0.0000 | 0.1124 | 0.5474 | 0.8170 | 0.9242 |
@@ -114,8 +114,8 @@ Eqs. 5.7 and 5.12 give $\tilde{\mathcal{J}}(t) = \mathrm{arccosh}(r)/2t$, where 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | formula | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9829 | 0.9460 | 0.8787 | 0.8144 | 0.9661 | 0.8929 | 0.7509 | 0.5844 |
 | infinite N | -0.2996 | -0.3144 | -0.3397 | -0.3595 | -0.2815 | -0.2598 | -0.2320 | -0.2225 | -0.2633 | -0.2046 | -0.1158 | -0.0590 |
-| N = 24 | -0.3029 ± 0.0060 | -0.3314 ± 0.0048 | -0.4203 ± 0.0025 | -0.6149 ± 0.0004 | -0.2874 ± 0.0065 | -0.2826 ± 0.0054 | -0.3097 ± 0.0032 | -0.4350 ± 0.0010 | -0.2727 ± 0.0104 | -0.2385 ± 0.0089 | -0.2026 ± 0.0059 | -0.2196 ± 0.0028 |
-| N = 22 | -0.3012 ± 0.0028 | -0.3316 ± 0.0023 | -0.4255 ± 0.0013 | -0.6240 ± 0.0002 | -0.2861 ± 0.0032 | -0.2830 ± 0.0027 | -0.3142 ± 0.0017 | -0.4432 ± 0.0005 | -0.2758 ± 0.0053 | -0.2429 ± 0.0046 | -0.2092 ± 0.0032 | -0.2277 ± 0.0016 |
+| N = 24 | -0.3037 ± 0.0034 | -0.3320 ± 0.0028 | -0.4206 ± 0.0015 | -0.6150 ± 0.0003 | -0.2888 ± 0.0037 | -0.2836 ± 0.0030 | -0.3102 ± 0.0018 | -0.4352 ± 0.0005 | -0.2783 ± 0.0061 | -0.2431 ± 0.0051 | -0.2055 ± 0.0033 | -0.2212 ± 0.0016 |
+| N = 22 | -0.3014 ± 0.0028 | -0.3315 ± 0.0022 | -0.4251 ± 0.0012 | -0.6240 ± 0.0002 | -0.2862 ± 0.0030 | -0.2829 ± 0.0025 | -0.3139 ± 0.0014 | -0.4432 ± 0.0004 | -0.2708 ± 0.0048 | -0.2385 ± 0.0041 | -0.2060 ± 0.0027 | -0.2258 ± 0.0014 |
 | N = 20 | -0.3036 ± 0.0015 | -0.3346 ± 0.0012 | -0.4323 ± 0.0006 | -0.6346 ± 0.0001 | -0.2893 ± 0.0016 | -0.2870 ± 0.0013 | -0.3213 ± 0.0007 | -0.4534 ± 0.0002 | -0.2806 ± 0.0027 | -0.2489 ± 0.0023 | -0.2173 ± 0.0015 | -0.2368 ± 0.0008 |
 | N = 16 | -0.3050 ± 0.0013 | -0.3401 ± 0.0010 | -0.4497 ± 0.0005 | -0.6597 ± 0.0001 | -0.2910 ± 0.0014 | -0.2925 ± 0.0012 | -0.3369 ± 0.0007 | -0.4766 ± 0.0002 | -0.2809 ± 0.0028 | -0.2537 ± 0.0024 | -0.2304 ± 0.0016 | -0.2553 ± 0.0008 |
 | N = 12 | -0.3085 ± 0.0017 | -0.3501 ± 0.0014 | -0.4763 ± 0.0006 | -0.6936 ± 0.0001 | -0.2970 ± 0.0019 | -0.3038 ± 0.0016 | -0.3621 ± 0.0008 | -0.5094 ± 0.0002 | -0.2973 ± 0.0040 | -0.2736 ± 0.0034 | -0.2570 ± 0.0023 | -0.2866 ± 0.0012 |
@@ -131,8 +131,8 @@ The size that $\psi_1(t)$ adds, against Eq. 5.6, by $\beta\mathcal{J}$ and $\mat
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | formula | 1.5431 | 3.7622 | 27.3082 | 1490.4792 | 1.3095 | 2.9159 | 14.4572 | 290.2077 | 0.8416 | 1.7157 | 5.6524 | 30.0186 |
 | infinite N | -0.2876 | -1.6653 | -20.2581 | -1406.4417 | -0.2382 | -1.1258 | -8.7597 | -241.6677 | -0.1759 | -0.6000 | -2.2746 | -12.2970 |
-| N = 24 | -0.2901 ± 0.0045 | -1.7267 ± 0.0169 | -22.1770 ± 0.0502 | -1479.5683 ± 0.0376 | -0.2620 ± 0.0007 | -1.2279 ± 0.0099 | -10.3407 ± 0.0376 | -281.4833 ± 0.0391 | -0.2936 ± 0.0060 | -0.8451 ± 0.0033 | -3.6639 ± 0.0142 | -25.9476 ± 0.0276 |
-| N = 22 | -0.2888 ± 0.0021 | -1.7274 ± 0.0081 | -22.2806 ± 0.0254 | -1480.3335 ± 0.0164 | -0.2638 ± 0.0014 | -1.2333 ± 0.0052 | -10.4230 ± 0.0189 | -282.0572 ± 0.0178 | -0.2992 ± 0.0053 | -0.8589 ± 0.0057 | -3.7303 ± 0.0090 | -26.2334 ± 0.0103 |
+| N = 24 | -0.2907 ± 0.0026 | -1.7290 ± 0.0099 | -22.1833 ± 0.0309 | -1479.5734 ± 0.0221 | -0.2625 ± 0.0009 | -1.2304 ± 0.0063 | -10.3467 ± 0.0216 | -281.4932 ± 0.0188 | -0.2905 ± 0.0038 | -0.8442 ± 0.0031 | -3.6680 ± 0.0086 | -25.9627 ± 0.0150 |
+| N = 22 | -0.2890 ± 0.0022 | -1.7270 ± 0.0080 | -22.2735 ± 0.0230 | -1480.3345 ± 0.0160 | -0.2646 ± 0.0007 | -1.2341 ± 0.0047 | -10.4198 ± 0.0159 | -282.0589 ± 0.0142 | -0.3043 ± 0.0032 | -0.8632 ± 0.0027 | -3.7307 ± 0.0066 | -26.2249 ± 0.0126 |
 | N = 20 | -0.2907 ± 0.0011 | -1.7382 ± 0.0042 | -22.4129 ± 0.0120 | -1481.1555 ± 0.0069 | -0.2669 ± 0.0004 | -1.2466 ± 0.0026 | -10.5372 ± 0.0082 | -282.6998 ± 0.0068 | -0.3096 ± 0.0020 | -0.8816 ± 0.0020 | -3.8205 ± 0.0042 | -26.5544 ± 0.0070 |
 | N = 16 | -0.2917 ± 0.0010 | -1.7572 ± 0.0036 | -22.7355 ± 0.0093 | -1482.8367 ± 0.0039 | -0.2760 ± 0.0003 | -1.2752 ± 0.0021 | -10.7976 ± 0.0065 | -284.0128 ± 0.0043 | -0.3458 ± 0.0019 | -0.9446 ± 0.0016 | -4.0297 ± 0.0030 | -27.2307 ± 0.0051 |
 | N = 12 | -0.2943 ± 0.0013 | -1.7915 ± 0.0047 | -23.1845 ± 0.0100 | -1484.6327 ± 0.0041 | -0.2899 ± 0.0005 | -1.3227 ± 0.0026 | -11.1707 ± 0.0066 | -285.4738 ± 0.0046 | -0.3796 ± 0.0033 | -1.0143 ± 0.0034 | -4.2744 ± 0.0049 | -27.9704 ± 0.0071 |
@@ -155,26 +155,26 @@ Verdicts follow the [protocol of gaussianx](https://sirui-lu.com/gaussianx/bench
 | Eq. 5.7, added size | 53.65 at $\beta\mathcal{J} = 8$, $\mathcal{J}t = 4$ | 53.71 | +0.06 | large q; `large_q_limit.csv` | matched |
 | Eq. 5.12, the curves of Fig. 9 | 0.5844 at $\beta\mathcal{J} = 8$, $\mathcal{J}t = 4$ | 0.5846 | +0.0002 | large q; `large_q_limit.csv` | matched |
 | Fig. 9 at q = 4 | 0.5844 at $\beta\mathcal{J} = 8$, $\mathcal{J}t = 4$ (Eq. 5.12) | 0.5254 | −0.0590 | infinite N; `figure9.csv` | partial: drawing not read, legend from the thesis |
-| Eq. 5.4, variance proportional to N | variance/N constant | 0.425 at N = 20, 0.421 at N = 24, 0.410 at infinite N | — | q = 4, $\beta\mathcal{J} = 4$; `thermal_variance.csv` | matched at large N |
+| Eq. 5.4, variance proportional to N | variance/N constant | 0.425 at N = 20, 0.422 at N = 24, 0.410 at infinite N | — | q = 4, $\beta\mathcal{J} = 4$; `thermal_variance.csv` | matched at large N |
 | Eq. 5.9, $\lambda_L = 2\alpha$ | formula | — | — | the late rate was not fitted | not tested |
 
 ### Finite N against large q
 
-This difference is a result of its own, not a test of the paper. For q = 4 at N = 24, with 3 samples:
+This difference is a result of its own, not a test of the paper. For q = 4 at N = 24, with 8 samples:
 
 | Quantity | $\beta\mathcal{J}$ | $\mathcal{J}t$ | Formula | N = 24 | N = 24 minus formula | Part from finite q (infinite N minus formula) |
 |---|---|---|---|---|---|---|
-| $n[\rho^{1/2}]/N$ | 1 | — | 0.0256 | 0.0272 ± 0.0002 | +0.0016 | +0.0006 |
-| $n[\rho^{1/2}]/N$ | 10 | — | 0.2444 | 0.3093 ± 0.0011 | +0.0649 | +0.0158 |
-| $n[\rho^{1/2}]/N$ | 100 | — | 0.4123 | 0.4810 ± 0.0023 | +0.0688 | +0.0089 |
-| $K_0$ | 0 | 1 | 0.6481 | 0.6140 ± 0.0059 | -0.0341 | -0.0301 |
-| $K_0$ | 0 | 2 | 0.2658 | 0.1663 ± 0.0068 | -0.0995 | -0.0960 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 0 | 1 | 1.0000 | 0.6686 ± 0.0048 | -0.3314 | -0.3144 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 0 | 2 | 1.0000 | 0.5797 ± 0.0025 | -0.4203 | -0.3397 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 2 | 1 | 0.9460 | 0.6634 ± 0.0054 | -0.2826 | -0.2598 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 2 | 2 | 0.8787 | 0.5689 ± 0.0032 | -0.3097 | -0.2320 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 8 | 2 | 0.7509 | 0.5482 ± 0.0059 | -0.2026 | -0.1158 |
-| $\tilde{\mathcal{J}}/\mathcal{J}$ | 8 | 4 | 0.5844 | 0.3649 ± 0.0028 | -0.2196 | -0.0590 |
+| $n[\rho^{1/2}]/N$ | 1 | — | 0.0256 | 0.0273 ± 0.0001 | +0.0018 | +0.0006 |
+| $n[\rho^{1/2}]/N$ | 10 | — | 0.2444 | 0.3098 ± 0.0006 | +0.0654 | +0.0158 |
+| $n[\rho^{1/2}]/N$ | 100 | — | 0.4123 | 0.4805 ± 0.0010 | +0.0682 | +0.0089 |
+| $K_0$ | 0 | 1 | 0.6481 | 0.6149 ± 0.0033 | -0.0332 | -0.0301 |
+| $K_0$ | 0 | 2 | 0.2658 | 0.1678 ± 0.0037 | -0.0980 | -0.0960 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 0 | 1 | 1.0000 | 0.6680 ± 0.0028 | -0.3320 | -0.3144 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 0 | 2 | 1.0000 | 0.5794 ± 0.0015 | -0.4206 | -0.3397 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 2 | 1 | 0.9460 | 0.6624 ± 0.0030 | -0.2836 | -0.2598 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 2 | 2 | 0.8787 | 0.5685 ± 0.0018 | -0.3102 | -0.2320 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 8 | 2 | 0.7509 | 0.5454 ± 0.0033 | -0.2055 | -0.1158 |
+| $\tilde{\mathcal{J}}/\mathcal{J}$ | 8 | 4 | 0.5844 | 0.3633 ± 0.0016 | -0.2212 | -0.0590 |
 
 The formula is Eq. 5.2 for the mean size, Eq. 5.11 for $K_0$ and Eq. 5.12 for the coupling. The rest of the difference, N = 24 minus infinite N, is the effect of finite N.
 
@@ -189,7 +189,7 @@ The formula is Eq. 5.2 for the mean size, Eq. 5.11 for $K_0$ and Eq. 5.12 for th
 - **Finite N.** `sykx.operator_size.thermal_sizes` diagonalizes both blocks of H and expands the operator in Majorana strings with a Hadamard transform. The couplings of sample i are `fold_in(key(1000 q + N), i)`. The operator is Majorana number 0. $P_n$ is averaged first, and $\mathcal{G}_\mu$, the added size and the coupling are computed from the averages, with jackknife errors.
 - **Infinite N.** `sykx.operator_size.solve_growth` solves $G = G_0 + G_0 \Sigma G$ on a contour: the thermal circle with $e^{-\mu n}$ at $\beta/4$ and $3\beta/4$, and folds in real time on both sides of the first cut. Two spacings, at most 0.07 and 0.047 in $1/\mathcal{J}$, are extrapolated to zero. Every run reached a last change below 1e-12. The column `error` is the difference between the extrapolated value and the finer grid. A third, finer grid moves the extrapolated added size by less than 3e-6 of its value (`infinite_n.py check 4 2` and `check 4 4`).
 - **$P_n$ at infinite N** comes from $\mathcal{G}_\mu$ at 65 complex values of $\mu$ by a discrete Fourier transform. It is known up to k = 63. At $\mathcal{J}t = 4$ this leaves out 21% of the weight for q = 4.
-- **Checks between the methods.** $\delta_\beta$ on the contour agrees with `sykx.large_n`, which solves the equations in frequency, to 4e-6. The size added at t = 0 equals $\delta_\beta$ (Eq. 3.23) to 1e-6. For q = 2 the solver agrees with free fermions. At infinite temperature and $\mathcal{J}t = 1$, a fit $a + b/N + c/N^2$ to N = 12 to 24 agrees with infinite N within one standard error for sizes 1, 3 and 5, and not for size 7 (3.5 standard errors). At $\mathcal{J}t = 2$ the fit fails for sizes 3 and above: these N are too small for it (`extrapolation.csv`).
+- **Checks between the methods.** $\delta_\beta$ on the contour agrees with `sykx.large_n`, which solves the equations in frequency, to 4e-6. The size added at t = 0 equals $\delta_\beta$ (Eq. 3.23) to 1e-6. For q = 2 the solver agrees with free fermions. At infinite temperature and $\mathcal{J}t = 1$, a fit $a + b/N + c/N^2$ to N = 12 to 24 agrees with infinite N within 1.1 standard errors for sizes 1, 3 and 5, and not for size 7 (4.0 standard errors). At $\mathcal{J}t = 2$ the fit fails for sizes 3 and above: these N are too small for it (`extrapolation.csv`).
 - **Settings not in the paper.** The values of q, β and t in Figs. 7 to 9 could not be read in the paper. The legends of Figs. 8 and 9 were read in A. Streicher's [thesis](https://escholarship.org/content/qt9pf6p26d/qt9pf6p26d.pdf), where Figs. 4.8 and 4.9 have the same captions. All values read from print are in `data/paper_values.csv`.
 - **Discarded runs.** Two errors of ours were found by these comparisons, and the runs were repeated: an 8-bit overflow in the sizes for N ≥ 20 (now a test), and a step in $\mu$ of 1e-5 for the derivative at $\mu = 0$, too large for q ≥ 32 at late times (up to 6% in the added size, `infinite_n.py` now chooses the step). No other run was left out.
 
@@ -204,10 +204,12 @@ Two CPU cores, 64-bit numbers, no GPU. The runs shared the machine, so the times
 | Finite N, q = 4, N = 16 | 300 samples | 1.7 min |
 | Finite N, q = 4, N = 18 | 120 samples | 3.1 min |
 | Finite N, q = 4, N = 20 | 60 samples | 13.1 min |
-| Finite N, q = 4, N = 22 | 6 samples | 13.2 min |
-| Finite N, q = 4, N = 24 | 3 samples | 39.4 min |
+| Finite N, q = 4, N = 22 | 20 samples | 26.1 min |
+| Finite N, q = 4, N = 24 | 8 samples | 75.9 min |
+| Finite N, q = 6, N = 12 | 200 samples | 0.1 min |
 | Finite N, q = 6, N = 16 | 200 samples | 1.1 min |
 | Finite N, q = 6, N = 20 | 30 samples | 7.9 min |
+| Finite N, q = 8, N = 12 | 200 samples | 0.1 min |
 | Finite N, q = 8, N = 16 | 100 samples | 0.6 min |
 | Finite N, q = 8, N = 20 | 20 samples | 5.8 min |
 | Infinite N, q = 4 | 12 solutions at 6 temperatures | 30.5 min |
@@ -216,7 +218,7 @@ Two CPU cores, 64-bit numbers, no GPU. The runs shared the machine, so the times
 | Infinite N, q = 32 | 6 solutions at 3 temperatures | 5.4 min |
 | Infinite N, q = 64 | 6 solutions at 3 temperatures | 5.2 min |
 | Infinite N, $P_n$ for q = 4 and 8 | 260 solutions | 3.5 min |
-| Total | | 2.4 h |
+| Total | | 3.2 h |
 
 ## Run it again
 
