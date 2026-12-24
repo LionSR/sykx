@@ -31,7 +31,7 @@ def autocorrelation(n, samples, beta, groups=20):
     square = np.empty((groups, len(shifts), len(late)))
     product_mean = np.empty_like(square)
     double = np.empty((groups, len(shifts)))
-    fourth = np.empty(groups)
+    fourth, second, second_square = np.empty((3, groups))
     for k, part in enumerate(np.split(levels, groups)):
         z = np.abs(partition_function(part, np.array([beta]), (late + shifts[:, None]).ravel(), degeneracy)[:, 0]) ** 2
         z = np.asarray(z).reshape(len(part), len(shifts), len(late))
@@ -39,14 +39,17 @@ def autocorrelation(n, samples, beta, groups=20):
         exact = np.asarray(partition_function(part, np.array([2 * beta]), shifts, degeneracy))[:, 0]
         double[k] = np.mean(np.abs(exact) ** 2, 0)
         fourth[k] = np.mean(np.asarray(partition_function(part, np.array([4 * beta]), np.zeros(1), degeneracy)).real)
+        norm = np.asarray(partition_function(part, np.array([2 * beta]), np.zeros(1), degeneracy)).real[:, 0, 0]
+        second[k], second_square[k] = norm.mean(), np.mean(norm**2)
 
-    def statistic(a, b, c, z):
+    def statistic(a, b, c, z4, z2, z2_square):
         left = np.mean(b - a * a[:1], axis=1)  # Eq. 56, averaged over the late times
-        # Pairs of equal levels are counted twice in Eq. 58. Without them, and with the degeneracy d of every level:
-        full = degeneracy**2 * c - degeneracy**3 * z
+        # Eq. 58 counts the pairs with four equal levels twice, and it leaves out that Z(2 beta) differs between
+        # samples. With both terms, and with the degeneracy d of every level:
+        full = degeneracy**2 * c - degeneracy**3 * z4 + degeneracy**2 * (z2_square - z2**2)
         return np.stack([left, c, left / c, full, left - full])
 
-    best, error = jackknife([square, product_mean, double, fourth], statistic)
+    best, error = jackknife([square, product_mean, double, fourth, second, second_square], statistic)
     return [(n, samples, beta, dt, *best[:3, i], error[2, i], *best[3:, i], error[4, i]) for i, dt in enumerate(shifts)]
 
 

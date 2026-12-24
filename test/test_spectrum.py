@@ -8,7 +8,6 @@ import numpy as np
 import pytest
 
 from sykx import SYK, chords, spectrum, symmetry_class
-from sykx.conventions import variance
 
 # Mean gap ratio of large random matrices: Table I of arXiv:1212.5611, with uncertainty 0.0001.
 GAP_RATIO = {"GOE": 0.5307, "GUE": 0.5996, "GSE": 0.6744}
@@ -81,7 +80,7 @@ def test_moments(n, samples):
     """The exact averages of Tr H^2 and Tr H^4 (NOTATION.md, from arXiv:1610.03816)."""
     model = SYK(n)
     levels = spectrum.distinct_levels(model, spectrum.draw(model, jnp.arange(samples)))
-    square = variance(n) * comb(n, 4) / 16
+    square = 6 / n**3 * comb(n, 4) / 16  # the variance 6 J^2 / N^3 of Eq. 6 of arXiv:1611.04650
     for power, exact in [(2, square), (4, square**2 * (2 + chords.crossing(n, 4)))]:
         values = np.mean(levels**power, axis=(1, 2))
         assert abs(values.mean() - exact) < 4 * values.std() / np.sqrt(samples)

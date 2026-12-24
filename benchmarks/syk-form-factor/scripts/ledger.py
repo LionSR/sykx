@@ -23,11 +23,13 @@ ENTRIES = [
     ("Mean gap ratio", None, FEWER),
     ("Fig. 3: P(s) minus random matrices, largest bin, N = 30", "excellent agreement", "partial: fewer samples, no N = 32"),
     ("Plateau of g at N", None, FEWER),
-    ("Late g over", "1, from the same samples", "consistency check"),
+    ("Late g over", "0, from the same samples", "consistency check"),
     *((f"g_c over Eq. 42 for {name}, largest deviation for tJ > 100, N = {n}, beta = {beta}", None, RULE)
-      for beta in (0, 5)
+      for beta in (0, 1, 5)
       for n, name in ((16, "GOE"), (18, "GUE"), (20, "GSE"), (22, "GUE"), (24, "GOE"), (26, "GUE"))),
-    *((f"Ramp exponent at N = {n}, beta = {beta}", None, "partial: smaller N") for beta in (0, 5) for n in (18, 22, 26, 30)),
+    *((f"g_c over Eq. 42 for {name} at tJ = 71, N = {n}, beta = {beta}", None, RULE)
+      for beta in (0, 5) for n, name in ((22, "GUE"), (24, "GOE"), (26, "GUE"))),
+    *((f"Ramp exponent at N = {n}, beta = {beta}", None, "partial: smaller N") for beta in (0, 1, 5) for n in (18, 22, 26, 30)),
     ("Plateau time at N = 34, beta = 5, from GUE", "about 3e4", "partial: extrapolated"),
     ("Plateau time at N = 34, beta = 5", "about 3e4", "partial: extrapolated"),
     ("Growth of the plateau time", "0.249 +- 0.014", "partial: smaller N"),
@@ -40,17 +42,20 @@ ENTRIES = [
     ("Fig. 5: E/N at T = 0.1", None, "partial: smaller N"),
     ("Fig. 5: E/N at T = 0.2", None, "partial: smaller N"),
     ("Fig. 5: E/N at T = 0.3", None, "partial: smaller N"),
+    ("Fig. 5: E/N, largest difference", None, "partial: smaller N"),
+    ("Fig. 5: E/N with equal weights", None, "partial: smaller N"),
     ("1/N part of the energy", None, "partial: smaller N"),
     ("Coefficient a of T", None, "partial: depends on the range"),
     ("Fig. 6: S/N at T = 0.02", "no number", "partial"),
     ("Fig. 6: S/N at T = 0.05", "no number", "partial"),
     ("Fig. 6: S/N at T = 0.1", "no number", "partial"),
+    ("Fig. 7: exact g over", "reasonably good", "partial: settings not printed"),
     ("Fig. 7: exact g_c", "order-one factors", "partial: settings not printed"),
     ("Plateau of G(t) at N = 18, beta = 0", "about 0.0075", "partial: agrees, but beta = 0 is inferred"),
-    ("Plateau of G(t) at N = 14, beta = 5", "0", "matched"),
+    ("Plateau of G(t) at N = 14, beta = 5", "0", "consistency check: built in"),
     ("Plateau of G(t) at N = 16, beta = 5", "0", "matched"),
     ("Plateau of G(t) at N = 20, beta = 5", "0", "matched"),
-    ("Plateau of G(t) at N = 22, beta = 5", "0", "matched"),
+    ("Plateau of G(t) at N = 22, beta = 5", "0", "consistency check: built in"),
     ("Plateau of G(t) at N = 24, beta = 5", "0", "partial: fewer samples and fermions"),
     ("G(t) averaged over 150 < tJ < 600 at N = 16", "no ramp", RULE),
     ("G(t) averaged over 150 < tJ < 600 at N = 20", "no ramp", RULE),
@@ -65,7 +70,7 @@ ENTRIES = [
     ("GUE plateau", None, RULE),
     ("F(2,2) - 1", None, "consistency check"),
     ("Quenched over annealed g, minus 1, at N = 16, beta = 5, tJ = 100$", "well within a percent", "partial: 0.9%"),
-    ("Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100$", "well within a percent", "matched"),
+    ("Quenched over annealed g, minus 1, at N = 22, beta = 5, tJ = 100$", "well within a percent", "partial: settings not printed"),
 ]  # fmt: skip
 
 
@@ -98,7 +103,6 @@ if __name__ == "__main__":
     used = set()
     for prefix, printed, mark in ENTRIES:
         found = [k for k, row in enumerate(rows) if (row["target"] + "$").startswith(prefix) and k not in used]
-        found = [k for k in found if "equal weights" not in rows[k]["target"]]
         if not found:
             raise ValueError(f"no row for {prefix}")
         for k in found:

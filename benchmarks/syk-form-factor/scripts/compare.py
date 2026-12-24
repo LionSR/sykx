@@ -35,43 +35,62 @@ def line(x, y, error):
 
 
 def extrapolate():
-    """Figs. 5 and 6: at each temperature, a parabola in 1/N through eight values of N, as in the paper."""
+    """Figs. 5 and 6: at each temperature, a parabola in 1/N through eight values of N, as in the paper.
+
+    The errors are multiplied by the square root of chi^2 per degree of freedom where the parabola does not fit.
+    """
     data, infinite = table("thermodynamics.csv"), table("large_n.csv")
     sizes = np.array([n for n in np.unique(data["N"]) if n >= 16])[-8:]
     names = ("energy", "energy_annealed", "entropy", "entropy_annealed")
     out = []
     for t in np.unique(data["T"]):
-        row = [t]
+        row, quality = [t], []
         here = data[(data["T"] == t) & np.isin(data["N"], sizes)]
         for name in names:
             weight = 1 / here[f"{name}_error"]
             matrix = np.stack([here["N"] ** -k for k in (0.0, 1.0, 2.0)], 1) * weight[:, None]
             covariance = np.linalg.inv(matrix.T @ matrix)
             fit = covariance @ matrix.T @ (here[name] * weight)
-            row += [fit[0], np.sqrt(covariance[0, 0]), fit[1], np.sqrt(covariance[1, 1])]
+            chi2 = np.sum((matrix @ fit - here[name] * weight) ** 2) / (len(here) - 3)
+            scale = max(1, np.sqrt(chi2))
+            row += [fit[0], scale * np.sqrt(covariance[0, 0]), fit[1], scale * np.sqrt(covariance[1, 1])]
+            quality.append(chi2)
         equal = np.polyfit(1 / here["N"], here["energy"], 2)[::-1]
-        out.append([*row, equal[0], equal[1]])
+        out.append([*row, equal[0], equal[1], *quality])
     header = ["T"] + [f"{name}{x}" for name in names for x in ("", "_error", "_1_over_N", "_1_over_N_error")]
-    header += ["energy_equal_weights", "energy_equal_weights_1_over_N"]
+    header += ["energy_equal_weights", "energy_equal_weights_1_over_N", *(f"{name}_chi2" for name in names)]
     write_csv("extrapolation.csv", header, out)
     out = np.array(out)
     settings = f"N = {', '.join(str(int(n)) for n in sizes)}"
     t = out[:, 0]
     energy, energy_error, slope, slope_error = out[:, 1:5].T
     entropy, entropy_error = out[:, 9:11].T
+    equal, equal_slope, energy_chi2, _, entropy_chi2, _ = out[:, 17:].T
+    eq21 = -0.04 - 0.0025 * t + 0.22 * t**2 - 0.52 * t**3 + 0.37 * t**3.77
+    eq22 = -0.23 + 1.6 * t - 3.4 * t**2 + 2.9 * t**3
     for temperature in (0.05, 0.1, 0.2, 0.3):
         i = np.argmin(abs(t - temperature))
-        eq21 = -0.04 - 0.0025 * temperature + 0.22 * temperature**2 - 0.52 * temperature**3 + 0.37 * temperature**3.77
-        add(f"Fig. 5: E/N at T = {temperature}", "Eq. 21, fit to its extrapolation", eq21, energy[i], energy_error[i], "J", settings)  # fmt: skip
-        eq22 = -0.23 + 1.6 * temperature - 3.4 * temperature**2 + 2.9 * temperature**3
-        add(f"1/N part of the energy at T = {temperature}", "Eq. 22", eq22, slope[i], slope_error[i], "J", settings)
-        add(f"Fig. 5: E/N at T = {temperature}, equal weights", "Eq. 21", eq21, out[i, -2], "", "J", settings)
-        add(f"1/N part of the energy at T = {temperature}, equal weights", "Eq. 22", eq22, out[i, -1], "", "J", settings)  # fmt: skip
+        note = f"chi^2 per degree of freedom {energy_chi2[i]:.1f}"
+        add(f"Fig. 5: E/N at T = {temperature}", "Eq. 21, fit to its extrapolation", eq21[i], energy[i], energy_error[i], "J", settings, note)  # fmt: skip
+        add(f"1/N part of the energy at T = {temperature}", "Eq. 22", eq22[i], slope[i], slope_error[i], "J", settings, note)  # fmt: skip
+    inside = np.flatnonzero((t > 0.045) & (t < 0.305))
+    for what, source, printed, value, error in (
+        ("Fig. 5: E/N", "Eq. 21", eq21, energy, energy_error),
+        ("Fig. 5: E/N with equal weights for all N", "Eq. 21", eq21, equal, None),
+        ("1/N part of the energy", "Eq. 22", eq22, slope, slope_error),
+        ("1/N part of the energy with equal weights for all N", "Eq. 22", eq22, equal_slope, None),
+    ):
+        k = inside[np.argmax(np.abs(value - printed)[inside])]
+        add(f"{what}, largest difference for 0.05 <= T <= 0.3", source, printed[k], value[k], "" if error is None else error[k], "J", settings, f"at T = {t[k]:.2f}")  # fmt: skip
     for temperature in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0):
         i, j = np.argmin(abs(t - temperature)), np.argmin(abs(infinite["T"] - temperature))
-        for name, value, error in (("Fig. 5: E/N", energy, energy_error), ("Fig. 6: S/N", entropy, entropy_error)):
+        for name, value, error, chi2 in (
+            ("Fig. 5: E/N", energy, energy_error, energy_chi2),
+            ("Fig. 6: S/N", entropy, entropy_error, entropy_chi2),
+        ):
             exact = infinite["energy" if "E/N" in name else "entropy"][j]
             note = f"large-N equations give {exact:.5f}; ours minus that is {value[i] - exact:+.5f}"
+            note += f"; chi^2 per degree of freedom {chi2[i]:.1f}"
             add(f"{name} at T = {temperature}, extrapolated", "no printed number", None, value[i], error[i], "J" if "E/N" in name else "", settings, note)  # fmt: skip
     for low, high in ((0.05, 0.3), (0.05, 0.5), (0.1, 0.5)):
         inside = (t >= low - 1e-9) & (t <= high + 1e-9)
@@ -83,7 +102,7 @@ def extrapolate():
         i = np.argmin(abs(t - temperature))
         add(f"Annealed minus quenched E/N at T = {temperature}, extrapolated", "not printed", None, annealed[i] - energy[i], energy_error[i], "J", settings)  # fmt: skip
     low = table("large_n_low_temperature.csv")[-1]
-    for name, printed, source in (("e0", -0.0406, "Eq. 19"), ("half_c", 0.198, "Eq. 19"), ("c2", -0.419, "footnote 13")):  # fmt: skip
+    for name, printed, source in (("e0", -0.0406, "Eq. 19"), ("half_c", 0.198, "Eq. 19"), ("c2", -0.419, "text of Section 4, with its basis in footnote 13")):  # fmt: skip
         add(f"Large-N equations: {name}", source, printed, low[name], "", "J", "sykx.large_n, fit for T <= 0.025")
 
 
@@ -108,6 +127,7 @@ def times():
                 add("Growth of the plateau time with N at beta = 5", "Appendix H: 0.249 +- 0.014", 0.249, rate, d_rate, "", settings)  # fmt: skip
                 error = d_rate * (34 - np.average(x, weights=np.hypot(error, 0.05) ** -2.0))
                 value = np.exp(rate * 34 + intercept)
+                settings += f"; chi^2 per degree of freedom {chi2:.0f}, from the pattern in N mod 8"
                 add("Plateau time at N = 34, beta = 5", "Fig. 1 caption: 3e4", 3e4, value, value * error, "1/J", f"extrapolated from {settings}")  # fmt: skip
             elif quantity == "dip":
                 add(f"Growth of the dip time with N at beta = {beta:g}", "no printed number", None, rate, d_rate, "", settings)  # fmt: skip
@@ -119,6 +139,7 @@ def times():
             value = np.exp(rate * 34 + intercept)
             error = value * d_rate * (34 - x.mean())
             sizes = ", ".join(str(int(n)) for n in x)
+            add("Growth of the plateau time with N at beta = 5, from GUE sizes only", "Appendix H: 0.249 +- 0.014", 0.249, rate, d_rate, "", f"N = {sizes}")  # fmt: skip
             add("Plateau time at N = 34, beta = 5, from GUE sizes only", "Fig. 1 caption: 3e4", 3e4, value, error, "1/J", f"extrapolated from N = {sizes}")  # fmt: skip
         keep = np.isfinite(one["dip"])
         power = np.polyfit(np.log(one["N"][keep]), np.log(one["dip"][keep]), 1)
@@ -147,7 +168,7 @@ def plateaus():
             ratios.append((g.mean() / float(one.plateau) - 1, g.std() / np.sqrt(len(g)) / float(one.plateau)))
         value, error = np.array(ratios).T
         worst = np.argmax(np.abs(value / error))
-        add(f"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = {beta:g}: largest in units of its error", "Eq. 5 and Fig. 4 caption", 0.0, value[worst], error[worst], "", f"N = {data.N.values[worst]}")  # fmt: skip
+        add(f"Late g over N_E Z(2 beta)/Z(beta)^2, minus 1, beta = {beta:g}: largest in units of its error", "Eq. 5 and Fig. 4 caption: 0", 0.0, value[worst], error[worst], "", f"N = {data.N.values[worst]}")  # fmt: skip
 
 
 def gap_ratios():
@@ -257,18 +278,22 @@ def autocorrelation():
         if sectors(n)[1] == 1:
             add(f"h(t, dt; beta) over <Z(2 beta)>^2 g(dt; 2 beta), {name}", "Eq. 58, for small dt and levels without degeneracy", 1.0, row["ratio"], row["ratio_error"], "", settings)  # fmt: skip
         scale = row["full"] if row["dt"] == 0 else scale
-        add(f"h(t, dt; beta) minus Eq. 58 with -<Z(4 beta)>, over its value at dt = 0, {name}", "ours, not in the paper", None, row["h_minus_full"] / scale, row["error"] / scale, "", settings)  # fmt: skip
+        add(f"h(t, dt; beta) minus Eq. 58 with two more terms, over its value at dt = 0, {name}", "ours, not in the paper", None, row["h_minus_full"] / scale, row["error"] / scale, "", settings)  # fmt: skip
 
 
 def ramps():
     data = table("ramp.csv")
     for n in np.unique(data["N"]):
         for beta in (0.0, 1.0, 5.0):
-            one = data[(data["N"] == n) & (data["beta"] == beta) & (data["time"] > 100)]
+            one = data[(data["N"] == n) & (data["beta"] == beta)]
             name = symmetry_class(int(n))
+            source = "Eq. 42" if name == "GUE" else f"Eq. 42 with the formula for {name} from Mehta's book"
+            for early in one[one["time"] < 100][-1:]:
+                add(f"g_c over Eq. 42 for {name} at tJ = {early['time']:.0f}, N = {int(n)}, beta = {beta:g}", source, 1.0, early["over_own_class"], early["error"], "", f"{int(early['samples'])} samples")  # fmt: skip
+            one = one[one["time"] > 100]
             worst = one[np.argmax(np.abs(one["over_own_class"] - 1))]
             wrong = [max(np.abs(one[f"over_{x}"] - 1)) for x in ("GOE", "GUE", "GSE") if x != name]
-            add(f"g_c over Eq. 42 for {name}, largest deviation for tJ > 100, N = {int(n)}, beta = {beta:g}", "Eq. 42, with the density of separate samples", 1.0, worst["over_own_class"], worst["error"], "", f"{int(worst['samples'])} samples, at tJ = {worst['time']:.0f}", f"the other two ensembles deviate by up to {min(wrong):.2f} and {max(wrong):.2f}")  # fmt: skip
+            add(f"g_c over Eq. 42 for {name}, largest deviation for tJ > 100, N = {int(n)}, beta = {beta:g}", source, 1.0, worst["over_own_class"], worst["error"], "", f"{int(worst['samples'])} samples, at tJ = {worst['time']:.0f}", f"the other two ensembles deviate by up to {min(wrong):.2f} and {max(wrong):.2f}")  # fmt: skip
 
 
 def estimate():
@@ -276,11 +301,15 @@ def estimate():
     data, theory = xr.open_dataset(DATA / "form_factor.nc").sel(beta=5.0), table("figure7.csv")
     for n in (26, 28, 30):
         exact, one = smooth(data.connected.sel(N=n).values[None])[0], theory[theory["N"] == n]
+        whole = smooth(data.g.sel(N=n).values[None])[0]
+        early = (one["time"] >= 10) & (one["time"] <= 60)
+        ratio = np.interp(np.log(one["time"][early]), np.log(TIMES), whole) / one["slope_eq47"][early]
+        add(f"Fig. 7: exact g over the slope of Eq. 47, N = {n}, 10 <= tJ <= 60", "text: reasonably good agreement, at N = 34", None, np.median(ratio), "", "", f"beta = 5 is our choice, {int(data.samples.sel(N=n))} samples", f"median; the range is {ratio.min():.1f} to {ratio.max():.1f}")  # fmt: skip
         for name, time in (("ramp, tJ = 1000", 1e3), ("plateau, tJ = 3e5", 3e5)):
             values = [
                 np.interp(np.log(time), np.log(x), y) for x, y in ((TIMES, exact), (one["time"], one["ramp_eq42"]))
             ]
-            add(f"Fig. 7: exact g_c over the large-N estimate, N = {n}, {name}", "text: ramp and plateau differ by order-one factors, at N = 34", None, values[0] / values[1], "", "", f"beta = 5, {int(data.samples.sel(N=n))} samples")  # fmt: skip
+            add(f"Fig. 7: exact g_c over the large-N estimate, N = {n}, {name}", "text: ramp and plateau differ by order-one factors, at N = 34", None, values[0] / values[1], "", "", f"beta = 5 is our choice, {int(data.samples.sel(N=n))} samples")  # fmt: skip
 
 
 def annealed():
