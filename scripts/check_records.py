@@ -53,10 +53,13 @@ class Checker:
 
     def load(self, path: Path):
         try:
-            return yaml.safe_load(path.read_text(encoding="utf-8"))
+            content = yaml.safe_load(path.read_text(encoding="utf-8"))
         except (OSError, yaml.YAMLError) as error:
             self.errors.append(f"{path.name}: {error}")
             return None
+        if content is None:
+            self.errors.append(f"{path.name}: empty")
+        return content
 
     def fields(self, where: str, entry, required: set[str], allowed: set[str]) -> bool:
         """Every required field is there and not empty, and there is no unknown one. Own fields start with x-."""
@@ -113,6 +116,8 @@ class Checker:
                     self.errors.append(f"{where}: ai {k + 1}: give the version of {tool.get('model')}")
 
         claims = entry.get("claims")
+        if claims and not isinstance(claims, list):
+            self.errors.append(f"{where}: claims is not a list")
         claims = claims if isinstance(claims, list) else []
         for k, claim in enumerate(claims):
             name = claim.get("target", k + 1) if isinstance(claim, dict) else k + 1

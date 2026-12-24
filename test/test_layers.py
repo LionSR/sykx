@@ -35,7 +35,8 @@ def imports(path):
         elif isinstance(node, ast.ImportFrom):
             other.add(node.module.split(".")[0])
         elif isinstance(node, ast.Import):
-            other |= {alias.name.split(".")[0] for alias in node.names}
+            for package, *rest in (alias.name.split(".") for alias in node.names):
+                (own if package == "sykx" else other).add(rest[0] if package == "sykx" and rest else package)
     return own, other
 
 
@@ -47,6 +48,14 @@ def test_module(path):
     if path.stem != "__init__":
         assert path.stem in ORDER, "add the module to ORDER and to AGENTS.md"
         assert own <= set(ORDER[: ORDER.index(path.stem)])
+
+
+def test_every_form_of_import(tmp_path):
+    file = tmp_path / "module.py"
+    file.write_text(
+        "import numpy.linalg\nimport sykx.model\nfrom . import limits\nfrom .chords import x\nfrom sykx import SYK\n"
+    )
+    assert imports(file) == ({"model", "limits", "chords", "SYK"}, {"numpy"})
 
 
 def test_agents_table():

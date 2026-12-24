@@ -125,6 +125,17 @@ def test_files(repository):
     assert len(notes) == 2
 
 
+def test_wrong_shape(repository):
+    """A mapping where a list belongs, and an empty file, are errors and do not skip the other checks silently."""
+    folder, entry, check = repository
+    entry["claims"] = {"one": entry["claims"][0]}
+    assert any("claims is not a list" in error for error in check()[0])
+    (folder / "reproduction.yaml").write_text("# nothing yet\n")
+    checker = check_records.Checker(folder.parent.parent)
+    checker.run()
+    assert checker.errors == ["reproduction.yaml: empty"]
+
+
 def test_queue(repository):
     folder, _, check = repository
     run = {"task": "syk-c", "refs": ["Fig. 1"], "needs": "luck", "target": "N = 10", "compare": "Compare."}
