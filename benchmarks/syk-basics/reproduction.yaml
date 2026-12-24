@@ -19,7 +19,7 @@ reproductions:
         agent: Claude Code
         did: >-
           Read the notes through a web reader, reviewed and extended the library code, wrote the tests, the scripts and this
-          record, and ran them. Separate sessions of the same model did the audits.
+          record, and ran them. A separate session of the same model did two audits.
     claims:
       - target: Eqs. 87, 89 to 92 and 94, the operators and the Hamiltonian
         outcome: reproduced
@@ -99,7 +99,8 @@ reproductions:
         evidence: benchmarks/syk-basics/data/four_point.csv
         limits: >-
           Holds for the connected part, not with the saddle point G* as printed. Compared with exact diagonalization for N
-          up to 18. The extrapolation depends on the form of the fit, by 2.5% at beta J = 1 and about 10% at beta J = 2.
+          up to 18. The extrapolation depends on the form of the fit. With beta scaled for the self-energy at finite N, it is
+          within 2.5% of the ladders at beta J = 1, and between -10% and +12% at beta J = 2 with two or three constants.
       - target: Eqs. 168, 170, 171 and 173 to 183, the kernel, its symmetry and its eigenvalues
         outcome: reproduced
         evidence: benchmarks/syk-basics/data/ledger.csv
