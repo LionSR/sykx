@@ -223,7 +223,7 @@ def test_eq108_path_integral_for_two_body_couplings(compare):
     e = np.abs(np.linalg.eigvals(a).imag)
     log_z = n / 2 * np.log(2) + np.sum(np.log1p((e[:, None] / omega) ** 2)) / 2
     log_z += np.sum(e**2) / 2 * beta**2 / (4 * np.pi**2 * omega.size)  # the frequencies above the last one
-    compare(log_z, jax.scipy.special.logsumexp(-beta * model.levels(couplings)), rtol=0, atol=1e-8)
+    compare(jax.scipy.special.logsumexp(-beta * model.levels(couplings)), log_z, rtol=0, atol=1e-8)
 
 
 def test_eq109_110_average_over_the_couplings(compare):
@@ -389,6 +389,9 @@ def bump(t):
 def test_eq119_120_reparametrization(compare, q):
     """For an increasing phi that is not a symmetry, the new G and Sigma still have (G Sigma)(tau, tau') = 0.
 
+    This is for different times. The coefficient -1 of the delta function is tested for phi = tan(pi tau/beta), in
+    `test_eq126_solves_the_equations`.
+
     The integral over tau'' is singular at tau, with the power -2/q, and at tau' = 0 it is a principal value of the power
     2/q - 2. tau' and phi(tau') are 0, so that small distances from it have no rounding error.
     """
@@ -458,7 +461,7 @@ def test_eq128_129_134_large_q(compare, x):
     printed = 2 * np.log(np.cos(np.pi * v / 2) / np.cos(np.pi * v * (0.5 - f)))
     compare(extrapolate(g, QS), printed, rtol=0, atol=2e-4 * np.abs(printed).max())
     compare(extrapolate(sigma, QS), np.exp(printed), rtol=0, atol=2e-4)
-    compare(q * (2 * limits.large_q_g(f, x, q) - 1), printed)
+    assert np.allclose(q * (2 * limits.large_q_g(f, x, q) - 1), printed)  # the library has the printed formula
 
 
 def test_eq130_expansion_of_the_inverse(compare):
@@ -496,7 +499,7 @@ def test_eq131_to_134_differential_equation(compare):
 def test_eq133_general_solution(compare):
     """Eq. 133 with any c and tau_0 solves Eq. 132, which is g'' = 2 curly_J^2 e^g for tau > 0."""
     c, shift, cj = 0.8, 0.45, 1.3
-    compare(curly_j(6), np.sqrt(6) / 2 ** (5 / 2))
+    assert np.isclose(curly_j(6), np.sqrt(6) / 2 ** (5 / 2))
 
     def g(t):
         return jnp.log(c**2 / cj**2 / jnp.sin(c * (t + shift)) ** 2)
@@ -541,8 +544,9 @@ def test_eq139_to_143_thermodynamics_at_large_q(compare, x):
         energy.append(q**2 * beta * s.energy)  # q beta G'(0) by Eq. 138
         log_z.append(q**2 * (s.log_z - np.log(2) / 2))
         entropy.append(q**2 * (s.entropy - np.log(2) / 2))
-        compare(limits.large_q_log_z(x, q), np.log(2) / 2 + y * (np.tan(y / 2) - y / 4) / q**2)
-        compare(limits.large_q_entropy(x, q), np.log(2) / 2 - (y / (2 * q)) ** 2)
+        # The library has the printed formulas.
+        assert np.isclose(limits.large_q_log_z(x, q), np.log(2) / 2 + y * (np.tan(y / 2) - y / 4) / q**2)
+        assert np.isclose(limits.large_q_entropy(x, q), np.log(2) / 2 - (y / (2 * q)) ** 2)
     scale = y * np.tan(y / 2)
     compare(extrapolate(energy, QS), -y * np.tan(y / 2), rtol=0, atol=3e-4 * scale)
     compare(extrapolate(log_z, QS), y * (np.tan(y / 2) - y / 4), rtol=0, atol=3e-4 * scale)
@@ -593,25 +597,21 @@ def test_eq145_printed_sign(compare, q_slope):
     compare(left, -right, rtol=1e-6)
 
 
-def test_eq146_147_cutoff_integral(compare):
-    """The integral of Eq. 146 with a cutoff, against the expansion in Eq. 147."""
-    q, beta = 4, 7.0
+def finite_part(cut, q=4, beta=7.0):
+    """The integral of Eq. 147 with a cutoff, minus the first term of its expansion."""
     b = limits.conformal_b(q)
 
-    def rest(cut):
-        value = quad(
-            lambda t: (np.log(b * (np.pi / (beta * np.sin(t))) ** (2 / q)) - 1 / q) / np.sin(t) ** 2,
-            cut,
-            np.pi / 2,
-            epsabs=1e-11,
-            epsrel=1e-12,
-            limit=500,
-        )[0]
-        pole = 2 * (-3 + q * np.log(b) - 2 * np.log(cut) + 2 * np.log(np.pi / beta)) / (q * cut)
-        return 2 * value - pole
+    def integrand(t):
+        return (np.log(b * (np.pi / (beta * np.sin(t))) ** (2 / q)) - 1 / q) / np.sin(t) ** 2
 
-    compare(rest(1e-3), 2 * np.pi / q, atol=1e-2)
-    assert abs(rest(1e-3) - 2 * np.pi / q) < 0.2 * abs(rest(1e-2) - 2 * np.pi / q)
+    value = 2 * quad(integrand, cut, np.pi / 2, epsabs=1e-11, epsrel=1e-12, limit=500)[0]
+    return value - 2 * (-3 + q * np.log(b) - 2 * np.log(cut) + 2 * np.log(np.pi / beta)) / (q * cut)
+
+
+def test_eq147_expansion(compare):
+    """The bracket in the second line of Eq. 147. The rest falls with the cutoff."""
+    compare(finite_part(1e-3), 2 * np.pi / 4, atol=1e-2)
+    assert abs(finite_part(1e-3) - np.pi / 2) < 0.2 * abs(finite_part(1e-2) - np.pi / 2)
 
 
 @cache
@@ -628,14 +628,31 @@ def test_eq149_residual_entropy(compare, q):
     compare(residual_entropy(q), limits.zero_temperature_entropy(q), rtol=0, atol=2e-5)
 
 
+@cache
+def slope_of_residual_entropy():
+    return derivative_in_q(residual_entropy, 4, 0.1)
+
+
+def eq146_finite_part():
+    """The prefactor of Eqs. 146 and 147, without its sign, times the part of the integral without the cutoff."""
+    return np.pi * limits.conformal_b(4) ** 4 / (2 * 4) * finite_part(1e-4)
+
+
+def test_eq146_147_with_the_other_sign(compare):
+    compare(slope_of_residual_entropy(), eq146_finite_part(), rtol=2e-3)
+
+
+@pytest.mark.xfail(strict=True, reason="Eqs. 146 and 147 have the overall sign of Eq. 145, which is wrong")
+def test_eq146_147_printed_sign(compare):
+    compare(slope_of_residual_entropy(), -eq146_finite_part(), rtol=2e-3)
+
+
 def test_eq148_with_the_other_sign(compare):
-    slope = derivative_in_q(residual_entropy, 4, 0.1)
-    compare(slope, np.pi**2 * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
+    compare(slope_of_residual_entropy(), np.pi**2 * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
 
 
 @pytest.mark.xfail(
     strict=True, reason="The right side of Eq. 148 has the wrong sign: S_0 grows with q, as Eq. 149 says"
 )
 def test_eq148_printed_sign(compare):
-    slope = derivative_in_q(residual_entropy, 4, 0.1)
-    compare(slope, -(np.pi**2) * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
+    compare(slope_of_residual_entropy(), -(np.pi**2) * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)

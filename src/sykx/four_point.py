@@ -7,12 +7,13 @@ $$\frac{1}{N^2} \sum_{ij} \langle T \psi_i(\tau_1) \psi_i(\tau_2) \psi_j(\tau_3)
 = G(\tau_{12}) G(\tau_{34}) + \frac{1}{N} \mathcal{F}(\tau_1, \tau_2, \tau_3, \tau_4) + \dots$$
 
 This is the normalization of arXiv:1604.07818. In arXiv:1711.08482, whose equation numbers are used here, $\mathcal{F}$
-is divided by $G(\tau_{12}) G(\tau_{34})$ (Eq. 167). $\mathcal{F}$ is a sum of ladders: it solves
-$\mathcal{F} = \mathcal{F}_0 + K \mathcal{F}$.
+is divided by $G(\tau_{12}) G(\tau_{34})$ (Eq. 167). Here G is the average at the same N: its own corrections of
+order 1/N are not part of $\mathcal{F}$.
 
-Here G is the average at the same N: its own corrections of order 1/N are not part of $\mathcal{F}$. `ladder` solves
-this at any temperature, and `thermal_average` gives the left side for one set of couplings at finite N. The other functions belong to the conformal limit, where the ladders depend on
-the cross ratio $z = \tau_{12}\tau_{34} / (\tau_{13}\tau_{24})$ and the eigenvalues $k_c(h)$ of K are known.
+$\mathcal{F}$ is a sum of ladders: it solves $\mathcal{F} = \mathcal{F}_0 + K \mathcal{F}$. `ladder` solves this equation, and
+`thermal_average` gives the correlators for one set of couplings at finite N. The other functions belong to the conformal
+limit, where the ladders depend on the cross ratio $z = \tau_{12}\tau_{34} / (\tau_{13}\tau_{24})$ and the eigenvalues
+$k_c(h)$ of K are known.
 """
 
 from functools import partial
@@ -34,22 +35,24 @@ class Ladder(NamedTuple):
     r"""$\mathcal{F}(\tau_1, \tau_2, \tau_3, 0)$ with `tau[i]` as $\tau_1$ and `tau[j]` as $\tau_2$, for one $\tau_3$.
 
     `first` is $\mathcal{F}_0$, without rungs, and `g[i, j]` is $G(\tau_i - \tau_j)$. Where a function jumps, the grid has
-    the mean of both sides. `change` is the largest change of $\mathcal{F}$ in the last step.
+    the mean of both sides. `residual` is the largest error in $\mathcal{F} = \mathcal{F}_0 + K \mathcal{F}$.
     """
 
     tau: jax.Array
     g: jax.Array
     f: jax.Array
     first: jax.Array
-    change: jax.Array
+    residual: jax.Array
 
 
-def ladder(beta: float, q: int = 4, *, tau3: int, points: int = 64, tolerance: float = 1e-12, max_steps: int = 10000):
+def ladder(beta: float, q: int = 4, *, tau3: int, points: int = 64, tolerance: float = 1e-12, max_steps: int = 5000):
     r"""The sum of all ladders at inverse temperature `beta`, on the times `beta * arange(points) / points`.
 
     `tau3` is the index of $\tau_3$, and $\tau_4 = 0$. The kernel is
     $K(\tau_1, \tau_2; \tau_3, \tau_4) = -(q-1)\, G(\tau_{13}) G(\tau_{24}) G(\tau_{34})^{q-2}$, with G from `large_n.solve`.
-    The error falls as `(beta / points)**2`, so two grids give a better value: `(4 * fine - coarse) / 3`.
+    At low temperature K has eigenvalues below -1, where the series $\sum_n K^n \mathcal{F}_0$ diverges, so this solves the
+    linear equation. Check `residual` in the result. The error falls as `(beta / points)**2`, so two grids give a better
+    value, `(4 * fine - coarse) / 3`. At low temperature use at least several points for each unit of time.
     """
     if not 0 < tau3 < points:
         raise ValueError(f"tau3 is an index between 1 and {points - 1}, got {tau3}")
@@ -61,24 +64,23 @@ def ladder(beta: float, q: int = 4, *, tau3: int, points: int = 64, tolerance: f
     tau = np.arange(points) * beta / points
     difference = tau[:, None] - tau
     g = np.sign(difference) * half(np.abs(difference))
-    weight = -(q - 1) * (beta / points) ** 2 * half(np.abs(difference)) ** (q - 2)
+    edge = np.sqrt(q - 1) * beta / points * half(np.abs(difference)) ** (q / 2 - 1)
     first = np.outer(g[:, 0], g[:, tau3]) - np.outer(g[:, tau3], g[:, 0])
-    f, change = _sum_ladders(jnp.asarray(g), jnp.asarray(weight), jnp.asarray(first), tolerance, max_steps)
-    return Ladder(jnp.asarray(tau), jnp.asarray(g), f, jnp.asarray(first), change)
+    f, residual = _sum_ladders(jnp.asarray(g), jnp.asarray(edge), jnp.asarray(first), tolerance, max_steps)
+    return Ladder(jnp.asarray(tau), jnp.asarray(g), f, jnp.asarray(first), residual)
 
 
 @partial(jax.jit, static_argnames="max_steps")
-def _sum_ladders(g, weight, first, tolerance, max_steps):
-    def step(state):
-        f, _, count = state
-        new = first + g @ (weight * f) @ g.T
-        return new, jnp.abs(new - f).max(), count + 1
+def _sum_ladders(g, edge, first, tolerance, max_steps):
+    # With F = f/edge the kernel is symmetric (Eq. 171). On antisymmetric functions its eigenvalues are below 1, so 1 - K is
+    # positive and conjugate gradients converge.
+    def rungs(f):
+        out = -g @ (edge * f) @ g.T
+        return (out - out.T) / 2
 
-    def unfinished(state):
-        return (state[1] > tolerance) & (state[2] < max_steps)
-
-    f, change, _ = jax.lax.while_loop(unfinished, step, (first, jnp.inf, 0))
-    return f, change
+    f, _ = jax.scipy.sparse.linalg.cg(lambda f: f - edge * rungs(f), edge * first, tol=tolerance, maxiter=max_steps)
+    total = first + rungs(f)
+    return total, jnp.abs(first + rungs(edge * total) - total).max()
 
 
 @partial(jax.jit, static_argnums=(0, 3))
@@ -187,8 +189,9 @@ def ope_coefficients(count: int, q: int = 4) -> np.ndarray:
 def conformal_ladder(z, q: int = 4, terms: int = 40):
     r"""The sum over $h_1, h_2, \dots$ in Eq. 186: a part of $\mathcal{F} / (G(\tau_{12}) G(\tau_{34}))$, for $0 < z < 1$.
 
-    In the conformal limit $\mathcal{F}$ also has the modes with h = 2, which grow as $\beta J$. The integral and the sum
-    of Eq. 184 without them are this sum plus a term from the double pole at h = 2, which Eq. 186 leaves out.
+    At low temperature $\mathcal{F}$ also has the modes with h = 2, which grow as $\beta J$. For the order
+    $\tau_1 > \tau_2 > \tau_3 > \tau_4$ they depend on $\tau_{12}$ and $\tau_{34}$, but not on the distance of the two pairs, so
+    this sum gives how $\mathcal{F}$ changes with the distance.
     """
     z = np.asarray(z, float)[..., None]
     return (ope_coefficients(terms, q) * block(dimensions(terms, q), z)).sum(-1)

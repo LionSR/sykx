@@ -57,23 +57,34 @@ def ladder(beta, times):
     return (4 * out[1][0] - out[0][0]) / 3, out[1][1]
 
 
+# The forms of the finite-N extrapolation, as functions of N after the constant term.
+FORMS = {
+    "(1-R) a": lambda n: [1 - r(n)],
+    "(1-R)(a + b/N)": lambda n: [1 - r(n), (1 - r(n)) / n],
+    "(1-R)(a + b(1-R))": lambda n: [1 - r(n), (1 - r(n)) ** 2],
+    "a/N + b/N^2": lambda n: [1 / n, 1 / n**2],
+    "a/N + b/N^2 + c/N^3": lambda n: [1 / n, 1 / n**2, 1 / n**3],
+}
+
+
 def compute_four_point():
     groups = defaultdict(list)
     for row in read("four_point_finite_n.csv"):
-        if row["rescaled"] == "1":
-            key = (float(row["beta"]), *(float(row[f"tau{k}"]) for k in (1, 2, 3, 4)))
-            groups[key].append([float(row[c]) for c in ("n", "connected", "error")])
+        key = (float(row["beta"]), int(row["rescaled"]), *(float(row[f"tau{k}"]) for k in (1, 2, 3, 4)))
+        groups[key].append([float(row[c]) for c in ("n", "connected", "error")])
     rows = []
-    for (beta, *times), data in groups.items():
+    for (beta, rescaled, *times), data in groups.items():
         n, value, error = np.array(data).T
-        one, s = np.ones_like(n), 1 - r(n)
         total, first = ladder(beta, times)
-        ours, sigma, chi2 = fit([one, s, s / n], value, error)
-        rows.append(
-            [beta, *times, total, first, ours, sigma, ours - total, chi2, len(n) - 3, int(n.min()), int(n.max())]
-        )
-    header = "beta tau1 tau2 tau3 tau4 ladder without_rungs finite_n error difference chi2 dof n_min n_max"
-    write("four_point.csv", header.split(), [[f"{x:.6g}" for x in row] for row in rows])
+        for form, columns in FORMS.items():
+            ours, sigma, chi2 = fit([np.ones_like(n), *columns(n)], value, error)
+            dof = len(n) - 1 - len(columns(n))
+            numbers = [f"{x:.6g}" for x in (total, first, ours, sigma, ours - total, chi2)]
+            rows.append([beta, rescaled, *times, form, *numbers, dof, int(n.min()), int(n.max())])
+    header = (
+        "beta rescaled tau1 tau2 tau3 tau4 form ladder without_rungs finite_n error difference chi2 dof n_min n_max"
+    )
+    write("four_point.csv", header.split(" "), rows)
 
 
 def compute_saddle():
@@ -223,15 +234,24 @@ def times_of(row):
 
 
 def four_point_table():
-    lines = [
-        "| βJ | Times / β | Sum of ladders | Without rungs | N → ∞ of finite N | Difference | χ² / dof |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-    ]
+    """One line for each temperature and configuration, with the relative difference from the ladders for each form."""
+    groups = defaultdict(dict)
     for row in read("four_point.csv"):
-        ours = f"{float(row['finite_n']):.5f} ± {float(row['error']):.5f}"
-        cells = [f"{float(row['beta']):g}", times_of(row), f"{float(row['ladder']):.5f}"]
-        cells += [f"{float(row['without_rungs']):.5f}", ours, f"{float(row['difference']):+.5f}"]
-        lines.append(f"| {' | '.join(cells)} | {float(row['chi2']):.1f} / {row['dof']} |")
+        groups[row["beta"], row["rescaled"], times_of(row)][row["form"]] = row
+    names = {"(1-R) a": "a(1−R)", "(1-R)(a + b/N)": "(1−R)(a + b/N)", "(1-R)(a + b(1-R))": "(1−R)(a + b(1−R))"}
+    names |= {"a/N + b/N^2": "1/N, 1/N²", "a/N + b/N^2 + c/N^3": "1/N, 1/N², 1/N³"}
+    lines = ["| βJ | β scaled | Times / β | Ladders | No rungs | " + " | ".join(names[f] for f in FORMS) + " |"]
+    lines.append("| --- " * (5 + len(FORMS)) + "|")
+    for (beta, rescaled, times), forms in groups.items():
+        some = forms["(1-R) a"]
+        cells = [f"{float(beta):g}", "yes" if rescaled == "1" else "no", times]
+        cells += [f"{float(some[c]):.4f}" for c in ("ladder", "without_rungs")]
+        for form in FORMS:
+            row = forms[form]
+            size = abs(float(row["ladder"])) / 100
+            difference, error = float(row["difference"]) / size, float(row["error"]) / size
+            cells.append(f"{difference:+.1f} ± {error:.1f}% ({float(row['chi2']):.0f}/{row['dof']})")
+        lines.append(f"| {' | '.join(cells)} |")
     return "\n".join(lines)
 
 

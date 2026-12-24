@@ -7,8 +7,8 @@ reproductions:
     kind: numerical
     outcome: discrepancy
     coverage: >-
-      Section 4, Eqs. 87 to 194. Each formula is compared with a reference that does not use it: a second solver of the
-      large-N equations, exact diagonalization up to N = 18, or numerical integrals. The results of the section hold. A
+      Section 4, Eqs. 87 to 194, except that definitions are only used in tests. The references are a second solver of the
+      large-N equations, exact diagonalization up to N = 18, and numerical integrals. The results of the section hold. A
       list of formulas is wrong as printed, mostly by a sign or a factor in one step. Figs. 5 and 6 are drawings that could
       not be read.
     library: https://github.com/LionSR/sykx/pull/4
@@ -19,7 +19,7 @@ reproductions:
         agent: Claude Code
         did: >-
           Read the notes through a web reader, reviewed and extended the library code, wrote the tests, the scripts and this
-          record, and ran them. A separate session of the same model did the audit.
+          record, and ran them. Separate sessions of the same model did the audits.
     claims:
       - target: Eqs. 87, 89 to 92 and 94, the operators and the Hamiltonian
         outcome: reproduced
@@ -35,7 +35,11 @@ reproductions:
       - target: Eqs. 95 and 127, the order of the limits
         outcome: reproduced
         evidence: benchmarks/syk-basics/data/ledger.csv
-      - target: Eqs. 99 to 107, the free fermions, the couplings and the large-N equations
+      - target: Eqs. 96 to 98, 101, 150, 151, 154, 156, 157, 159, 166 and 189, definitions
+        outcome: partial
+        evidence: benchmarks/syk-basics/README.md
+        limits: Definitions have nothing to compare. They are used in the tests of the other formulas.
+      - target: Eqs. 99, 100 and 102 to 107, the free fermions and the large-N equations
         outcome: reproduced
         evidence: benchmarks/syk-basics/data/ledger.csv
         limits: q = 2, 4 and 6 and beta J up to 40.
@@ -68,7 +72,7 @@ reproductions:
         outcome: discrepancy
         evidence: test/test_sarosi_schwarzian.py
         limits: The second line has the wrong sign. The first line and the line after Eq. 159 agree.
-      - target: Eqs. 153 to 155, short times and the regularized derivative
+      - target: Eqs. 153 and 155, short times and the regularized derivative
         outcome: reproduced
         evidence: test/test_sarosi_schwarzian.py
       - target: The inverse after Eq. 155, and Eq. 158
@@ -93,19 +97,27 @@ reproductions:
       - target: Eq. 167, the four-point function at order 1/N
         outcome: partial
         evidence: benchmarks/syk-basics/data/four_point.csv
-        limits: Holds for the connected part, not with the saddle point G* as printed. Compared at beta J = 1 and 2 and N up to 18.
+        limits: >-
+          Holds for the connected part, not with the saddle point G* as printed. Compared with exact diagonalization for N
+          up to 18. The extrapolation depends on the form of the fit, by 2.5% at beta J = 1 and about 10% at beta J = 2.
       - target: Eqs. 168, 170, 171 and 173 to 183, the kernel, its symmetry and its eigenvalues
         outcome: reproduced
         evidence: benchmarks/syk-basics/data/ledger.csv
-        limits: The weights in Eq. 183 are those of arXiv:1604.07818.
+        limits: >-
+          The weights in Eq. 183 are those of arXiv:1604.07818. The series of Eq. 173 converges only for beta J below about
+          9 at q = 4.
       - target: Eqs. 169 and 172, the powers of G
         outcome: discrepancy
         evidence: test/test_sarosi_four_point.py
-        limits: The exponent is -q/2, not -2/q. Eq. 172 also leaves out a constant.
-      - target: Eqs. 184 and 186, the sum over operators
+        limits: The exponent is -q/2, not -2/q, and there is a sign for negative times. Eq. 172 also leaves out a constant.
+      - target: Eq. 184 and the step to Eq. 186
         outcome: discrepancy
         evidence: benchmarks/syk-basics/data/ledger.csv
-        limits: The residues need a factor 2 pi, and the double pole at lambda = 2 is left out.
+        limits: The residues need a factor 2 pi, and the step leaves out a double pole at lambda = 2.
+      - target: Eq. 186, the sum over operators
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: The part without the modes lambda = 2, from the sum of ladders at beta J = 32 to 128 and q = 4.
       - target: Eqs. 185, 187, 188, 190 and 192 to 194, the dimensions, the operators and the bulk
         outcome: reproduced
         evidence: benchmarks/syk-basics/data/ledger.csv
