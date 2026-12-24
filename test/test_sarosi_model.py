@@ -41,11 +41,11 @@ def hamiltonian(psi, couplings, q):
 
 
 @pytest.mark.parametrize("matrices", [library_matrices, lambda n: printed_matrices(n // 2)])
-def test_eq87_anticommutators(matrices):
+def test_eq87_anticommutators(compare, matrices):
     psi = matrices(8)
     for i, j in [(i, j) for i in range(8) for j in range(8)]:
-        assert np.allclose(psi[i] @ psi[j] + psi[j] @ psi[i], (i == j) * np.eye(16))
-        assert np.allclose(psi[i], psi[i].conj().T)
+        compare(psi[i] @ psi[j] + psi[j] @ psi[i], (i == j) * np.eye(16))
+        compare(psi[i], psi[i].conj().T)
 
 
 def complex_fermions(n, first):
@@ -80,13 +80,13 @@ def test_eq88_printed_indices():
 
 
 @pytest.mark.parametrize("n, q", [(8, 4), (10, 4), (10, 6), (8, 2)])
-def test_eq91_92_94_hamiltonian(n, q):
+def test_eq91_92_94_hamiltonian(compare, n, q):
     """The library and the matrices of the notes give the same energies for the same couplings."""
     model = SYK(n, q)
     couplings = model.sample(jax.random.key(n * q))
     printed = hamiltonian(printed_matrices(n // 2), couplings, q)
-    assert np.allclose(printed, printed.conj().T)
-    assert np.allclose(np.sort(np.ravel(model.levels(couplings))), np.linalg.eigvalsh(printed))
+    compare(printed, printed.conj().T)
+    compare(np.sort(np.ravel(model.levels(couplings))), np.linalg.eigvalsh(printed))
 
 
 def eq93_square(ordered):
@@ -103,20 +103,20 @@ def eq93_square(ordered):
     return np.trace(h @ h).real / np.trace(reference @ reference).real
 
 
-def test_eq93_ordered_sum():
+def test_eq93_ordered_sum(compare):
     """With the sum over i < j < k < l, as in Eq. 108, Eq. 93 is Eq. 94 up to the sign i^2."""
-    assert np.isclose(eq93_square(ordered=True), 1)
+    compare(eq93_square(ordered=True), 1)
 
 
 @pytest.mark.xfail(
     strict=True, reason="Eq. 93 sums over all i, j, k, l = 1 ... N, which gives 4! times the H of Eq. 94"
 )
-def test_eq93_printed_sum():
-    assert np.isclose(eq93_square(ordered=False), 1)
+def test_eq93_printed_sum(compare):
+    compare(eq93_square(ordered=False), 1)
 
 
 @pytest.mark.parametrize("n, q", [(10, 4), (8, 6), (12, 2)])
-def test_eq101_variance(n, q):
+def test_eq101_variance(compare, n, q):
     """The couplings are independent, with mean 0 and variance (q-1)! J^2/N^(q-1), which is 3! J^2/N^3 for q = 4."""
     samples = 40000
     couplings = np.asarray(SYK(n, q).sample(jax.random.key(7), (samples,)))
@@ -125,11 +125,11 @@ def test_eq101_variance(n, q):
     error = np.sqrt((1 + np.eye(comb(n, q))) / samples)
     assert np.abs(x.mean(0) * np.sqrt(samples)).max() < 5
     assert np.abs((covariance - np.eye(comb(n, q))) / error).max() < 5
-    assert abs(np.mean(x**2) - 1) < 5 * np.sqrt(2 / x.size)
+    compare(np.mean(x**2), 1, rtol=0, atol=5 * np.sqrt(2 / x.size))
     assert abs(np.mean(x**4) - 3) < 5 * np.sqrt(96 / x.size)
 
 
-def test_eq95_127_order_of_limits():
+def test_eq95_127_order_of_limits(compare):
     """At finite N the entropy falls to log(degeneracy), at most log 2. At infinite N it stays near S_0 N."""
     for n in (8, 10, 12, 14, 16):
         model = SYK(n)
@@ -142,4 +142,4 @@ def test_eq95_127_order_of_limits():
             assert -np.sum(p * np.log(p + 1e-300)) < np.log(2) + 1e-9
     s = large_n.solve(1000.0, points=2**16)
     assert s.change < 1e-11
-    assert np.isclose(s.entropy, limits.zero_temperature_entropy(4), rtol=0, atol=1e-3)
+    compare(s.entropy, limits.zero_temperature_entropy(4), rtol=0, atol=1e-3)

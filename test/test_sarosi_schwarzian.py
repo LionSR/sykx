@@ -34,29 +34,29 @@ def coefficient(request):
         return float((4 * b - a) / 3)
 
 
-def test_schwarzian():
+def test_schwarzian(compare):
     for beta, t in ((1.0, 0.2), (3.0, -0.4)):
-        assert np.isclose(limits.schwarzian(lambda s, k=np.pi / beta: jnp.tan(k * s), t), 2 * np.pi**2 / beta**2)
-    assert np.isclose(limits.schwarzian(lambda s: (2 * s + 1) / (s + 3), 0.5), 0, atol=1e-12)
+        compare(limits.schwarzian(lambda s, k=np.pi / beta: jnp.tan(k * s), t), 2 * np.pi**2 / beta**2)
+    compare(limits.schwarzian(lambda s: (2 * s + 1) / (s + 3), 0.5), 0, atol=1e-12)
     # f'''/f' - 3/2 (f''/f')^2 for f = s^3.
-    assert np.isclose(limits.schwarzian(lambda s: s**3, 0.8), -4 / 0.8**2)
+    compare(limits.schwarzian(lambda s: s**3, 0.8), -4 / 0.8**2)
 
 
-def test_eq160_with_one_sixth(coefficient):
-    assert np.isclose(coefficient, 1 / 6, rtol=1e-6)
+def test_eq160_with_one_sixth(compare, coefficient):
+    compare(coefficient, 1 / 6, rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="The coefficient of S in Eq. 160 is 1/(6q), not 1/(12q)")
-def test_eq160_printed_coefficient(coefficient):
-    assert np.isclose(coefficient, 1 / 12, rtol=1e-6)
+def test_eq160_printed_coefficient(compare, coefficient):
+    compare(coefficient, 1 / 12, rtol=1e-6)
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq153_short_times(q):
+def test_eq153_short_times(compare, q):
     """G is 1/2 at short times, and the slope there is of order J."""
     r = reference.solve(40.0, q)
-    assert np.isclose(r.g(0.0), 0.5)
-    assert np.allclose(large_n.solve(40.0, q=q).g[:3], 0.5, atol=1e-2)
+    compare(r.g(0.0), 0.5)
+    compare(large_n.solve(40.0, q=q).g[:3], 0.5, atol=1e-2)
     assert abs(r.g(1e-3) - 0.5) < 1e-3
 
 
@@ -69,11 +69,11 @@ def regularized_derivative(f, tau, eps):
     return quad(integrand, 0, 40 * eps, epsabs=1e-13, epsrel=1e-12, limit=200, points=[eps, 5 * eps])[0]
 
 
-def test_eq154_155_regularized_derivative():
+def test_eq154_155_regularized_derivative(compare):
     """delta_eps has integral 1, and the regularized derivative tends to the derivative as eps^2."""
-    assert np.isclose(quad(lambda a: 2 * np.exp(-a / 0.1) / 0.2, 0, 4)[0], 1)
+    compare(quad(lambda a: 2 * np.exp(-a / 0.1) / 0.2, 0, 4)[0], 1)
     errors = [regularized_derivative(np.sin, 0.4, eps) - np.cos(0.4) for eps in (0.1, 0.05)]
-    assert np.isclose(errors[1] / errors[0], 0.25, atol=0.01)
+    compare(errors[1] / errors[0], 0.25, atol=0.01)
 
 
 def inverse_applied(factor, eps=0.3, tau=0.35):
@@ -95,13 +95,31 @@ def inverse_applied(factor, eps=0.3, tau=0.35):
     return half - factor * eps**2 * slope, f(tau)
 
 
-def test_inverse_after_eq155():
-    assert np.isclose(*inverse_applied(1.0), rtol=1e-6)
+def test_inverse_after_eq155(compare):
+    compare(*inverse_applied(1.0), rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="The inverse after Eq. 155 has a factor pi that should not be there")
-def test_inverse_after_eq155_printed():
-    assert np.isclose(*inverse_applied(np.pi), rtol=1e-6)
+def test_inverse_after_eq155_printed(compare):
+    compare(*inverse_applied(np.pi), rtol=1e-6)
+
+
+def eq158(phi, t1, t2, q):
+    """Eq. 158 as printed, at times much farther apart than eps."""
+    slope = jax.grad(phi)(t1) * jax.grad(phi)(t2)
+    return float(jnp.sign(t1 - t2) * (slope / (phi(t1) - phi(t2)) ** 2) ** (1 / q))
+
+
+def test_eq156_158_with_b(compare):
+    """For phi = tau, Eq. 158 has to be Eq. 156, which is Eq. 121 at these times."""
+    b = limits.conformal_b(4)
+    compare(limits.reparametrized_g(lambda t: t, 1.3, 0.4, 4), b * 0.9 ** (-1 / 2))
+    compare(limits.reparametrized_g(cubic, 1.3, 0.4, 4), b * eq158(cubic, 1.3, 0.4, 4))
+
+
+@pytest.mark.xfail(strict=True, reason="Eq. 158 does not have the factor b of Eq. 156. Eq. 161 has it again")
+def test_eq158_printed(compare):
+    compare(limits.conformal_b(4) * 0.9 ** (-1 / 2), eq158(lambda t: t, 1.3, 0.4, 4))
 
 
 def infrared_product(beta, omega, q=4):
@@ -117,21 +135,21 @@ def infrared_product(beta, omega, q=4):
     return 1 / transform(q - 1), transform(1)
 
 
-def test_eq152_with_the_other_sign():
+def test_eq152_with_the_other_sign(compare):
     """In the first line of Eq. 152, Sigma^(-1) = -G in the infrared, by Eq. 118."""
     inverse, g = infrared_product(2.0, 3 * np.pi / 2)
-    assert np.isclose(inverse, -g, rtol=1e-8)
+    compare(inverse, -g, rtol=1e-8)
 
 
 @pytest.mark.xfail(
     strict=True, reason="The second line of Eq. 152 uses Sigma^(-1) = +G; the line after Eq. 159 is right"
 )
-def test_eq152_printed_sign():
+def test_eq152_printed_sign(compare):
     inverse, g = infrared_product(2.0, 3 * np.pi / 2)
-    assert np.isclose(inverse, g, rtol=1e-8)
+    compare(inverse, g, rtol=1e-8)
 
 
-def test_eq152_first_line():
+def test_eq152_first_line(compare):
     """The change of -log det(d - Sigma)/2 at first order in the derivative is Tr[d Sigma^(-1)]/2."""
     rng = np.random.default_rng(0)
     a, b, d = (m - m.T for m in rng.normal(size=(3, 8, 8)))  # two self-energies and a derivative, all antisymmetric
@@ -142,7 +160,7 @@ def test_eq152_first_line():
 
     t = 1e-4
     slope = (change(t) - change(-t)) / (2 * t)
-    assert np.isclose(slope, np.trace(d @ (np.linalg.inv(a) - np.linalg.inv(b))) / 2, rtol=1e-6)
+    compare(slope, np.trace(d @ (np.linalg.inv(a) - np.linalg.inv(b))) / 2, rtol=1e-6)
 
 
 def direct_action(q, eps, beta, ultraviolet):
@@ -178,20 +196,20 @@ def action_ratio(request):
     return (4 * fine - coarse) / 3
 
 
-def test_eq161_162_with_one_sixth(action_ratio):
+def test_eq161_162_with_one_sixth(compare, action_ratio):
     """Both limits have the printed dependence on q, b and eps, and twice the printed size, because of Eq. 160."""
-    assert np.isclose(action_ratio, 2, rtol=1e-4)
+    compare(action_ratio, 2, rtol=1e-4)
 
 
 @pytest.mark.xfail(
     strict=True, reason="Eqs. 161 and 162 inherit the factor 1/12 of Eq. 160, so they are too small by 2"
 )
-def test_eq161_162_printed(action_ratio):
-    assert np.isclose(action_ratio, 1, rtol=1e-4)
+def test_eq161_162_printed(compare, action_ratio):
+    compare(action_ratio, 1, rtol=1e-4)
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq163_scaling(q):
+def test_eq163_scaling(compare, q):
     r"""An action $-(\alpha/J) \int S\,d\tau$ per fermion gives log Z/N the term $2\pi^2\alpha/(\beta J)$, and the entropy twice that.
 
     So the entropy above S_0 falls as 1/(beta J), with corrections of relative order 1/(beta J). alpha is positive.
@@ -204,5 +222,5 @@ def test_eq163_scaling(q):
         excess.append(beta * float(s.entropy - limits.zero_temperature_entropy(q)))
     steps = np.diff(excess)
     assert np.all(np.array(excess) > 0)
-    assert np.all(np.abs(steps[1:] / steps[:-1] - 0.5) < 0.1)  # beta (S - S_0) = c + d/beta
+    compare(steps[1:] / steps[:-1], 0.5, atol=0.1)  # beta (S - S_0) = c + d/beta
     assert abs(steps[-1]) < 0.02 * excess[-1]

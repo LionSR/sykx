@@ -12,7 +12,7 @@ import reference
 from scipy.integrate import quad
 from scipy.special import gamma, iv, loggamma
 
-from sykx import four_point, limits
+from sykx import SYK, four_point, limits
 from sykx.four_point import block, dimensions, kernel_eigenvalue
 
 
@@ -33,14 +33,14 @@ def zero_rungs(z, q):
 
 
 @pytest.mark.parametrize("h", [2.0, 3.7735, 5.2])
-def test_eq164_block(h):
+def test_eq164_block(compare, h):
     """The block solves the Casimir equation z^2 (1 - z) f'' - z^2 f' = h (h - 1) f, and starts as z^h."""
     z, d = 0.4, 1e-3
     f = [block(h, z + k * d) for k in (-2, -1, 0, 1, 2)]
     first = (8 * (f[3] - f[1]) - (f[4] - f[0])) / (12 * d)
     second = (16 * (f[3] + f[1]) - (f[4] + f[0]) - 30 * f[2]) / (12 * d**2)
-    assert np.isclose(z**2 * (1 - z) * second - z**2 * first, h * (h - 1) * f[2], rtol=1e-7)
-    assert np.isclose(block(h, 1e-6) * 1e6**h, 1, rtol=1e-5)
+    compare(z**2 * (1 - z) * second - z**2 * first, h * (h - 1) * f[2], rtol=1e-7)
+    compare(block(h, 1e-6) * 1e6**h, 1, rtol=1e-5)
 
 
 def expand_in_blocks(values, z, h):
@@ -51,12 +51,12 @@ def expand_in_blocks(values, z, h):
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq164_free_fermions(q):
+def test_eq164_free_fermions(compare, q):
     """Without interactions the operators have the dimensions 2/q + 1 + 2m, with positive squares of coefficients."""
     z = 0.25 * (1 - np.cos(np.pi * (np.arange(40) + 0.5) / 40)) + 0.01
     h = 2 / q + 1 + 2 * np.arange(8)
     c, error = expand_in_blocks(zero_rungs(z, q), z, h)
-    assert error < 1e-6
+    compare(error, 0, atol=1e-6)
     assert np.all(c[:4] > 0)
     assert expand_in_blocks(zero_rungs(z, q), z, h + 0.3)[1] > 1e-3
 
@@ -67,13 +67,79 @@ def moebius_change(ratio):
     return ratio(*((2 * t + 1) / (t + 3))) - ratio(*t)
 
 
-def test_eq165_with_tau34():
-    assert abs(moebius_change(cross_ratio)) < 1e-14
+def test_eq165_with_tau34(compare):
+    compare(moebius_change(cross_ratio), 0, atol=1e-14)
 
 
 @pytest.mark.xfail(strict=True, reason="The numerator of Eq. 165 is tau_12 tau_34. As printed, tau_24 cancels")
-def test_eq165_printed():
-    assert abs(moebius_change(printed_cross_ratio)) < 1e-14
+def test_eq165_printed(compare):
+    compare(moebius_change(printed_cross_ratio), 0, atol=1e-14)
+
+
+def correlators_by_definition(n, couplings, beta, times):
+    """The four-point function from matrices for each pair of fermions, with evolution and time ordering written out."""
+    model = SYK(n)
+    eye, zero = jnp.eye(model.block_dim), np.zeros((model.block_dim,) * 2)
+    psi = [
+        np.block([[zero, model.apply_majorana(i, eye, 1)], [model.apply_majorana(i, eye, 0), zero]]) for i in range(n)
+    ]
+    even, odd = (np.asarray(model.block(couplings, p)) for p in (0, 1))
+    energy, u = np.linalg.eigh(np.block([[even, zero], [zero, odd]]))
+
+    def evolved(op, t):
+        return (u * np.exp(t * energy)) @ u.conj().T @ op @ (u * np.exp(-t * energy)) @ u.conj().T
+
+    order = np.argsort(times)[::-1]
+    sign = round(np.linalg.det(np.eye(4)[order]))
+    rho = (u * np.exp(-beta * energy)) @ u.conj().T / np.exp(-beta * energy).sum()
+    total = 0
+    for a in psi:
+        for b in psi:
+            ops = [evolved(op, t * beta) for op, t in zip((a, a, b, b), times, strict=True)]
+            total += sign * np.trace(np.linalg.multi_dot([rho, *(ops[k] for k in order)])).real
+    return total / n**2
+
+
+@pytest.mark.parametrize("times", [(0.8, 0.5, 0.2, 0.05), (0.8, 0.2, 0.5, 0.05)])
+def test_eq166_by_definition(compare, times):
+    model = SYK(6)
+    couplings = model.sample(jax.random.key(0))
+    ours = four_point.thermal_average(model, couplings, 3.0, times)
+    compare(ours[0], correlators_by_definition(6, couplings, 3.0, times), rtol=1e-9)
+    with pytest.raises(ValueError):
+        four_point.thermal_average(model, couplings, 3.0, (0.2, 0.5, 0.8, 0.0))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("times", [(0.75, 0.5, 0.25, 0.0), (0.75, 0.25, 0.5, 0.0)])
+def test_eq166_167_173_ladder_at_finite_n(compare, times):
+    r"""N times the connected average at N = 8, 10 and 12 approaches the sum of ladders, for both orders of the times.
+
+    As in `test_eq97_98_average_at_finite_n`, beta absorbs the size of the self-energy at finite N, and at high temperature
+    the difference from infinite N is proportional to 1 - R_N, up to higher orders in beta. A straight line in 1 - R_N
+    has to give the contribution of the rungs, the sum of ladders minus its first term, within 10%.
+    """
+    beta, sizes = 1.0, np.array([8, 10, 12])
+    r = (sizes - 4) * (sizes**2 - 11 * sizes + 36) / ((sizes - 1) * (sizes - 2) * (sizes - 3))
+    values = []
+    for n, samples in zip(sizes, (20000, 10000, 4000), strict=True):
+        model, b = SYK(int(n)), beta / np.sqrt((1 - 1 / n) * (1 - 2 / n) * (1 - 3 / n))
+        keys = jax.random.split(jax.random.key(int(n)), samples)
+        four, g12, g34 = jax.lax.map(
+            lambda key, model=model, b=b: four_point.thermal_average(model, model.sample(key), b, times),
+            keys,
+            batch_size=50,
+        ).mean(0)
+        values.append(n * (four - g12 * g34))
+    grids = [four_point.ladder(beta, tau3=int(times[2] * n), points=n) for n in (64, 128)]
+    f, first = (
+        [getattr(x, name)[int(times[0] * n), int(times[1] * n)] for x, n in zip(grids, (64, 128), strict=True)]
+        for name in ("f", "first")
+    )
+
+    ladder = (4 * f[1] - f[0]) / 3
+    extrapolated = np.polyfit(1 - r, np.array(values), 1)[-1]
+    compare(extrapolated, ladder, rtol=0, atol=0.1 * abs(ladder - first[1]))
 
 
 # Eqs. 168 to 176: the kernel
@@ -97,7 +163,7 @@ def action_change(e, g, sigma, change, step, q):
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq168_170_171_quadratic_action(q):
+def test_eq168_170_171_quadratic_action(compare, q):
     r"""The second variation of the action, from the determinant, against Eqs. 170 and 171.
 
     For a change $\sigma$ of $\Sigma$, the action at fixed G is stationary if G changes by $G \sigma G$. In terms of
@@ -115,7 +181,7 @@ def test_eq168_170_171_quadratic_action(q):
         inverse = size ** ((2 - q) / 2) * sigma / (q - 1)
         printed = (q - 1) / 4 * step**2 * np.sum(fluctuation * (inverse - fluctuation))
         errors.append(abs((plus - 2 * zero + minus) / (2 * e**2) / printed - 1))
-    assert errors[1] < 1e-3
+    compare(errors[1], 0, atol=1e-3)
 
 
 def dense_kernel(beta, q, points):
@@ -128,18 +194,18 @@ def dense_kernel(beta, q, points):
     return kernel, g, step, (first, second)
 
 
-def test_eq172_to_176_ladder():
+def test_eq172_to_176_ladder(compare):
     """Q^(-1) from the geometric series, from the inverse, and from the eigenvectors, against `ladder`."""
     beta, q, points = 6.0, 4, 24
     kernel, g, step, (first, second) = dense_kernel(beta, q, points)
-    assert np.allclose(kernel, kernel.T)
+    compare(kernel, kernel.T)
     one = np.eye(len(kernel))
     inverse = np.linalg.solve(one - kernel, kernel)
     total, power = kernel, kernel
     for _ in range(400):
         power = kernel @ power
         total = total + power
-    assert np.allclose(total, inverse)
+    compare(total, inverse)
     k, psi = np.linalg.eigh(kernel)
     assert k.max() < 1
     assert np.allclose(psi @ psi.T, one) and np.allclose((psi * (k / (1 - k))) @ psi.T, inverse)
@@ -148,7 +214,7 @@ def test_eq172_to_176_ladder():
     column = np.flatnonzero((first == points // 3) & (second == 0))[0]
     edge = np.abs(g[first, second]) ** ((2 - q) / 2)
     f = edge * inverse[:, column] * edge[column] / (q - 1) / step**2
-    assert np.allclose(f, np.asarray(ours.f)[first, second], atol=1e-8)
+    compare(f, np.asarray(ours.f)[first, second], atol=1e-8)
 
 
 def normalized(power, q=4, beta=6.0, points=24):
@@ -161,14 +227,14 @@ def normalized(power, q=4, beta=6.0, points=24):
     return size**power * inverse * size[column] ** power / (q - 1) / step**2, ours / (size * size[column])
 
 
-def test_eq169_172_with_the_exponent_q_over_2():
-    assert np.allclose(*normalized(-4 / 2), rtol=1e-6)
+def test_eq169_172_with_the_exponent_q_over_2(compare):
+    compare(*normalized(-4 / 2), rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="The exponent of G in Eqs. 169 and 172 is -q/2, by Eq. 168, not -2/q")
-def test_eq169_172_printed_exponent():
+def test_eq169_172_printed_exponent(compare):
     """The constant 2/(J^2 (q - 1)), which Eq. 172 leaves out, is included here."""
-    assert np.allclose(*normalized(-2 / 4), rtol=1e-6)
+    compare(*normalized(-2 / 4), rtol=1e-6)
 
 
 def test_ladder_input():
@@ -176,9 +242,9 @@ def test_ladder_input():
         four_point.ladder(1.0, tau3=0)
 
 
-def test_ladder_error_is_second_order():
+def test_ladder_error_is_second_order(compare):
     values = [float(four_point.ladder(4.0, tau3=n // 4, points=n).f[3 * n // 4, n // 2]) for n in (32, 64, 128)]
-    assert np.isclose((values[2] - values[1]) / (values[1] - values[0]), 0.25, atol=0.02)
+    compare((values[2] - values[1]) / (values[1] - values[0]), 0.25, atol=0.02)
 
 
 # Eqs. 177 to 182: the symmetry and the eigenvalues
@@ -205,30 +271,30 @@ def smooth(t):
     return jnp.sin(t[0]) * jnp.exp(0.3 * t[1]) + t[0] * t[1] ** 2
 
 
-def test_eq177_algebra():
+def test_eq177_algebra(compare):
     t = jnp.array([0.7, -0.4])
     for p, q in ((0, 1), (0, 2), (1, 2)):
         a, b = generator(p), generator(q)
-        assert np.isclose(a(b(smooth))(t) - b(a(smooth))(t), (q - p) * generator(p + q - 1)(smooth)(t))
+        compare(a(b(smooth))(t) - b(a(smooth))(t), (q - p) * generator(p + q - 1)(smooth)(t))
 
 
 @pytest.mark.parametrize("h", [0.3, 2.0, 3.7])
-def test_eq178_to_180_eigenfunctions(h):
+def test_eq178_to_180_eigenfunctions(compare, h):
     def f(t, t0=1.9):
         d = jnp.abs
         return jnp.sign(t[0] - t[1]) * d(t0 - t[0]) ** -h * d(t0 - t[1]) ** -h * d(t[0] - t[1]) ** (h - 1)
 
     for t in (jnp.array([0.7, -0.4]), jnp.array([2.5, 0.2])):
-        assert np.isclose(casimir(f)(t), h * (h - 1) * f(t))
+        compare(casimir(f)(t), h * (h - 1) * f(t))
     assert not np.isclose(casimir(smooth)(t), h * (h - 1) * smooth(t), rtol=0.01)
 
 
-def test_eq178_commutes_with_the_kernel():
+def test_eq178_commutes_with_the_kernel(compare):
     """The Casimir operator commutes with the generators, and so with the kernel, which is invariant."""
     t = jnp.array([0.7, -0.4])
     for p in (0, 1, 2):
         a = generator(p)
-        assert np.isclose(casimir(a(smooth))(t), a(casimir(smooth))(t), rtol=1e-9)
+        compare(casimir(a(smooth))(t), a(casimir(smooth))(t), rtol=1e-9)
 
 
 def sine_transform(power):
@@ -239,7 +305,7 @@ def sine_transform(power):
 
 
 @pytest.mark.parametrize("q, h", [(4, 0.1), (4, 0.3), (4, 0.45), (6, 0.1), (6, 0.25), (8, 0.2)])
-def test_eq181_kernel_eigenvalue(q, h):
+def test_eq181_kernel_eigenvalue(compare, q, h):
     """K on sgn |tau|^(h-1), with the two convolutions as products of numerical Fourier transforms.
 
     The integrals exist for 0 < h < 2/q. The transform of an odd function is i times `sine_transform`.
@@ -247,16 +313,16 @@ def test_eq181_kernel_eigenvalue(q, h):
     d = 1 / q
     convolved = -(sine_transform(-2 * d) ** 2) * sine_transform(h - 2 + 2 * d)  # i^2 from the two factors of G
     ours = (q - 1) * limits.conformal_b(q) ** q * convolved / sine_transform(h - 2 * d)
-    assert np.isclose(kernel_eigenvalue(h, q), ours, rtol=1e-7)
+    compare(kernel_eigenvalue(h, q), ours, rtol=1e-7)
 
 
-def test_eq181_printed_cases():
+def test_eq181_printed_cases(compare):
     h = np.array([0.7, 1.2, 2.0, 3.3, 5.1, 0.5 + 0.8j, 0.5 + 6j])
-    assert np.allclose(kernel_eigenvalue(h, 4), -1.5 * np.tan(np.pi * (h - 0.5) / 2) / (h - 0.5))
-    assert np.allclose(kernel_eigenvalue(h, 2), -1)
+    compare(kernel_eigenvalue(h, 4), -1.5 * np.tan(np.pi * (h - 0.5) / 2) / (h - 0.5))
+    compare(kernel_eigenvalue(h, 2), -1)
     errors = [np.abs(kernel_eigenvalue(h, q) * h * (h - 1) / 2 - 1).max() for q in (1000, 2000)]
     assert np.isclose(errors[1] / errors[0], 0.5, atol=0.01)
-    assert np.isclose(kernel_eigenvalue(2.0, 6), 1)
+    compare(kernel_eigenvalue(2.0, 6), 1)
 
 
 def series(h, z):
@@ -290,9 +356,9 @@ def spectral_sum(z, q, factor, first):
 
 @pytest.mark.parametrize("q", [4, 6])
 @pytest.mark.parametrize("z", [0.2, 0.5])
-def test_eq175_182_183_completeness(q, z):
+def test_eq175_182_183_completeness(compare, q, z):
     """With k instead of k/(1 - k), all h of Eq. 182 together give the ladder without rungs, and fail without h = 2."""
-    assert np.isclose(spectral_sum(z, q, lambda k: k, 1), zero_rungs(z, q), rtol=1e-6)
+    compare(spectral_sum(z, q, lambda k: k, 1), zero_rungs(z, q), rtol=1e-6)
     assert not np.isclose(spectral_sum(z, q, lambda k: k, 2), zero_rungs(z, q), rtol=1e-2)
 
 
@@ -320,15 +386,15 @@ def expansion(request):
     return left, four_point.conformal_ladder(z, q), pole_at_two(z, q)
 
 
-def test_eq184_to_186_with_the_double_pole(expansion):
+def test_eq184_to_186_with_the_double_pole(compare, expansion):
     left, right, pole = expansion
-    assert np.isclose(left, right + pole, rtol=1e-6)
+    compare(left, right + pole, rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="Moving the contour from Eq. 184 to Eq. 186 also crosses a double pole at h = 2")
-def test_eq184_to_186_printed(expansion):
+def test_eq184_to_186_printed(compare, expansion):
     left, right, _ = expansion
-    assert np.isclose(left, right, rtol=1e-2)
+    compare(left, right, rtol=1e-2)
 
 
 @pytest.fixture(scope="module", params=[2, 3, 5])
@@ -345,35 +411,35 @@ def discrete_and_residue(request):
     return term, residue(integrand, h).real
 
 
-def test_eq184_with_two_pi(discrete_and_residue):
+def test_eq184_with_two_pi(compare, discrete_and_residue):
     term, res = discrete_and_residue
-    assert np.isclose(term, 2 * np.pi * res, rtol=1e-8, atol=0)
+    compare(term, 2 * np.pi * res, rtol=1e-8, atol=0)
 
 
 @pytest.mark.xfail(
     strict=True, reason="With the integral over ds of Eq. 183, the residues in Eq. 184 need a factor 2 pi"
 )
-def test_eq184_printed(discrete_and_residue):
+def test_eq184_printed(compare, discrete_and_residue):
     term, res = discrete_and_residue
-    assert np.isclose(term, res, rtol=1e-8, atol=0)
+    compare(term, res, rtol=1e-8, atol=0)
 
 
-def test_eq185_dimensions():
+def test_eq185_dimensions(compare):
     """h_1 for q = 4 is 3.7735 in MS (after Eq. 3.120). For large q the dimensions tend to 1 + 2m."""
     h = dimensions(6)
-    assert np.allclose(-1.5 * np.tan(np.pi * (h - 0.5) / 2) / (h - 0.5), 1)
-    assert abs(h[0] - 3.7735) < 1e-4
+    compare(-1.5 * np.tan(np.pi * (h - 0.5) / 2) / (h - 0.5), 1)
+    compare(h[0], 3.7735, rtol=0, atol=1e-4)
     assert np.all((h > 2 / 4 + 1 + 2 * np.arange(1, 7)) & (h < 2 / 4 + 2 + 2 * np.arange(1, 7)))
     assert np.allclose(dimensions(3, 1000), [3, 5, 7], atol=0.01)
 
 
-def test_eq187_large_dimensions():
+def test_eq187_large_dimensions(compare):
     """The shift of h_m for q = 4 is 3/(2 pi m) up to 1/m^2."""
     m = np.arange(1, 81)
     shift = dimensions(80) - (2 / 4 + 1 + 2 * m)
     error = shift * 2 * np.pi * m / 3 - 1
     assert abs(error[-1]) < 0.01
-    assert np.isclose(error[79] / error[39], 0.5, atol=0.02)
+    compare(error[79] / error[39], 0.5, atol=0.02)
 
 
 # Section 4.8: the operators and the bulk
@@ -398,7 +464,7 @@ def test_eq188_one_primary_for_odd_derivatives(n):
     assert primaries == n % 2
 
 
-def test_eq190_expansion_of_the_kernel():
+def test_eq190_expansion_of_the_kernel(compare):
     """The error of the expansion is of second order in the distance from h_m."""
     for h in dimensions(3):
         errors = []
@@ -406,7 +472,7 @@ def test_eq190_expansion_of_the_kernel():
             x = h + d
             printed = 1 - (x * (x - 1) - h * (h - 1)) / (2 * h - 1) * four_point.kernel_slope(h)
             errors.append(1 / kernel_eigenvalue(x) - printed)
-        assert np.isclose(errors[1] / errors[0], 0.25, atol=0.01)
+        compare(errors[1] / errors[0], 0.25, atol=0.01)
 
 
 def ratio_of_eigenvalues(m):
@@ -417,15 +483,15 @@ def ratio_of_eigenvalues(m):
     return (1 / kernel_eigenvalue(x) - 1) / (x * (x - 1) - h * (h - 1)), slope / (2 * h - 1)
 
 
-def test_eq191_with_a_minus_sign():
+def test_eq191_with_a_minus_sign(compare):
     left, right = ratio_of_eigenvalues(2)
-    assert np.isclose(left, -right, rtol=1e-4)
+    compare(left, -right, rtol=1e-4)
 
 
 @pytest.mark.xfail(strict=True, reason="The right side of Eq. 191 has the wrong sign. Eq. 190 has the right one")
-def test_eq191_printed_sign():
+def test_eq191_printed_sign(compare):
     left, right = ratio_of_eigenvalues(2)
-    assert np.isclose(left, right, rtol=1e-4)
+    compare(left, right, rtol=1e-4)
 
 
 def bulk(p):
@@ -438,15 +504,15 @@ def coordinates(t):
     return jnp.array([t[0] + t[1], t[0] - t[1]]) / 2
 
 
-def test_eq192_laplacian():
+def test_eq192_laplacian(compare):
     tau = jnp.array([1.1, -0.6])
     p = coordinates(tau)
     left = (tau[0] - tau[1]) * casimir(lambda t: bulk(coordinates(t)) / jnp.abs(t[0] - t[1]))(tau)
     second = jax.hessian(bulk)(p)
-    assert np.isclose(left, p[1] ** 2 * (second[1, 1] - second[0, 0]))
+    compare(left, p[1] ** 2 * (second[1, 1] - second[0, 0]))
 
 
-def test_eq193_quadratic_action():
+def test_eq193_quadratic_action(compare):
     """The integral of g (C - M^2) g over the two times is 1/2 of the integral over AdS2, for any function."""
     mass = dimensions(1)[0] * (dimensions(1)[0] - 1)
     x, w = np.polynomial.legendre.leggauss(40)
@@ -474,10 +540,10 @@ def test_eq193_quadratic_action():
         t, z = jnp.meshgrid(size * x, size * x + 3, indexing="ij")
         values = jax.vmap(outer)(jnp.stack([t.ravel(), z.ravel()], 1)).reshape(t.shape)
         ratios.append(left / (np.sum(values * np.outer(w, w)) * size**2))
-    assert np.allclose(ratios, 0.5, rtol=1e-4)
+    compare(ratios, 0.5, rtol=1e-4)
 
 
-def test_eq194_geodesic_integral():
+def test_eq194_geodesic_integral(compare):
     r"""A bulk field integrated over the geodesic between two boundary points, against the same operator product.
 
     In Euclidean signature $\phi = \sqrt z\, I_{h-1/2}(kz) \cos kt$ solves the bulk equation with the mass of Eq. 191 and
@@ -497,5 +563,5 @@ def test_eq194_geodesic_integral():
         operator = (k / 2) ** (h - 0.5) * np.cos(k * y) / gamma(h + 0.5)
         product = radius * np.sum(w * ((y - t2) * (t1 - y) / (t1 - t2)) ** (h - 1) * operator)
         ratios.append(12 * np.sum(w * field) / product)
-    assert np.allclose(ratios, ratios[0], rtol=1e-8)
+    compare(ratios, ratios[0], rtol=1e-8)
     assert abs(ratios[0]) > 0.1

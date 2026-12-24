@@ -91,19 +91,19 @@ def average_g(model, beta, fractions, samples, seed):
     return values.mean(0), values.std(0) / np.sqrt(samples)
 
 
-def test_eq96_two_point_function_by_definition():
+def test_eq96_two_point_function_by_definition(compare):
     """For one set of couplings: time ordering and evolution written out, against energies and matrix elements."""
     model, beta = SYK(8), 2.0
     ours, _ = average_g(model, beta, (0.25, 0.5), 1, seed=3)
     h = full(model, model.sample(jax.random.split(jax.random.key(3), 1)[0]))
     psi = operators(8)
     for f, value in zip((0.25, 0.5), ours, strict=True):
-        assert np.isclose(np.mean([ordered_pair(h, p, beta, f * beta) for p in psi]), value)
-        assert np.isclose(np.mean([ordered_pair(h, p, beta, -f * beta) for p in psi]), -value)
+        compare(np.mean([ordered_pair(h, p, beta, f * beta) for p in psi]), value)
+        compare(np.mean([ordered_pair(h, p, beta, -f * beta) for p in psi]), -value)
 
 
 @pytest.mark.slow
-def test_eq97_98_average_at_finite_n():
+def test_eq97_98_average_at_finite_n(compare):
     r"""The average of G over the couplings approaches the solution of the large-N equations.
 
     At finite N the self-energy is smaller by (1 - 1/N)(1 - 2/N)(1 - 3/N), so beta^2 is divided by this factor. The next
@@ -123,37 +123,41 @@ def test_eq97_98_average_at_finite_n():
         s = large_n.solve(b)
         return (np.array(values) - np.interp(fractions * b, s.tau, s.g)) / (1 - r)[:, None]
 
+    # A straight line in 1 - R_N gives G at infinite N within 2% of the effect of the interaction, 1/2 - G.
+    s = large_n.solve(beta)
+    exact = np.interp(fractions * beta, s.tau, s.g)
+    compare(np.polyfit(1 - r, np.array(values), 1)[-1], exact, rtol=0, atol=0.02 * (0.5 - exact).max())
     assert np.max(np.array(errors) / (1 - r)[:, None] / np.abs(ratios(beta))) < 0.01
     assert np.all(np.ptp(ratios(beta), axis=0) < 0.06 * np.abs(ratios(beta)).mean(0))
     assert np.all(np.ptp(ratios(1.02 * beta), axis=0) > 0.06 * np.abs(ratios(1.02 * beta)).mean(0))  # it can fail
 
 
-def test_eq99_100_free_fermions():
+def test_eq99_100_free_fermions(compare):
     """Without couplings G = 1/2 for tau > 0. Its transform is -1/(i omega), here with a damping factor e^(-a |tau|)."""
     model = SYK(8)
     h = full(model, jnp.zeros(model.n_couplings))
     for tau in (0.3, 1.7, -0.4):
-        assert np.isclose(ordered_pair(h, operators(8)[3], 2.0, tau), np.sign(tau) / 2)
-    assert np.allclose(large_n.solve(1e-4).g, 0.5)
+        compare(ordered_pair(h, operators(8)[3], 2.0, tau), np.sign(tau) / 2)
+    compare(large_n.solve(1e-4).g, 0.5)
     for omega in (0.7, 3.0):
 
         def damped(a, omega=omega):
             return 1j * quad(lambda t: np.exp(-a * t), 0, np.inf, weight="sin", wvar=omega, epsabs=1e-12)[0]
 
-        assert np.isclose((4 * damped(1e-3) - damped(2e-3)) / 3, -1 / (1j * omega), rtol=1e-9)
+        compare((4 * damped(1e-3) - damped(2e-3)) / 3, -1 / (1j * omega), rtol=1e-9)
 
 
 @pytest.mark.parametrize("q", [2, 4, 6])
 @pytest.mark.parametrize("beta", [1.0, 10.0, 40.0])
-def test_eq105_to_107_solution(q, beta):
+def test_eq105_to_107_solution(compare, q, beta):
     """The solution, energy and log Z of the library against the second solver."""
     s, r = large_n.solve(beta, q=q), solve_reference(beta, q)
     assert s.change < 1e-11 and r.change < 1e-12
     assert np.abs(s.g - r.g(s.tau)).max() < 1e-10
-    assert np.isclose(s.energy, reference_energy(beta, q), rtol=0, atol=1e-10)
+    compare(s.energy, reference_energy(beta, q), rtol=0, atol=1e-10)
     if beta <= 10:
-        assert np.isclose(s.log_z, reference_log_z(beta, q), rtol=0, atol=1e-10)
-        assert np.isclose(s.entropy, reference_log_z(beta, q) + beta * reference_energy(beta, q), rtol=0, atol=1e-10)
+        compare(s.log_z, reference_log_z(beta, q), rtol=0, atol=1e-10)
+        compare(s.entropy, reference_log_z(beta, q) + beta * reference_energy(beta, q), rtol=0, atol=1e-10)
 
 
 def kernels(beta, q, points):
@@ -166,7 +170,7 @@ def kernels(beta, q, points):
     return np.sign(d) / 2, g, sigma, beta / points
 
 
-def test_eq102_to_104_ladder_of_self_energies():
+def test_eq102_to_104_ladder_of_self_energies(compare):
     """The partial sums of G0 + G0 Sigma G0 + ... tend to the solution, and G0 inverts the derivative."""
     errors = []
     for points in (200, 400):
@@ -188,28 +192,28 @@ def test_eq102_to_104_ladder_of_self_energies():
         x, y = np.polynomial.legendre.leggauss(60)
         low, high = (t * (x + 1) / 2, t * y / 2), (t + (beta - t) * (x + 1) / 2, (beta - t) * y / 2)
         value = sum(sign / 2 * np.sum(weight * -k * np.sin(k * s)) for sign, (s, weight) in ((1, low), (-1, high)))
-        assert np.isclose(value, np.cos(k * t))
+        compare(value, np.cos(k * t))
     assert np.isclose(w.sum(), beta) and tau.max() < beta
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq117_frequency_form(q):
+def test_eq117_frequency_form(compare, q):
     """1/G(omega) = -i omega - Sigma(omega), with both transforms from numerical integrals of the second solution."""
     beta = 10.0
     r = solve_reference(beta, q)
     for n in (0, 1, 5):
         omega = (2 * n + 1) * np.pi / beta
         g, sigma = matsubara(r.g, omega, beta), matsubara(lambda t: r.g(t) ** (q - 1), omega, beta)
-        assert np.isclose(1 / g, -1j * omega - sigma, rtol=1e-9)
+        compare(1 / g, -1j * omega - sigma, rtol=1e-9)
         s = large_n.solve(beta, q=q)
         ours = np.mean(np.exp(1j * omega * s.tau) * s.g) * beta
-        assert np.isclose(ours, g, rtol=1e-5)
+        compare(ours, g, rtol=1e-5)
 
 
 # Section 4.3: the path integral and the action
 
 
-def test_eq108_path_integral_for_two_body_couplings():
+def test_eq108_path_integral_for_two_body_couplings(compare):
     """For q = 2 the path integral is a determinant. It gives Tr e^(-beta H) for one set of couplings."""
     n, beta = 8, 3.0
     model = SYK(n, 2)
@@ -223,16 +227,16 @@ def test_eq108_path_integral_for_two_body_couplings():
     e = np.abs(np.linalg.eigvals(a).imag)
     log_z = n / 2 * np.log(2) + np.sum(np.log1p((e[:, None] / omega) ** 2)) / 2
     log_z += np.sum(e**2) / 2 * beta**2 / (4 * np.pi**2 * omega.size)  # the frequencies above the last one
-    assert np.isclose(log_z, jax.scipy.special.logsumexp(-beta * model.levels(couplings)), rtol=0, atol=1e-8)
+    compare(log_z, jax.scipy.special.logsumexp(-beta * model.levels(couplings)), rtol=0, atol=1e-8)
 
 
-def test_eq109_110_average_over_the_couplings():
+def test_eq109_110_average_over_the_couplings(compare):
     """For N = 4 there is one coupling, and its operator squares to 1/16. Eq. 110 is then exp(3 beta^2/(16 N^3))."""
     n, beta = 4, 5.0
     model = SYK(n)
     x, w = np.polynomial.hermite_e.hermegauss(60)
     z = [np.exp(-beta * model.levels(jnp.array([y * np.sqrt(variance(n))]))).sum() for y in x]
-    assert np.isclose(np.sum(w * z) / np.sqrt(2 * np.pi), 2 ** (n / 2) * np.exp(3 / n**3 * beta**2 / 16))
+    compare(np.sum(w * z) / np.sqrt(2 * np.pi), 2 ** (n / 2) * np.exp(3 / n**3 * beta**2 / 16))
 
 
 class Grassmann(dict):
@@ -279,7 +283,7 @@ def lattice_action(g, sigma, step, q):
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq112_to_116_135_action(q):
+def test_eq112_to_116_135_action(compare, q):
     """-I at the solution is log Z/N, and the action is stationary there: (d - Sigma)^(-1) = G."""
     beta = 4.0
     values, slopes = [], []
@@ -297,7 +301,7 @@ def test_eq112_to_116_135_action(q):
         slopes.append(np.abs(inverse - g)[off].max())
     assert np.allclose(np.array(slopes[1:]) / slopes[:-1], 0.5, atol=0.02)  # first order in the step
     first = 2 * np.array(values[1:]) - values[:-1]
-    assert np.isclose((4 * first[1] - first[0]) / 3, large_n.solve(beta, q=q).log_z, rtol=0, atol=1e-6)
+    compare((4 * first[1] - first[0]) / 3, large_n.solve(beta, q=q).log_z, rtol=0, atol=1e-6)
     # Another G is not a stationary point.
     wrong = lattice_action(1.1 * g, (1.1 * g) ** (q - 1), beta / points, q)[0]
     assert abs(-wrong - values[-1]) > 1e-3
@@ -323,35 +327,35 @@ def sine_transform(power, omega):
 
 @pytest.mark.parametrize("d", [0.1, 0.25, 0.4, 0.75])
 @pytest.mark.parametrize("omega", [0.6, 2.0])
-def test_eq123_124_fourier_transform(d, omega):
+def test_eq123_124_fourier_transform(compare, d, omega):
     printed = 2j * np.cos(np.pi * d) * gamma(1 - 2 * d) / omega ** (1 - 2 * d)
     middle = 2j * ((1j / omega) ** (1 - 2 * d) * gamma(1 - 2 * d)).imag
-    assert np.isclose(sine_transform(2 * d, omega), printed, rtol=1e-8)
-    assert np.isclose(sine_transform(2 * d, omega), middle, rtol=1e-8)
+    compare(sine_transform(2 * d, omega), printed, rtol=1e-8)
+    compare(sine_transform(2 * d, omega), middle, rtol=1e-8)
 
 
 @pytest.mark.parametrize("q", [4, 6, 8])
-def test_eq118_121_122_125_conformal_solution(q):
+def test_eq118_121_122_125_conformal_solution(compare, q):
     """G(omega) Sigma(omega) = -1 for Sigma = G^(q-1), if G decays with the power 2/q and has the coefficient b."""
     b = limits.conformal_b(q)
     for omega in (0.5, 3.0):
         g = b * sine_transform(2 / q, omega)
         sigma = b ** (q - 1) * sine_transform(2 - 2 / q, omega)
-        assert np.isclose(g * sigma, -1, rtol=1e-8)
+        compare(g * sigma, -1, rtol=1e-8)
     d = 0.8 / q  # another power gives a product that depends on omega
     wrong = [sine_transform(2 * d, w) * sine_transform(2 * d * (q - 1), w) for w in (0.5, 3.0)]
     assert not np.isclose(wrong[0], wrong[1], rtol=0.1)
 
 
-def test_conformal_b_for_two_body_couplings():
+def test_conformal_b_for_two_body_couplings(compare):
     """For q = 2 the bracket in Eq. 125 is 0 times infinity. The limit agrees with free fermions: G = 1/(pi tau)."""
-    assert np.isclose(limits.conformal_b(2), 1 / np.pi)
+    compare(limits.conformal_b(2), 1 / np.pi)
     tau = 1000.0
-    assert np.isclose(limits.q2_g(tau, 4 * tau) / limits.conformal_g(tau, 4 * tau, 2), 1, atol=1e-5)
+    compare(limits.q2_g(tau, 4 * tau) / limits.conformal_g(tau, 4 * tau, 2), 1, atol=1e-5)
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq125_126_low_temperature(q):
+def test_eq125_126_low_temperature(compare, q):
     """b and the form of G at finite temperature, from solutions at low temperature. The corrections fall as 1/beta."""
     x = np.array([0.1, 0.25, 0.5])
     ratios = []
@@ -360,7 +364,7 @@ def test_eq125_126_low_temperature(q):
         assert s.change < 1e-11
         ratios.append(np.interp(x * beta, s.tau, s.g) * (beta * np.sin(np.pi * x) / np.pi) ** (2 / q))
     first = [2 * b - a for a, b in pairwise(ratios)]
-    assert np.allclose((4 * first[1] - first[0]) / 3, limits.conformal_b(q), rtol=0, atol=2e-5)
+    compare((4 * first[1] - first[0]) / 3, limits.conformal_b(q), rtol=0, atol=2e-5)
     assert np.all(np.abs(ratios[-1] / limits.conformal_b(q) - 1) > 1e-4)
 
 
@@ -371,7 +375,7 @@ def gauss(f, low, high, points=200):
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq126_solves_the_equations(q):
+def test_eq126_solves_the_equations(compare, q):
     """The transforms over [0, beta] of G of Eq. 126 and of Sigma multiply to -1 at each frequency."""
     beta = 2.0
 
@@ -384,7 +388,7 @@ def test_eq126_solves_the_equations(q):
 
     for n in (0, 1, 3):
         omega = (2 * n + 1) * np.pi / beta
-        assert np.isclose(transform(omega, 1) * transform(omega, q - 1), -1, rtol=1e-9)
+        compare(transform(omega, 1) * transform(omega, q - 1), -1, rtol=1e-9)
 
 
 def bump(t):
@@ -392,7 +396,7 @@ def bump(t):
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq119_120_reparametrization(q):
+def test_eq119_120_reparametrization(compare, q):
     """For an increasing phi that is not a symmetry, the new G and Sigma still have (G Sigma)(tau, tau') = 0.
 
     The integral over tau'' is singular at tau, with the power -2/q, and at tau' = 0 it is a principal value of the power
@@ -426,7 +430,7 @@ def test_eq119_120_reparametrization(q):
         return sum(pieces), sum(map(abs, pieces))
 
     value, size = total(q - 1)
-    assert abs(value) < 1e-6 * size
+    compare(value / size, 0, atol=1e-6)
     value, size = total(q - 1.1)  # with another dimension of Sigma the integral does not vanish
     assert abs(value) > 1e-3 * size
 
@@ -451,7 +455,7 @@ def at_large_q(beta_curly_j, q):
 
 
 @pytest.mark.parametrize("x", [2.0, 10.0])
-def test_eq128_129_134_large_q(x):
+def test_eq128_129_134_large_q(compare, x):
     """q (2G - 1) and q Sigma/curly_J^2 at q = 32, 64 and 128, extrapolated, against g(tau) and e^g(tau)."""
     f = np.array([0.02, 0.1, 0.3, 0.5])
     g, sigma = [], []
@@ -462,12 +466,12 @@ def test_eq128_129_134_large_q(x):
         sigma.append(value ** (q - 1) * q / curly_j(q) ** 2)
     v = limits.large_q_v(x)
     printed = 2 * np.log(np.cos(np.pi * v / 2) / np.cos(np.pi * v * (0.5 - f)))
-    assert np.allclose(extrapolate(g, QS), printed, rtol=0, atol=2e-4 * np.abs(printed).max())
-    assert np.allclose(extrapolate(sigma, QS), np.exp(printed), rtol=0, atol=2e-4)
-    assert np.allclose(q * (2 * limits.large_q_g(f, x, q) - 1), printed)
+    compare(extrapolate(g, QS), printed, rtol=0, atol=2e-4 * np.abs(printed).max())
+    compare(extrapolate(sigma, QS), np.exp(printed), rtol=0, atol=2e-4)
+    compare(q * (2 * limits.large_q_g(f, x, q) - 1), printed)
 
 
-def test_eq130_expansion_of_the_inverse():
+def test_eq130_expansion_of_the_inverse(compare):
     """1/G(omega) from the solutions against Eq. 130. The error falls as 1/q^2."""
     x, errors = 4.0, []
     for q in (32, 64):
@@ -476,10 +480,10 @@ def test_eq130_expansion_of_the_inverse():
         transform = matsubara(lambda t, q=q, beta=beta: q * (2 * limits.large_q_g(t / beta, x, q) - 1), omega, beta)
         ours = np.mean(np.exp(1j * omega * s.tau) * (s.g - 0.5)) * beta - 1 / (1j * omega)  # the constant is exact
         errors.append(abs(ours * -1j * omega * (1 + 1j * omega / (2 * q) * transform) - 1))
-    assert 0.2 < errors[1] / errors[0] < 0.3
+    compare(errors[1] / errors[0], 1 / 4, atol=0.05)
 
 
-def test_eq131_to_134_differential_equation():
+def test_eq131_to_134_differential_equation(compare):
     """Liouville's equation, integrated numerically from tau = 0 with the slope of Eq. 134, returns to 0 at beta."""
     beta, cj = 3.0, 1.7
     v = limits.large_q_v(beta * cj)
@@ -489,44 +493,44 @@ def test_eq131_to_134_differential_equation():
     )
     tau = np.linspace(0, beta, 7)
     printed = 2 * np.log(np.cos(np.pi * v / 2) / np.cos(np.pi * v * (0.5 - tau / beta)))
-    assert np.allclose(path.sol(tau)[0], printed, atol=1e-8)
+    compare(path.sol(tau)[0], printed, atol=1e-8)
     # Eq. 133, with c = pi v/beta and c tau_0 = pi (1 - v)/2.
     c = np.pi * v / beta
-    assert np.allclose(np.exp(path.sol(tau)[0]), (c / cj / np.sin(c * tau + np.pi * (1 - v) / 2)) ** 2, atol=1e-7)
+    compare(np.exp(path.sol(tau)[0]), (c / cj / np.sin(c * tau + np.pi * (1 - v) / 2)) ** 2, atol=1e-7)
     # Eq. 131 at a Matsubara frequency: Sigma = curly_J^2 e^g/q.
     omega = 5 * np.pi / beta
     left = matsubara(lambda t: cj**2 * np.exp(path.sol(t)[0]), omega, beta)
-    assert np.isclose(left, -(omega**2) / 2 * matsubara(lambda t: path.sol(t)[0], omega, beta), rtol=1e-6)
+    compare(left, -(omega**2) / 2 * matsubara(lambda t: path.sol(t)[0], omega, beta), rtol=1e-6)
 
 
-def test_eq133_general_solution():
+def test_eq133_general_solution(compare):
     """Eq. 133 with any c and tau_0 solves Eq. 132, which is g'' = 2 curly_J^2 e^g for tau > 0."""
     c, shift, cj = 0.8, 0.45, 1.3
-    assert np.isclose(curly_j(6), np.sqrt(6) / 2 ** (5 / 2))
+    compare(curly_j(6), np.sqrt(6) / 2 ** (5 / 2))
 
     def g(t):
         return jnp.log(c**2 / cj**2 / jnp.sin(c * (t + shift)) ** 2)
 
     for t in (0.1, 0.9, 2.2):
-        assert np.isclose(jax.grad(jax.grad(g))(t), 2 * cj**2 * jnp.exp(g(t)))
+        compare(jax.grad(jax.grad(g))(t), 2 * cj**2 * jnp.exp(g(t)))
 
 
 @pytest.mark.parametrize("q", [4, 6])
-def test_eq136_to_138_energy(q):
+def test_eq136_to_138_energy(compare, q):
     """J d/dJ of log Z is minus beta times the energy. The energy is the integral of G^q and the slope of G at 0."""
     beta, d = 6.0, 1e-2
     r, s = solve_reference(beta, q), large_n.solve(beta, q=q)
     integral = r.integral(lambda t, g: g**q)
     log_z = [large_n.solve(beta * (1 + e), q=q).log_z for e in (-2 * d, -d, d, 2 * d)]
     derivative = (8 * (log_z[2] - log_z[1]) - (log_z[3] - log_z[0])) / (12 * d)
-    assert np.isclose(derivative, beta / q * integral, rtol=1e-6)
+    compare(derivative, beta / q * integral, rtol=1e-6)
     # Eq. 137, with the slope from the values of the library next to tau = 0.
     t, g = np.append(0, s.tau[:6]), np.append(0.5, s.g[:6])
-    assert np.isclose(np.polyfit(t / beta, g, 4)[-2] / beta, -integral, rtol=1e-5)
+    compare(np.polyfit(t / beta, g, 4)[-2] / beta, -integral, rtol=1e-5)
 
 
 @pytest.mark.parametrize("n, q", [(8, 4), (10, 4), (10, 6), (8, 2)])
-def test_eq138_commutator(n, q):
+def test_eq138_commutator(compare, n, q):
     """The sum of [H, psi_i] psi_i is q H, for one set of couplings. It gives the slope of G at 0."""
     model = SYK(n, q)
     couplings = model.sample(jax.random.key(1))
@@ -534,11 +538,11 @@ def test_eq138_commutator(n, q):
     h = [model.block(couplings, p) for p in (0, 1)]
     psi = [[model.apply_majorana(i, eye, p) for p in (0, 1)] for i in range(n)]
     total = sum(h[0] @ a[1] @ a[0] - a[1] @ h[1] @ a[0] for a in psi)
-    assert np.allclose(total, q * h[0])
+    compare(total, q * h[0])
 
 
 @pytest.mark.parametrize("x", [2.0, 10.0])
-def test_eq139_to_143_thermodynamics_at_large_q(x):
+def test_eq139_to_143_thermodynamics_at_large_q(compare, x):
     """Energy, log Z and entropy at q = 32, 64 and 128, extrapolated, against the printed formulas."""
     y = np.pi * limits.large_q_v(x)
     energy, log_z, entropy = [], [], []
@@ -547,31 +551,31 @@ def test_eq139_to_143_thermodynamics_at_large_q(x):
         energy.append(q**2 * beta * s.energy)  # q beta G'(0) by Eq. 138
         log_z.append(q**2 * (s.log_z - np.log(2) / 2))
         entropy.append(q**2 * (s.entropy - np.log(2) / 2))
-        assert np.isclose(limits.large_q_log_z(x, q), np.log(2) / 2 + y * (np.tan(y / 2) - y / 4) / q**2)
-        assert np.isclose(limits.large_q_entropy(x, q), np.log(2) / 2 - (y / (2 * q)) ** 2)
+        compare(limits.large_q_log_z(x, q), np.log(2) / 2 + y * (np.tan(y / 2) - y / 4) / q**2)
+        compare(limits.large_q_entropy(x, q), np.log(2) / 2 - (y / (2 * q)) ** 2)
     scale = y * np.tan(y / 2)
-    assert np.isclose(extrapolate(energy, QS), -y * np.tan(y / 2), rtol=0, atol=3e-4 * scale)
-    assert np.isclose(extrapolate(log_z, QS), y * (np.tan(y / 2) - y / 4), rtol=0, atol=3e-4 * scale)
-    assert np.isclose(extrapolate(entropy, QS), -(y**2) / 4, rtol=0, atol=3e-4 * scale)
+    compare(extrapolate(energy, QS), -y * np.tan(y / 2), rtol=0, atol=3e-4 * scale)
+    compare(extrapolate(log_z, QS), y * (np.tan(y / 2) - y / 4), rtol=0, atol=3e-4 * scale)
+    compare(extrapolate(entropy, QS), -(y**2) / 4, rtol=0, atol=3e-4 * scale)
 
 
-def test_eq140_141_derivatives():
+def test_eq140_141_derivatives(compare):
     """Finite differences in beta J against the formulas in v."""
     for x in (0.5, 3.0, 30.0):
         d, v = 1e-4 * x, limits.large_q_v(x)
         y = np.pi * v
         slope = x * (limits.large_q_v(x + d) - limits.large_q_v(x - d)) / (2 * d)
-        assert np.isclose(slope, v / (1 + y / 2 * np.tan(y / 2)), rtol=1e-6)
+        compare(slope, v / (1 + y / 2 * np.tan(y / 2)), rtol=1e-6)
         slope = x * (limits.large_q_log_z(x + d, 10) - limits.large_q_log_z(x - d, 10)) / (2 * d)
-        assert np.isclose(slope, y / 100 * np.tan(y / 2), rtol=1e-6)
+        compare(slope, y / 100 * np.tan(y / 2), rtol=1e-6)
 
 
-def test_eq144_strong_coupling():
+def test_eq144_strong_coupling(compare):
     """The remainder of the expansion of log Z falls as 1/(beta curly_J)^2, and each term is needed."""
     x = np.array([100.0, 200.0, 400.0])
     exact = np.array([limits.large_q_log_z(b, 1) - np.log(2) / 2 for b in x])
     rest = exact - (x - np.pi**2 / 4 + np.pi**2 / (2 * x))
-    assert np.allclose(rest[1:] / rest[:-1], 0.25, atol=0.01)
+    compare(rest[1:] / rest[:-1], 0.25, atol=0.01)
 
 
 def derivative_in_q(f, q, d=0.02):
@@ -588,18 +592,18 @@ def q_slope():
     return left, beta / (2 * q) * integral
 
 
-def test_eq145_with_the_other_sign(q_slope):
+def test_eq145_with_the_other_sign(compare, q_slope):
     left, right = q_slope
-    assert np.isclose(left, right, rtol=1e-6)
+    compare(left, right, rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="The right side of Eq. 145 has the wrong overall sign")
-def test_eq145_printed_sign(q_slope):
+def test_eq145_printed_sign(compare, q_slope):
     left, right = q_slope
-    assert np.isclose(left, -right, rtol=1e-6)
+    compare(left, -right, rtol=1e-6)
 
 
-def test_eq146_147_cutoff_integral():
+def test_eq146_147_cutoff_integral(compare):
     """The integral of Eq. 146 with a cutoff, against the expansion in Eq. 147."""
     q, beta = 4, 7.0
     b = limits.conformal_b(q)
@@ -616,7 +620,7 @@ def test_eq146_147_cutoff_integral():
         pole = 2 * (-3 + q * np.log(b) - 2 * np.log(cut) + 2 * np.log(np.pi / beta)) / (q * cut)
         return 2 * value - pole
 
-    assert np.isclose(rest(1e-3), 2 * np.pi / q, atol=1e-2)
+    compare(rest(1e-3), 2 * np.pi / q, atol=1e-2)
     assert abs(rest(1e-3) - 2 * np.pi / q) < 0.2 * abs(rest(1e-2) - 2 * np.pi / q)
 
 
@@ -630,18 +634,18 @@ def residual_entropy(q):
 
 
 @pytest.mark.parametrize("q", [3.5, 4, 5, 6, 8])
-def test_eq149_residual_entropy(q):
-    assert np.isclose(residual_entropy(q), limits.zero_temperature_entropy(q), rtol=0, atol=2e-5)
+def test_eq149_residual_entropy(compare, q):
+    compare(residual_entropy(q), limits.zero_temperature_entropy(q), rtol=0, atol=2e-5)
 
 
-def test_eq148_with_the_other_sign():
+def test_eq148_with_the_other_sign(compare):
     slope = derivative_in_q(residual_entropy, 4, 0.1)
-    assert np.isclose(slope, np.pi**2 * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
+    compare(slope, np.pi**2 * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
 
 
 @pytest.mark.xfail(
     strict=True, reason="The right side of Eq. 148 has the wrong sign: S_0 grows with q, as Eq. 149 says"
 )
-def test_eq148_printed_sign():
+def test_eq148_printed_sign(compare):
     slope = derivative_in_q(residual_entropy, 4, 0.1)
-    assert np.isclose(slope, -(np.pi**2) * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)
+    compare(slope, -(np.pi**2) * limits.conformal_b(4) ** 4 / 4**2, rtol=2e-3)

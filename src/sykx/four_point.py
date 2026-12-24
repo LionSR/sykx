@@ -10,7 +10,8 @@ This is the normalization of arXiv:1604.07818. In arXiv:1711.08482, whose equati
 is divided by $G(\tau_{12}) G(\tau_{34})$ (Eq. 167). $\mathcal{F}$ is a sum of ladders: it solves
 $\mathcal{F} = \mathcal{F}_0 + K \mathcal{F}$.
 
-`ladder` solves this at any temperature. The other functions belong to the conformal limit, where the ladders depend on
+Here G is the average at the same N: its own corrections of order 1/N are not part of $\mathcal{F}$. `ladder` solves
+this at any temperature, and `thermal_average` gives the left side for one set of couplings at finite N. The other functions belong to the conformal limit, where the ladders depend on
 the cross ratio $z = \tau_{12}\tau_{34} / (\tau_{13}\tau_{24})$ and the eigenvalues $k_c(h)$ of K are known.
 """
 
@@ -26,6 +27,7 @@ from scipy.special import digamma, gamma, hyp2f1, rgamma
 
 from . import large_n
 from .limits import conformal_b
+from .model import SYK, _bases, _signs, majorana
 
 
 class Ladder(NamedTuple):
@@ -79,6 +81,65 @@ def _sum_ladders(g, weight, first, tolerance, max_steps):
     return f, change
 
 
+@partial(jax.jit, static_argnums=(0, 3))
+def thermal_average(model: SYK, couplings, beta, times: tuple[float, float, float, float]):
+    r"""Exact correlators for one set of couplings: the four-point function, $G(\tau_{12})$ and $G(\tau_{34})$, as an array.
+
+    The first is $\frac{1}{N^2} \sum_{ij} \langle T \psi_i(\tau_1) \psi_i(\tau_2) \psi_j(\tau_3) \psi_j(\tau_4) \rangle$.
+    `times` are the four times divided by beta. The pairs either follow each other, 1 > 2 > 3 > 4, or cross, 1 > 3 > 2 > 4.
+    The second case takes about N times longer.
+    """
+    t1, t2, t3, t4 = times
+    crossed = t1 > t3 > t2 > t4
+    if not (crossed or t1 > t2 > t3 > t4) or t1 - t4 >= 1:
+        raise ValueError(f"times must have the order 1 > 2 > 3 > 4 or 1 > 3 > 2 > 4 within one period, got {times}")
+    n = model.n
+    phase, flip, sign = np.array([majorana(i) for i in range(n)]).T
+    bases, index = _bases(n)
+    # psi_i takes the state source[p, i, a] of block 1 - p to the state a of block p, times value[p, i, a].
+    states = bases[:, None, :] ^ flip[:, None]
+    source, value = jnp.asarray(index[states]), 1j ** phase[:, None] / np.sqrt(2) * _signs(states, sign[:, None])
+    spectra = [jnp.linalg.eigh(model.block(couplings, p)) for p in (0, 1)]
+    z = sum(jnp.exp(-beta * levels).sum() for levels, _ in spectra)
+
+    def damped(t, p):  # exp(-t beta H) in block p
+        levels, vectors = spectra[p]
+        return (vectors * jnp.exp(-t * beta * levels)) @ vectors.conj().T
+
+    def times_majorana(m, i, p):  # M psi_i, where the columns of M are in block 1 - p. The result has them in block p.
+        return m[:, source[p, i]] * value[p, i].conj()
+
+    def dressed(
+        m, row, column
+    ):  # the sum over i of psi_i M psi_i. The result has its rows and columns in these blocks.
+        def add(total, i):
+            return total + value[row, i][:, None] * times_majorana(m, i, column)[source[row, i]], None
+
+        return jax.lax.scan(add, jnp.zeros_like(m), jnp.arange(n))[0]
+
+    def trace(a, b):
+        return jnp.sum(a * b.T).real
+
+    four = g12 = g34 = 0.0
+    for p in (0, 1):
+        o = 1 - p
+        first, second = dressed(damped(t1 - t2, o), p, p), dressed(damped(t3 - t4, o), p, p)
+        g12 += trace(damped(1 - t1 + t2, p), first) / n
+        g34 += trace(damped(1 - t3 + t4, p), second) / n
+        rest = damped(1 - t1 + t4, p)
+        if crossed:  # psi_i psi_j psi_i psi_j, with a minus sign from the time ordering
+            a, b, c = damped(t1 - t3, o), damped(t3 - t2, p), damped(t2 - t4, o)
+
+            def add(total, j, a=a, b=b, c=c, rest=rest, p=p):
+                inner = dressed(times_majorana(a, j, p) @ b, p, 1 - p)
+                return total - trace(rest @ inner, times_majorana(c, j, p)) / n**2, None
+
+            four = jax.lax.scan(add, four, jnp.arange(n))[0]
+        else:
+            four += trace(rest @ first @ damped(t2 - t3, p), second) / n**2
+    return jnp.stack([four, g12, g34]) / z
+
+
 def kernel_eigenvalue(h, q: int = 4):
     r"""$k_c(h)$, the eigenvalue of K on $\mathrm{sgn}(\tau_{12}) |\tau_{12}|^{h-1}$ in the conformal limit. h can be complex.
 
@@ -124,9 +185,10 @@ def ope_coefficients(count: int, q: int = 4) -> np.ndarray:
 
 
 def conformal_ladder(z, q: int = 4, terms: int = 40):
-    r"""$\mathcal{F} / (G(\tau_{12}) G(\tau_{34}))$ in the conformal limit for $0 < z < 1$ (Eq. 186).
+    r"""The sum over $h_1, h_2, \dots$ in Eq. 186: a part of $\mathcal{F} / (G(\tau_{12}) G(\tau_{34}))$, for $0 < z < 1$.
 
-    The mode h = 2 is left out. It dominates at low temperature and depends on the temperature.
+    In the conformal limit $\mathcal{F}$ also has the modes with h = 2, which grow as $\beta J$. The integral and the sum
+    of Eq. 184 without them are this sum plus a term from the double pole at h = 2, which Eq. 186 leaves out.
     """
     z = np.asarray(z, float)[..., None]
     return (ope_coefficients(terms, q) * block(dimensions(terms, q), z)).sum(-1)
