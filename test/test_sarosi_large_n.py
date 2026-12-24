@@ -161,7 +161,7 @@ def test_eq105_to_107_solution(compare, q, beta):
 
 
 def kernels(beta, q, points):
-    """The free G, its inverse, and Sigma from the second solver, as matrices on a uniform grid (Eq. 102)."""
+    """The free G, and G and Sigma from the second solver, as matrices on a uniform grid (Eq. 102)."""
     tau = (np.arange(points) + 0.5) * beta / points
     d = tau[:, None] - tau
     r = solve_reference(beta, q)
@@ -185,15 +185,11 @@ def test_eq102_to_104_ladder_of_self_energies(compare):
         assert np.abs(total - closed).max() < 1e-9
         errors.append(distance[-1])
     assert errors[1] < 0.3 * errors[0] < 1e-4
-    # An antiperiodic function: G0 applied to its derivative gives it back.
-    beta, tau, w = 3.0, *((a * 1.5 + b) for a, b in zip(np.polynomial.legendre.leggauss(60), (1.5, 0), strict=True))
+    # Eq. 104: G0 applied to the derivative of an antiperiodic function f gives f back.
+    beta, k = 3.0, np.pi / 3.0
     for t in (0.4, 1.1, 2.9):
-        k = np.pi / beta
-        x, y = np.polynomial.legendre.leggauss(60)
-        low, high = (t * (x + 1) / 2, t * y / 2), (t + (beta - t) * (x + 1) / 2, (beta - t) * y / 2)
-        value = sum(sign / 2 * np.sum(weight * -k * np.sin(k * s)) for sign, (s, weight) in ((1, low), (-1, high)))
-        compare(value, np.cos(k * t))
-    assert np.isclose(w.sum(), beta) and tau.max() < beta
+        before, after = (quad(lambda s: -k * np.sin(k * s) / 2, *ends)[0] for ends in ((0, t), (t, beta)))
+        compare(before - after, np.cos(k * t))
 
 
 @pytest.mark.parametrize("q", [4, 6])
@@ -286,31 +282,25 @@ def lattice_action(g, sigma, step, q):
 def test_eq112_to_116_135_action(compare, q):
     """-I at the solution is log Z/N, and the action is stationary there: (d - Sigma)^(-1) = G."""
     beta = 4.0
+    r = solve_reference(beta, q)
     values, slopes = [], []
     for points in (200, 400, 800):
-        s = large_n.solve(beta, q=q, points=points * 9)  # the grid of the lattice is part of this one
-        tau, g = s.tau[4::9], s.g[4::9]
-        assert np.allclose(tau, (np.arange(points) + 0.5) * beta / points)
-        d = np.asarray(tau)[:, None] - np.asarray(tau)
-        half = reference_interpolation(s, beta)
-        g = np.sign(d) * half(np.abs(d))
-        action, derivative = lattice_action(g, g ** (q - 1), beta / points, q)
-        inverse = np.linalg.inv(derivative - (beta / points) ** 2 * g ** (q - 1))
-        off = ~np.eye(points, dtype=bool)
+        step = beta / points
+        d = (np.arange(points)[:, None] - np.arange(points)) * step
+        g = np.sign(d) * r.g(np.abs(d))
+        action, derivative = lattice_action(g, g ** (q - 1), step, q)
+        inverse = np.linalg.inv(derivative - step**2 * g ** (q - 1))
         values.append(-action)
-        slopes.append(np.abs(inverse - g)[off].max())
+        slopes.append(np.abs(inverse - g)[d != 0].max())
     assert np.allclose(np.array(slopes[1:]) / slopes[:-1], 0.5, atol=0.02)  # first order in the step
     first = 2 * np.array(values[1:]) - values[:-1]
     compare((4 * first[1] - first[0]) / 3, large_n.solve(beta, q=q).log_z, rtol=0, atol=1e-6)
-    # Another G is not a stationary point.
-    wrong = lattice_action(1.1 * g, (1.1 * g) ** (q - 1), beta / points, q)[0]
-    assert abs(-wrong - values[-1]) > 1e-3
-
-
-def reference_interpolation(s, beta):
-    from scipy.interpolate import CubicSpline
-
-    return CubicSpline(np.concatenate([[0], s.tau, [beta]]), np.concatenate([[0.5], s.g, [0.5]]))
+    # The action is stationary: with the solution for another temperature, it changes by the square of the difference.
+    changes = []
+    for x in (0.1, 0.2):
+        other = np.sign(d) * solve_reference((1 + x) * beta, q).g((1 + x) * np.abs(d))
+        changes.append(-lattice_action(other, other ** (q - 1), step, q)[0] - values[-1])
+    assert 3 < changes[1] / changes[0] < 5
 
 
 # Section 4.4: the conformal limit

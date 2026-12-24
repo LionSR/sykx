@@ -3,7 +3,7 @@
 pytest test/test_sarosi_*.py --ledger benchmarks/syk-basics/data/ledger.csv
 python benchmarks/syk-basics/compare.py compute    # the other files in data/
 python benchmarks/syk-basics/compare.py figures
-python benchmarks/syk-basics/compare.py ledger     # writes the ledger into README.md
+python benchmarks/syk-basics/compare.py ledger     # writes the tables into README.md
 """
 
 import csv
@@ -176,7 +176,7 @@ def draw_figures():
             ax.set(xlabel="1 − R(N)", ylabel="N × connected part", title=f"times in the order {order}", xlim=(0, 0.85))
         axes[0].legend()
         axes[1].annotate(
-            "at 0: ladders (diamond), without rungs (cross)", (0.02, 0.02), xycoords="axes fraction", fontsize=7
+            "at 0: ladders (diamond), without rungs (cross)", (0.12, 0.42), xycoords="axes fraction", fontsize=7
         )
         save(fig, "four_point")
 
@@ -218,12 +218,41 @@ def ledger_table():
     return "\n".join(lines)
 
 
+def times_of(row):
+    return ", ".join(f"{float(row[f'tau{k}']):g}" for k in (1, 2, 3, 4))
+
+
+def four_point_table():
+    lines = [
+        "| βJ | Times / β | Sum of ladders | Without rungs | N → ∞ of finite N | Difference | χ² / dof |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in read("four_point.csv"):
+        ours = f"{float(row['finite_n']):.5f} ± {float(row['error']):.5f}"
+        cells = [f"{float(row['beta']):g}", times_of(row), f"{float(row['ladder']):.5f}"]
+        cells += [f"{float(row['without_rungs']):.5f}", ours, f"{float(row['difference']):+.5f}"]
+        lines.append(f"| {' | '.join(cells)} | {float(row['chi2']):.1f} / {row['dof']} |")
+    return "\n".join(lines)
+
+
+def saddle_table():
+    rows = [row for row in read("four_point_saddle.csv") if times_of(row) == "0.75, 0.5, 0.25, 0"]
+    lines = ["| N | " + " | ".join(row["n"] for row in rows) + " | sum of ladders |"]
+    lines.append("| --- |" + " --- |" * (len(rows) + 1))
+    for name, column in (("connected part", "connected"), ("with $G_*$", "with_saddle")):
+        values = " | ".join(f"{float(row[column]):.4f}" for row in rows)
+        lines.append(f"| {name} | {values} | {float(rows[0]['ladder']):.4f} |")
+    return "\n".join(lines)
+
+
 def write_ledger():
     path = HERE / "README.md"
     text = path.read_text(encoding="utf-8")
-    start, end = "<!-- ledger: written by compare.py -->\n", "\n<!-- end of ledger -->"
-    before, rest = text.split(start)
-    path.write_text(before + start + ledger_table() + end + rest.split(end)[1], encoding="utf-8")
+    for name, table in (("ledger", ledger_table), ("four-point", four_point_table), ("saddle", saddle_table)):
+        start, end = f"<!-- {name}: written by compare.py -->\n", f"\n<!-- end of {name} -->"
+        before, rest = text.split(start)
+        text = before + start + table() + end + rest.split(end, 1)[1]
+    path.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

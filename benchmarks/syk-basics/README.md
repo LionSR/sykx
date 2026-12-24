@@ -28,7 +28,77 @@ The four-point function $\mathcal F$ of the notes is divided by $G(\tau_{12})G(\
 A formula that is wrong as printed has a test that must fail (`xfail(strict=True)`, with `printed` in its name) and one for the corrected form, which passes. A definition has no verdict. Then the test named is one that uses it.
 
 <!-- ledger: written by compare.py -->
-
+| Equation | Formula | Test | Reference | Ours − printed | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 87 | $\{\psi_i, \psi_j\} = \delta_{ij}$ | `test_eq87_anticommutators` | matrices of the library and of Eqs. 91 and 92, multiplied out | +2.2e-16 of 1 | matched |
+| 88 | $c_i = (\psi_{2i} - i\psi_{2i+1})/\sqrt2$, $i = 1 \dots K$ | `test_eq88_printed_indices` | matrices of Eqs. 91 and 92 | For i = K it needs $\psi_{N+1}$. The pairs $(2i-1, 2i)$ work | **discrepancy** |
+| 89, 90 | algebra and basis of the complex fermions | `test_eq88_to_90_complex_fermions` | matrices of Eqs. 91 and 92, N = 8 | holds | matched |
+| 91, 92 | recursion for the matrices | `test_eq87_anticommutators`<br>`test_eq91_92_94_hamiltonian` | the algebra, and the energies of the library, which uses other matrices | +1.0e-15 of -0.1659 | matched |
+| 93 | $H = \sum_{ijkl=1}^N J_{ijkl} \psi_i\psi_j\psi_k\psi_l$ | `test_eq93_printed_sum`<br>`test_eq93_ordered_sum` | Tr H² compared with Eq. 94 | +5.8e+02 of 1. With antisymmetric couplings the printed sum is 4! times Eq. 94. With $i<j<k<l$, as in Eq. 108, it is minus Eq. 94 | **discrepancy** |
+| 94 | $H = i^{q/2} \sum_{i_1<\dots<i_q} J_{i_1 \dots i_q} \psi_{i_1} \cdots \psi_{i_q}$ | `test_eq91_92_94_hamiltonian` | exact energies from the matrices of Eqs. 91 and 92, q = 2, 4, 6 | +1.0e-15 of -0.1659 | matched |
+| 95, 127 | $\lim_\beta \lim_N S \sim N$, the limits do not commute | `test_eq95_127_order_of_limits` | exact diagonalization at N = 8 to 16 (S ≤ log 2), and the large-N entropy at βJ = 1000 | +3.9e-04 of 0.2324. The difference is $S/N$ at βJ = 1000 minus Eq. 149 | matched |
+| 96 to 98 | $G(\tau) = \frac1N \sum_i \langle T\psi_i(\tau)\psi_i(0)\rangle$ | `test_eq96_two_point_function_by_definition`<br>`test_eq97_98_average_at_finite_n` | exact diagonalization, one sample at N = 8, and the average at N = 8, 10 and 12, extrapolated | +1.1e-04 of 0.4858. The extrapolated average is compared with the large-N solution at βJ = 1 | definition |
+| 99, 100 | $G^{free} = \frac12 \mathrm{sgn}\,\tau$, $G^{free}(\omega) = -1/(i\omega)$ | `test_eq99_100_free_fermions` | exact diagonalization with J = 0, and a numerical integral | -1.5e-10 of 0.5 | matched |
+| 101 | $\langle J^2 \rangle = 3!\,J^2/N^3$, in general $(q-1)!\,J^2/N^{q-1}$ | `test_eq101_variance` | 40000 samples of the library: mean, variance, kurtosis and independence | -1.5e-03 of 1. The notes call σ, the square root, the variance | matched |
+| 102 to 104 | matrix product, sum of self-energies, inverse of the free G | `test_eq102_to_104_ladder_of_self_energies` | partial sums on a grid against the second solver at βJ = 3, and an integral | +5.6e-17 of 0.4067 | matched |
+| 105 to 107 | $G = [\partial_\tau - \Sigma]^{-1}$, $\Sigma = J^2 G^{q-1}$ | `test_eq105_to_107_solution` | `test/reference.py`, a spectral solver in imaginary time, q = 2, 4, 6 and βJ = 1, 10, 40 | -1.0e-11 of 0.05205. G agrees within 1e-10 | matched |
+| 108 | path integral for fixed couplings | `test_eq108_path_integral_for_two_body_couplings` | exact diagonalization at q = 2, N = 8, where it is a determinant | +1.5e-14 of 5.375. Not tested directly for q = 4. There the sign $i^{q/2}$ is left out, which does not change averages | partial |
+| 109, 110 | average over the couplings | `test_eq109_110_average_over_the_couplings` | numerical average of Z at N = 4 with the library | -1.8e-15 of 4.304 | matched |
+| 111 | $\sum_{i<j<k<l} (\psi\psi\psi\psi)(\tau)(\psi\psi\psi\psi)(\tau') = \frac{1}{4!}[\sum_i \psi_i(\tau)\psi_i(\tau')]^4$ | `test_eq111_quartic_term` | products of anticommuting numbers written out, N = 6, q = 2, 4, 6 | holds. Exact. For q = 2 and 6 it needs the factor $i^q$ from Eq. 94 | matched |
+| 112 to 114 | G and Σ as fields, and the determinant | `test_eq112_to_116_135_action` | steps from Eq. 110 to Eq. 115 | -7.7e-09 of 0.4334. Tested only through the value of Eq. 116 | partial |
+| 115, 116, 135 | $I = -\frac12\log\det(\partial_\tau - \Sigma) + \frac12\iint(\Sigma G - \frac{J^2}{q}G^q)$, $Z \sim e^{-NI}$ | `test_eq112_to_116_135_action` | determinants on a lattice at βJ = 4, extrapolated, q = 4, 6: value and stationary point | -7.7e-09 of 0.4334 | matched |
+| 117 | $1/G(\omega) = -i\omega - \Sigma(\omega)$ | `test_eq117_frequency_form` | numerical transforms of the second solution, βJ = 10 | +5.4e-08 of 0.2839i | matched |
+| 118, 121, 122 | $G_c = b\,\mathrm{sgn}\,\tau/\vert \tau\vert ^{2\Delta}$ solves the equations without $\partial_\tau$ | `test_eq118_121_122_125_conformal_solution` | numerical Fourier integrals, q = 4, 6, 8 | +1.9e-14 of -1 | matched |
+| 119, 120 | $G \to [\phi'\phi']^\Delta G(\phi, \phi)$ is a symmetry | `test_eq119_120_reparametrization` | numerical integral of GΣ for a map that is not projective, q = 4, 6 | -2.5e-09 of 0. The integral relative to its parts | matched |
+| 123, 124 | $d_\Delta(\omega) = 2i\cos(\pi\Delta)\Gamma(1-2\Delta)\,\omega^{2\Delta-1}$ | `test_eq123_124_fourier_transform` | numerical integration, ω > 0 | +4.5e-14 of 1.772i | matched |
+| 125 | $b^q = \frac{1}{\pi J^2}(\frac12 - \frac1q)\tan\frac\pi q$ | `test_eq118_121_122_125_conformal_solution`<br>`test_eq125_126_low_temperature` | numerical integrals, and solutions at βJ = 200 to 800, extrapolated, q = 4, 6 | +6.6e-06 of 0.6279 | matched |
+| 126 | $G_c = b\,[\pi/(\beta\sin\frac{\pi\tau}{\beta})]^{2\Delta}$ | `test_eq126_solves_the_equations`<br>`test_eq125_126_low_temperature` | the same, and the equations at finite temperature | +6.6e-06 of 0.6279 | matched |
+| 128, 129 | $G = \frac12 e^{g/(q-1)}$, $\Sigma = J^2 2^{1-q} e^g$ | `test_eq128_129_134_large_q` | large-N solutions at q = 32, 64, 128, extrapolated, β𝒥 = 2 and 10 | +6.4e-07 of 0.09092 | matched |
+| 130 | 1/G(ω) to first order in 1/q | `test_eq130_expansion_of_the_inverse` | large-N solutions at q = 32 and 64 | -1.8e-04 of 0.25. The error falls by 4 from q = 32 to 64; the ratio is listed | matched |
+| 131, 132 | $\Sigma(\omega) = -\frac{\omega^2}{2q}[\mathrm{sgn}\,g](\omega)$, $g'' = 2\mathcal J^2 e^g$ | `test_eq131_to_134_differential_equation`<br>`test_eq133_general_solution` | numerical integration of the differential equation | +9.4e-11 of 0 | matched |
+| 133, 134 | $e^{g/2} = \cos\frac{\pi v}{2}/\cos[\pi v(\frac12 - \frac\tau\beta)]$, $\beta\mathcal J = \pi v/\cos\frac{\pi v}{2}$ | `test_eq128_129_134_large_q`<br>`test_eq131_to_134_differential_equation`<br>`test_eq133_general_solution` | the same, and large-N solutions, extrapolated in q | +9.4e-11 of 0 | matched |
+| 136, 137 | $J\partial_J(-\beta F/N) = \frac{J^2\beta}{q}\int G^q$, and the slope of G at 0 | `test_eq136_to_138_energy` | differences of log Z, and the second solver, βJ = 6 | +3.3e-10 of 0.2206 | matched |
+| 138 | $\partial_\tau G(0^+) = \frac1N\sum_i\langle[H,\psi_i]\psi_i\rangle$ | `test_eq138_commutator` | matrices: the sum is qH, N = 8, 10 | +8.3e-17 of -0.2056 | matched |
+| 139 | $\partial_\tau G(0^+) = -\frac{\pi v}{\beta q}\tan\frac{\pi v}{2}$ | `test_eq139_to_143_thermodynamics_at_large_q` | large-N solutions at q = 32, 64, 128, extrapolated | +3.9e-07 of -1.707 | matched |
+| 140, 141 | derivatives in β𝒥 and v | `test_eq140_141_derivatives` | numerical differences | +5.2e-10 of 0.05885. A consistency check: both sides follow from Eqs. 134 and 142 | matched |
+| 142, 143 | $-\frac{\beta F}{N} = \frac12\log2 + \frac{\pi v}{q^2}(\tan\frac{\pi v}{2} - \frac{\pi v}{4})$, $\frac SN = \frac12\log2 - (\frac{\pi v}{2q})^2$ | `test_eq139_to_143_thermodynamics_at_large_q` | large-N solutions at q = 32, 64, 128, extrapolated, β𝒥 = 2 and 10 | +3.9e-07 of -1.707 | matched |
+| 144 | expansion of Eq. 142 at strong coupling | `test_eq144_strong_coupling` | Eq. 142 at β𝒥 = 100 to 400 | +2.9e-03 of 0.25. The remainder falls as 1/(β𝒥)²; the ratio for a factor 2 is listed | matched |
+| 145 | $\partial_q(-\frac{\beta F}{N}) = -\frac{J^2\beta}{2q}\int[\log G - \frac1q]G^q$ | `test_eq145_printed_sign` | differences of log Z at q = 4 ± 0.02 and 4 ± 0.04, βJ = 5 | -2.0e-01 of 0.0994. The sign should be +. Then the difference is below 1e-9 | **discrepancy** |
+| 146, 147 | the same with the conformal G and a cutoff | `test_eq146_147_cutoff_integral` | numerical integration | -1.9e-03 of 1.571. The expansion in brackets is right. The prefactor has the wrong sign of Eq. 145. The listed difference is O(δ) | **discrepancy** |
+| 148 | $\partial_q(S_0/N) = -J^2\pi^2 b^q/q^2$ | `test_eq148_printed_sign` | S₀ from solutions at βJ = 100 to 400, q = 3.8 to 4.2 | +9.8e-02 of -0.04909. The sign should be + | **discrepancy** |
+| 149 | $\frac{S_0}{N} = \frac12\log2 - \int_0^{1/q}\pi(\frac12 - x)\tan\pi x\,dx$ | `test_eq149_residual_entropy` | solutions at βJ = 100 to 400, extrapolated, q = 3.5 to 8 | +2.2e-06 of 0.3136 | matched |
+| 150, 151, 154 | effective action, transformed Σ, regularized derivative | `test_eq152_first_line`<br>`test_eq154_155_regularized_derivative` | used in the tests of Eqs. 152 to 162 | — | definition |
+| 152 | $I_{eff} = \frac12(\mathrm{Tr}[\partial_\tau G^\phi] - \mathrm{Tr}[\partial_\tau G])$, second line | `test_eq152_printed_sign` | G(ω) and Σ(ω) of the conformal solution, by numerical integration | +1.2e+00 of 0.6093i. By Eq. 118, $\Sigma^{-1} = -G$, so the sign should be −. The line after Eq. 159 is right again, because it has $G(\tau_1, \tau_2)$ where the trace has $G(\tau_2, \tau_1)$ | **discrepancy** |
+| 152, first line | first order in the derivative | `test_eq152_first_line` | determinants of random antisymmetric matrices | +4.0e-08 of 2.699 | matched |
+| 153 | $G \approx \frac12\mathrm{sgn}\,\tau$ at short times | `test_eq153_short_times` | second solver, βJ = 40 | -9.9e-04 of 0.5 | matched |
+| 155 | $\delta_\epsilon = e^{-\vert \tau\vert /\epsilon}/(2\epsilon)$ | `test_eq154_155_regularized_derivative` | numerical integration | +1.9e-03 of 0.25. The error of the derivative falls as ε²; the ratio for a factor 2 is listed | matched |
+| after 155 | $[\partial\delta_\epsilon]^{-1} = \frac12\mathrm{sgn}\,\tau - \epsilon^2\pi\,\delta'(\tau)$ | `test_inverse_after_eq155_printed` | applied to the regularized derivative of a Gaussian | +1.9e-01 of 0.8847. Without the factor π it is the inverse. The same π is in Eq. 162, where it has no effect | **discrepancy** |
+| 156, 157, 159 | regularized G and action | `test_eq161_162_with_one_sixth` | used in the direct evaluation of the action | — | definition |
+| 158 | $G^{\phi,\epsilon} = [\phi'\phi'/(\phi-\phi)^2]^{1/q}\,\mathrm{sgn}_\epsilon$ | `test_eq158_printed` | Eq. 156 for φ = τ | -4.9e-01 of 1.054. The factor b is missing. Eq. 161 has it | **discrepancy** |
+| 160 | coefficient of the Schwarzian, $\frac{1}{12q}$ | `test_eq160_printed_coefficient` | the left side for φ = sinh τ + 0.3 τ², extrapolated, q = 4, 6 | +8.3e-02 of 0.08333. It should be $\frac{1}{6q}$ | **discrepancy** |
+| 161, 162 | $I_{eff} \approx -\frac{\epsilon}{24q}\int S$ and $-\frac{b}{24q}\Gamma(3-\frac2q)\epsilon^{1-2/q}\int S$ | `test_eq161_162_printed` | numerical integral of the line after Eq. 159 for φ = tan(πτ/β), q = 4, 6; the ratio is listed | +1.0e+00 of 1. Both are too small by 2, because of Eq. 160. Their dependence on ε, b and q is right | **discrepancy** |
+| 163 | $I_{eff} \sim \frac1J\int S$ | `test_eq163_scaling` | large-N entropy at βJ = 100 to 800, q = 4, 6 | -2.5e-02 of 0.5. Only the scaling, which is all that the notes claim. $\beta(S - S_0)$ has a limit; the ratio of its steps is listed | matched |
+| 164 | conformal blocks $z^h\,{}_2F_1(h,h,2h,z)$ | `test_eq164_block`<br>`test_eq164_free_fermions` | the Casimir equation by differences, and free fermions, q = 4, 6 | +1.8e-14 of 0 | matched |
+| 165 | $z = \tau_{12}\tau_{24}/(\tau_{13}\tau_{24})$ | `test_eq165_printed` | a projective map must not change z | -9.2e-02 of 0. The numerator should be $\tau_{12}\tau_{34}$ | **discrepancy** |
+| 166 | four-point function as a correlator of G | `test_eq166_by_definition` | matrices with evolution and time ordering written out, N = 6 | -3.9e-16 of 0.225. `four_point.thermal_average` against the definition | definition |
+| 167 | $G_*G_*[1 + \frac1N\mathcal F]$ | `test_eq166_167_173_ladder_at_finite_n` | exact diagonalization at N = 8, 10, 12, extrapolated, both time orders, βJ = 1 | -4.2e-04 of 0.01269. Holds for the connected part. With the saddle point $G_*$, as printed, the correction of G itself is of the same order (see below) | partial |
+| 168, 170, 171 | quadratic action with $\tilde K^{-1} - 1$ | `test_eq168_170_171_quadratic_action` | second difference of Eq. 116, from the determinant, q = 4, 6; the relative error is listed | +2.7e-07 of 0 | matched |
+| 169, 172 | $\mathcal F = G(\tau_{12})^{-2/q}G(\tau_{34})^{-2/q}Q^{-1}$ | `test_eq169_172_printed_exponent` | `four_point.ladder`, which agrees with exact diagonalization | -2.3e+00 of 2.418. By Eq. 168 the exponent is $-q/2$. Eq. 172 also leaves out the constant $2/(J^2(q-1))$ | **discrepancy** |
+| 173 to 176 | $Q^{-1} = \sum_n \tilde K^n \tilde K$ and its eigenvectors | `test_eq172_to_176_ladder`<br>`test_eq166_167_173_ladder_at_finite_n` | sum, inverse and eigenvectors of a matrix, and exact diagonalization | -4.2e-04 of 0.01269 | matched |
+| 177 to 180 | generators, Casimir operator and eigenfunctions | `test_eq177_algebra`<br>`test_eq178_to_180_eigenfunctions`<br>`test_eq178_commutes_with_the_kernel` | automatic derivatives at random points | +1.1e-14 of 4.421 | matched |
+| 181 | $k_c(\lambda)$ for q = 4, ∞ and 2 | `test_eq181_kernel_eigenvalue`<br>`test_eq181_printed_cases` | numerical Fourier integrals, q = 4, 6, 8; `four_point.kernel_eigenvalue` covers every q | -1.5e-13 of -2.361 | matched |
+| 182, 183 | complete set $\lambda = \frac12 + is$ and $2n$ | `test_eq175_182_183_completeness` | the ladder without rungs, a product of two G, with the weights of arXiv:1604.07818 | -4.6e-09 of 0.2929. Without λ = 2 the sum fails | matched |
+| 184 | the discrete sum as residues | `test_eq184_printed` | residues by a numerical contour integral, weights of arXiv:1604.07818 | +2.6e-07 of 4.881e-08. With the integral over ds of Eq. 183, the residues need a factor 2π | **discrepancy** |
+| 185 | $k_c(h_m) = 1$ | `test_eq185_dimensions` | $h_1 = 3.7735$, printed in arXiv:1604.07818, and the limit of large q | +3.6e-05 of 3.773 | matched |
+| 186 | $\mathcal F = \sum_m c_{h_m}^2 z^{h_m}{}_2F_1$, from Eq. 184 | `test_eq184_to_186_printed` | numerical integral of Eq. 184 at z = 0.2 and 0.5, q = 4, 6 | +1.2e-02 of 9.265e-05. Eq. 184 without n = 1 also gives a term from a double pole at λ = 2, which is most of it at these z. With this term the two sides agree within 1e-6 | **discrepancy** |
+| 187 | $h_m \approx 2\Delta + 1 + 2m + \frac{3}{2\pi m}$ | `test_eq187_large_dimensions` | solutions of Eq. 185 up to m = 80 | -1.9e-03 of 0.5. The relative error of the shift falls as 1/m; the ratio for a factor 2 is listed | matched |
+| 188 | $\mathcal O_m$ with 2m + 1 derivatives | `test_eq188_one_primary_for_odd_derivatives` | rank of the primary condition, up to 8 derivatives | holds. One operator for each odd number, none for even | matched |
+| 189 | field peaked at λ = h | — |  | Its action is tested through Eqs. 190 and 191 | definition |
+| 190 | expansion of $1/k_c$ at $h_m$ | `test_eq190_expansion_of_the_kernel` | `kernel_eigenvalue` for q = 4 | -3.0e-03 of 0.25. The error is of second order; the ratio for a factor 2 is listed | matched |
+| 191 | $(\tilde K^{-1} - 1)g_m \approx \frac{k_c'(h_m)}{2h_m - 1}(C - M_m^2)g_m$ | `test_eq191_printed_sign` | eigenvalues of both sides near $h_2$ | +1.2e+00 of -0.5862. The sign should be −, as in Eq. 190 | **discrepancy** |
+| 192 | $\vert \tau_{12}\vert C\vert \tau_{12}\vert ^{-1} = z^2(-\partial_t^2 + \partial_z^2)$ | `test_eq192_laplacian` | automatic derivatives | -4.4e-16 of 1.03 | matched |
+| 193 | action of a scalar field in AdS2 | `test_eq193_quadratic_action` | numerical integrals for two fields | +1.2e-05 of 0.5. Up to a constant factor 1/2, and the factor of Eq. 191, which the notes drop | matched |
+| 194 | geodesic integral and operator product | `test_eq194_geodesic_integral` | numerical integrals for four choices of momentum and points | -9.9e-13 of 9.99. The ratio is the same for all four | matched |
 <!-- end of ledger -->
 
 ## Differences from the paper
@@ -54,11 +124,35 @@ A formula that is wrong as printed has a test that must fail (`xfail(strict=True
 
 **Eq. 167.** The formula has the saddle point $G_*$, and the text does not mention corrections to it. At order 1/N the average of G is not $G_*$, because the fluctuations shift it. So $\mathcal F$ is N times the connected part, $\langle GG\rangle - \langle G\rangle\langle G\rangle$. With $G_*$ the same quantity has another limit. Exact diagonalization at βJ = 1, for times 3/4, 1/2, 1/4 and 0 (in units of β):
 
-<!-- saddle -->
+<!-- saddle: written by compare.py -->
+| N | 8 | 10 | 12 | 14 | 16 | sum of ladders |
+| --- | --- | --- | --- | --- | --- | --- |
+| connected part | 0.0062 | 0.0075 | 0.0084 | 0.0091 | 0.0095 | 0.0127 |
+| with $G_*$ | 0.0531 | 0.0557 | 0.0574 | 0.0583 | 0.0592 | 0.0127 |
+<!-- end of saddle -->
 
 ## Four-point function at finite N
 
-SADDLE_TEXT
+$\mathcal F$ is compared in the normalization of `sykx.four_point`, without the division by $G(\tau_{12})G(\tau_{34})$: N times the connected part of $\frac{1}{N^2}\sum_{ij}\langle T\psi_i\psi_i\psi_j\psi_j\rangle$. The sizes are N = 8 to 18, with 100000 to 300 samples.
+
+At these sizes the corrections are not small, and a polynomial in 1/N misses the limit. We use two exact facts. The average self-energy at finite N is smaller by (1 − 1/N)(1 − 2/N)(1 − 3/N), which we absorb in β. The fourth cumulant of the energies is $-32R(N)/N$, with $R = (N-4)(N^2-11N+36)/((N-1)(N-2)(N-3))$ ([arXiv:1610.03816](https://arxiv.org/abs/1610.03816)). R is 0.23 at N = 8, 0.56 at N = 18 and 1 at infinite N. The fit is $\mathcal F + (1 - R)(a + b/N)$. We chose this form after a fit with b = 0 had $\chi^2$ of 10 to 15 at βJ = 1 and more than 300 at βJ = 2, both for 4 degrees of freedom.
+
+<!-- four-point: written by compare.py -->
+| βJ | Times / β | Sum of ladders | Without rungs | N → ∞ of finite N | Difference | χ² / dof |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.75, 0.5, 0.25, 0 | 0.01269 | 0.00341 | 0.01256 ± 0.00007 | -0.00013 | 6.2 / 3 |
+| 1 | 0.875, 0.5, 0.25, 0 | 0.01927 | 0.00515 | 0.01910 ± 0.00011 | -0.00017 | 6.5 / 3 |
+| 1 | 0.75, 0.25, 0.5, 0 | -0.46072 | -0.47883 | -0.46103 ± 0.00022 | -0.00031 | 6.6 / 3 |
+| 1 | 0.5, 0.125, 0.25, 0 | -0.46756 | -0.48143 | -0.46782 ± 0.00018 | -0.00026 | 6.7 / 3 |
+| 2 | 0.75, 0.5, 0.25, 0 | 0.03214 | 0.00993 | 0.03114 ± 0.00017 | -0.00100 | 14.8 / 3 |
+| 2 | 0.875, 0.5, 0.25, 0 | 0.05019 | 0.01524 | 0.04903 ± 0.00025 | -0.00116 | 11.7 / 3 |
+| 2 | 0.75, 0.25, 0.5, 0 | -0.39331 | -0.43301 | -0.39556 ± 0.00055 | -0.00224 | 8.5 / 3 |
+| 2 | 0.5, 0.125, 0.25, 0 | -0.40867 | -0.44088 | -0.41102 ± 0.00048 | -0.00234 | 8.3 / 3 |
+<!-- end of four-point -->
+
+At βJ = 1 the extrapolation agrees with the sum of ladders within 1.1%, and within two standard errors. At βJ = 2 it is 0.6% to 3.1% off, 4 to 6 standard errors, and $\chi^2$ is too large for the fit. So the difference at βJ = 2 comes at least in part from the form of the fit. The rungs are needed in every case: without them the values are far off.
+
+![Four-point function against 1 - R(N)](figures/four_point.png)
 
 ## Figures
 
@@ -94,11 +188,11 @@ Two CPU cores, 7 GB of memory, no GPU, 64-bit numbers. Compilation is included.
 
 | Run | Wall time |
 | --- | --- |
-| The tests of this section, with the slow ones | about 3 minutes |
-| Four-point function at finite N, 17 sizes and temperatures | COST |
+| The tests of this section, with the slow ones | 2 minutes |
+| Four-point function at finite N, 17 sizes and temperatures | 39 minutes |
 | The other tables and the figures | under a minute |
 
-An earlier version of the finite-N run, with the same samples, took about 25 minutes and was repeated, so that the data come from the script in this folder. Its values were the same.
+The other processes on the machine shared the two cores. An earlier version of the finite-N run was stopped after about 25 minutes and started again, so that all data come from the script in this folder. The 13 sizes that it had finished gave the same values.
 
 ## Run it again
 
