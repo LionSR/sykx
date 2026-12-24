@@ -26,6 +26,13 @@ def test_large_q(beta_curly_j):
     assert abs(2 * errors[1] - errors[0]) < 1e-3
 
 
+@pytest.mark.parametrize(("q", "printed"), [(4, 0.620), (7, 0.799), (10, 0.863)])
+def test_infinite_temperature(q, printed):
+    r"""$\lambda_L/(2\mathcal{J})$ as printed in Table I of arXiv:1812.08657."""
+    x = 1e-3
+    assert np.isclose(exponent(x, q, 2**13) * np.pi / x, printed, rtol=0, atol=6e-4)
+
+
 def test_strong_coupling():
     r"""$\lambda_L = \frac{2\pi}{\beta} (1 - 4.28/(\beta\mathcal{J}))$ for q = 4, as printed in Eq. 3.167."""
     x = np.array([50.0, 100.0, 200.0])
@@ -64,7 +71,9 @@ def test_thermal_eigenvalue(q, alpha_g):
     solutions = [large_n.solve(y / curly_j(q), q, points=2**15) for y in x]
     assert all(s.change < 1e-11 for s in solutions)
     for n in (2, 3):
-        slopes = [(1 - chaos.thermal_eigenvalue(s, n, q)) * y / n for s, y in zip(solutions, x, strict=True)]
+        slopes = [
+            (1 - chaos.thermal_eigenvalue(s.g, y / curly_j(q), n, q)) * y / n for s, y in zip(solutions, x, strict=True)
+        ]
         assert np.isclose(np.polyfit(1 / x, slopes, 2)[2], alpha_k, rtol=0.01)
 
 

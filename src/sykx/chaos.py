@@ -88,20 +88,18 @@ def exponent(solution: Solution, q: int = 4, *, iterations: int = 40, tolerance:
     return Growth(growth, k, mode / jnp.abs(mode).max(), change)
 
 
-def thermal_eigenvalue(solution, n: int, q: int = 4, *, pairs: int = 400) -> float:
+def thermal_eigenvalue(g, beta: float, n: int, q: int = 4, *, pairs: int = 400) -> float:
     r"""$k(2, n)$, the largest eigenvalue of the kernel in imaginary time (Eq. 3.44) at total frequency $2\pi n/\beta$, $n \ge 2$,
     on functions with $F(\tau_1, \tau_2) = -F(\tau_2, \tau_1)$.
 
-    `solution` comes from `large_n.solve`. The h = 2 mode has the eigenvalue 1 at strong coupling, and
-    $1 - \alpha_K |n|/(\beta\mathcal{J})$ to the next order (Eq. 3.125). `pairs` cuts off the pairs of Matsubara
-    frequencies, and the error falls as a power of it. Compare two values.
+    `g` holds G at the midpoints $\tau = (k + 1/2)\beta/$`points`, as in `large_n.solve`. At strong coupling the h = 2 mode
+    has the eigenvalue 1, and $1 - \alpha_K |n|/(\beta\mathcal{J})$ to the next order (Eq. 3.125). `pairs` cuts off the pairs
+    of Matsubara frequencies, and the error falls as a power of it. Compare two values.
     """
     if n < 2:
         raise ValueError("n = 0 and 1 have no h = 2 mode")
-    g = np.asarray(solution.g)
-    points = len(g)
-    beta = float(solution.tau[0]) * 2 * points
-    fraction = (np.arange(points) + 0.5) / points
+    g = np.asarray(g)
+    fraction = (np.arange(len(g)) + 0.5) / len(g)
 
     def transform(values, k):
         return beta * np.array([np.mean(values * np.exp(1j * np.pi * x * fraction)) for x in k])
