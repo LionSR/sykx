@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 from gaussianx.experiment import read_arrays, read_rows, write_rows
-from scipy.optimize import brentq, least_squares
+from scipy.optimize import least_squares
 from settings import (
     ALPHA_G,
     CHAOS_COEFFICIENT,
@@ -30,12 +30,12 @@ from settings import (
     conformal_wightman,
     corrections,
     f_0,
-    k_c,
     k_r_slope,
 )
 
 from sykx import limits
 from sykx.conventions import curly_j
+from sykx.four_point import dimensions
 
 
 def number(text):
@@ -48,7 +48,7 @@ def table(name):
 
 def next_dimension(q):
     """The dimension h_1 of the first irrelevant operator. The paper prints 3.7735 for q = 4."""
-    return brentq(lambda h: k_c(h, q) - 1, 3 + 2 / q + 1e-9, 4.9)
+    return float(dimensions(1, q)[0])
 
 
 def extrapolate(x, y, q):
@@ -375,7 +375,12 @@ def growth_of_size():
 
 
 def spectrum():
-    """Fig. 13 and the counts of levels in bands of width 0.3 J (Section 5)."""
+    """Fig. 13 and the counts of levels in bands of width 0.3 J (Section 5).
+
+    The paper does not say where the bands are. `center` is |E| < 0.15 J, `edge` the lowest and the highest 0.3 J of each
+    spectrum, and `next_to_edge` the 0.3 J after that. The error of a slope takes the scatter of log(count) between
+    realizations at N = 24 for every N.
+    """
     data, width = read_arrays(DATA / "levels.nc"), 0.3
     counts, single = [], data["n32"].values.ravel()
     histogram, edges = np.histogram(single, bins=300)
@@ -409,11 +414,15 @@ def spectrum():
         for sizes in ((24, 26, 28, 30, 32), (24, 28, 32)):
             samples = [np.log([row[band] for row in counts if row["n"] == n]) for n in sizes]
             slope = np.polyfit(sizes, [s.mean() for s in samples], 1)[0]
+            weights = np.array(sizes) - np.mean(sizes)
+            weights /= weights @ weights
+            error = samples[0].std(ddof=1) * np.sqrt(np.sum(weights**2 / [len(s) for s in samples]))
             fits.append(
                 {
                     "band": band,
                     "sizes": " ".join(map(str, sizes)),
                     "slope": slope,
+                    "slope_error": error,
                     "paper": paper,
                     "difference": slope - paper,
                 }

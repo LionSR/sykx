@@ -7,7 +7,7 @@ sets J = 1, so $\beta = \beta\mathcal{J}\,/\,$`curly_j(q)`. Its Hamiltonian is t
 from pathlib import Path
 
 import numpy as np
-from scipy.special import digamma, gamma
+from scipy.special import digamma
 
 from sykx import limits
 from sykx.conventions import curly_j, energy_factor
@@ -45,13 +45,6 @@ def alpha_g_pade(q):
 def alpha_0(q):
     """Eq. 3.50."""
     return 2 * np.pi * q / ((q - 1) * (q - 2) * np.tan(np.pi / q))
-
-
-def k_c(h, q):
-    """Eigenvalue of the conformal kernel (Eq. 3.73), with k_c(2) = 1 and k_c(0) = 1 - q."""
-    prefactor = gamma(1.5 - 1 / q) * gamma(1 - 1 / q) / (gamma(0.5 + 1 / q) * gamma(1 / q))
-    ratio = gamma(1 / q + h / 2) * gamma(0.5 + 1 / q - h / 2) / (gamma(1.5 - 1 / q - h / 2) * gamma(1 - 1 / q + h / 2))
-    return -(q - 1) * prefactor * ratio
 
 
 def alpha_k_factor(q):

@@ -10,6 +10,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from scipy.linalg import eigvalsh
+from scipy.special import gamma
 
 from .model import _need_double
 from .real_time import Solution, half_line, to_frequency, to_time
@@ -86,6 +87,15 @@ def exponent(solution: Solution, q: int = 4, *, iterations: int = 40, tolerance:
     pair = jnp.abs(half_line(solution.rho, d_omega, growth / 2)) ** 2
     mode = to_time(pair * to_frequency(root * v, dt), d_omega).real
     return Growth(growth, k, mode / jnp.abs(mode).max(), change)
+
+
+def conformal_eigenvalue(h, q: int = 4):
+    r"""$k_R(h)$, the eigenvalue of the retarded kernel at strong coupling for the growth rate $-2\pi h/\beta$ (Eq. 3.156).
+
+    $k_R(-1) = 1$, so $\lambda_L$ is $2\pi/\beta$ at strong coupling.
+    """
+    d, h = 2 / q, np.asarray(h)
+    return gamma(3 - d) * gamma(d - h) / (gamma(1 + d) * gamma(2 - d - h))
 
 
 def thermal_eigenvalue(g, beta: float, n: int, q: int = 4, *, pairs: int = 400) -> float:

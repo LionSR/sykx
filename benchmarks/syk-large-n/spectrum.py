@@ -1,8 +1,8 @@
 r"""All energies of single random Hamiltonians with q = 4, for Fig. 13 (N = 32) and the counts of levels in Section 5.
 
 python spectrum.py run N [SECONDS]   computes the missing blocks for N; saves its state and stops after SECONDS (default 480)
-python spectrum.py check             compares with SYK.levels at N = 8, 10, 12, 16 and 20
-python spectrum.py collect           writes data/levels.nc
+python spectrum.py check             compares with SYK.levels for N from 8 to 26
+python spectrum.py collect           writes data/levels.nc and tests the moments of every spectrum
 
 For N mod 8 = 0 the Majorana operators can be real matrices. Then H is real and symmetric, and a block with N = 32 fits
 in 4.3 GB in single precision. Its eigenvalues have an error of the order of 1e-6 J.
@@ -17,10 +17,10 @@ import jax
 import numpy as np
 import scipy.linalg
 import xarray
-from gaussianx.experiment import write_arrays
+from gaussianx.experiment import write_arrays, write_rows
 from settings import DATA, RUNS
 
-from sykx import SYK
+from sykx import SYK, chords
 from sykx.model import majorana, product, symmetry_class
 
 ROOT = RUNS / "spectrum"
@@ -68,11 +68,12 @@ def build(n, couplings, block, dtype):
 
 
 def multiply(a, v):
-    """A times v, from the blocks on and below the diagonal."""
+    """A times v, from the entries on and below the diagonal."""
     out = np.zeros_like(v)
     for j in range(0, len(a), CHUNK):
         k = j + CHUNK
-        out[j:k] += a[j:k, j:k] @ v[j:k]
+        lower = np.tril(a[j:k, j:k])
+        out[j:k] += lower @ v[j:k] + np.tril(lower, -1).conj().T @ v[j:k]
         if k < len(a):
             out[k:] += a[k:, j:k] @ v[j:k]
             out[j:k] += a[k:, j:k].conj().T @ v[k:]
@@ -82,7 +83,7 @@ def multiply(a, v):
 def reduce_to_band(a, first, seconds):
     """Householder reduction to BAND diagonals below the main one, in place, from column `first`.
 
-    Only the blocks on and below the diagonal are kept up to date. Returns the column where it stopped.
+    Only the entries on and below the diagonal are kept up to date. Returns the column where it stopped.
     """
     begin, n = perf_counter(), len(a)
     for k in range(first, n - BAND - 1, BAND):
@@ -160,24 +161,31 @@ def run(n, seconds):
                 position.unlink(missing_ok=True)
                 state.unlink(missing_ok=True)
                 print(n, sample, block, "done", f"{perf_counter() - begin:.0f} s", flush=True)
+            del a  # two matrices do not fit in memory for N = 32
             with log.open("a") as f:
                 f.write(f"{here} {stop} {perf_counter() - begin:.0f}\n")
 
 
 def check():
-    for n in (8, 10, 12, 16, 20):
+    """N = 24 and 26 have blocks larger than CHUNK, so they test every part of the reduction."""
+    rows = []
+    for n in (8, 10, 12, 16, 20, 24, 26):
         j = couplings(n, 0)
         with jax.enable_x64():
             exact = np.sort(np.asarray(SYK(n).levels(j)).ravel())
         ours = []
-        for block in (0, 1):
+        for block in blocks(n):
             a = build(n, j, block, np.float32 if n % 8 == 0 else np.complex64)
             reduce_to_band(a, 0, np.inf)
             ours.append(eigenvalues(a) if len(a) > BAND + 1 else np.linalg.eigvalsh(a))
-        print(n, "largest difference from SYK.levels:", np.abs(np.sort(np.ravel(ours)) - exact).max())
+        levels = np.sort(np.ravel(ours * (2 // len(ours))))
+        rows.append({"n": n, "largest_difference": np.abs(levels - exact).max()})
+        print(rows[-1], flush=True)
+    write_rows(DATA / "levels_check.csv", rows)
 
 
 def collect():
+    moments = []
     data = xarray.Dataset(attrs={"q": 4, "units": "J", "seed": "jax.random.fold_in(jax.random.key(N), sample)"})
     for n, samples in SAMPLES.items():
         found = [[path(n, s, b) for b in blocks(n)] for s in range(samples)]
@@ -185,9 +193,27 @@ def collect():
             print("missing: N =", n)
             continue
         values = np.stack([[np.load(p) for p in row] for row in found]).astype(np.float32)
+        for sample in range(samples):
+            # Tr H^2/2^(N/2) is the sum of the squares of the couplings times 2^(-q), exactly.
+            e = values[sample].astype(float)
+            exact, second = np.sum(couplings(n, sample) ** 2) / 16, np.mean(e**2)
+            moments.append(
+                {
+                    "n": n,
+                    "sample": sample,
+                    "mean": e.mean(),
+                    "second_moment": second,
+                    "exact": exact,
+                    "relative_difference": second / exact - 1,
+                    "kurtosis": np.mean(e**4) / second**2,
+                    "expected_kurtosis": 2 + chords.crossing(n, 4),
+                }
+            )
+            assert abs(second / exact - 1) < 1e-4, (n, sample)
         note = "both blocks" if len(blocks(n)) == 2 else "one block; the other has the same levels"
         data[f"n{n}"] = ((f"sample_{n}", f"block_{len(blocks(n))}", f"level_{n}"), values, {"note": note})
     write_arrays(DATA / "levels.nc", data)
+    write_rows(DATA / "levels_moments.csv", moments)
 
 
 if __name__ == "__main__":

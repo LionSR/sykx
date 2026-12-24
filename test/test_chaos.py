@@ -63,6 +63,19 @@ def test_quadrature_in_time():
     assert np.allclose((mode / mode[n])[near], growth.mode[middle + window[near]], atol=2 * dt**2)
 
 
+@pytest.mark.parametrize("q", [4, 6])
+def test_conformal_eigenvalue(q):
+    """The kernel at finite coupling approaches Eq. 3.156, and the difference falls as 1/beta."""
+    h, difference = -np.array([0.5, 1.0, 1.5]), []
+    for beta_curly_j in (100.0, 200.0):
+        beta = beta_curly_j / curly_j(q)
+        s = real_time.solve(beta, q, points=2**17, omega_max=45 * curly_j(q))
+        k = [chaos.retarded_eigenvalue(s, -2 * np.pi * x / beta, q)[0] for x in h]
+        difference.append(np.array(k) - chaos.conformal_eigenvalue(h, q))
+    assert np.abs(difference[1]).max() < 0.02
+    assert np.abs(2 * difference[1] - difference[0]).max() < 2e-3
+
+
 @pytest.mark.parametrize(("q", "alpha_g"), [(4, 0.1872), (6, 0.1737)])
 def test_thermal_eigenvalue(q, alpha_g):
     r"""$k(2, n) = 1 - \alpha_K |n|/(\beta\mathcal{J})$ (Eqs. 3.124 and 3.125), with $\alpha_G$ as printed in Fig. 9."""

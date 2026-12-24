@@ -98,7 +98,7 @@ def figure_13():
         n = np.array([24, 32])
         last = np.log(counts[band][counts["n"] == 28]).mean()
         axes[1].plot(n, np.exp(last + slope * (n - 28)), "--", color=color, label=f"slope {slope} of the paper")
-    axes[1].set(xlabel="N", title="levels in a band of width 0.3 J", xticks=range(24, 33, 2))
+    axes[1].set(xlabel="N", title="levels in a band of width 0.3 J", xticks=range(24, 33, 2), ylim=(200, 6e4))
     axes[1].legend()
     save(fig, "figure13")
 
