@@ -181,3 +181,27 @@ The repository is unchanged.
 ## Overall
 
 **The record is accurate apart from finding 1.** The data, the new runs, the tables and the main discrepancy hold up under independent recomputation. Finding 1 is a wrong statement in the summary and an unfair verdict on a minor claim of the paper, so it should be corrected before merge. It needs no new runs. Findings 2 to 4 are small changes of wording.
+
+---
+
+# Third audit
+
+- **Audited commit:** `36a539d8a5e4b7e4015bec9fa1592fa59406e010`, branch `claude/syk-operator-size`.
+- **Date:** 2026-12-24.
+- **Auditor:** Claude Opus 5.6 (`claude-opus-5-6`), the same auditor as before, and the same model as the author.
+- **Checked:**
+  - the full difference from `7fee416`: README.md, `reproduction.yaml`, one docstring in `compare.py`, and `audit.md`. No data, figure, test or library file changed;
+  - the changed numbers against `data/`, and the 7.1% also with my own solver between the saved temperatures;
+  - `audit.md` against the text of my first two reports.
+- I did not run the test suite again.
+
+**Outcome: all four findings of the second audit are fixed, and I found no new problem.**
+
+1. **"At worst 10%".** README.md:13, :59 and :164 and `reproduction.yaml:40-45` now give both quantities. The mean size is off by at most 7.1% (at $\beta\mathcal{J} = 5.6$; my solver gives the same maximum), and the error of $\delta_\beta$ is 10.6% at $\beta\mathcal{J} = 800$ and tends to 10.7%. "Matched at the printed precision" is justified, and the classification names only the discrepancy in Eqs. 5.10, 5.11 and 5.14.
+2. **Error after ±.** The text now says that the spacing is not included. The count is right: 10 of 165 rows, with differences up to 6.9e-5.
+3. **Weight of size 1.** The conditions "at large N" and "at large q" are stated, and the text names the test that checks the property.
+4. **Docstring and ar5iv numbers.** Both are corrected.
+
+`audit.md` contains my first two reports word for word.
+
+**The record is accurate at this commit.** The limits that it states remain: the drawn curves of Figs. 7 to 9 were not read, and Eq. 5.9 was not tested. The paper was read only through a web reader, by the author and by me.
