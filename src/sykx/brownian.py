@@ -307,7 +307,8 @@ def renyi2(n: int, region: int, times, *, q: int = 4) -> Renyi2:
 def haar_renyi2(n: int, region: int) -> Renyi2:
     r"""The same quantities for a Haar-random unitary on all $2^{N/2}$ states.
 
-    Every product of operators except the identity spreads evenly over the $2^N - 1$ others.
+    Every product of operators except the identity spreads evenly over the $2^N - 1$ others. This agrees with Eqs. 66
+    and 70 of arXiv:1511.04021 up to a factor $1 - 2^{-N}$ in the purity.
     """
 
     def entropy(a, b):
