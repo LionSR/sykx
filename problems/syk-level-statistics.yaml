@@ -1,0 +1,11 @@
+title: Level statistics of the SYK model
+statement: >-
+  Prove that neighboring energy levels follow the random-matrix statistics of their symmetry class as N grows.
+status: open
+target: A proof for q = 4 in at least one symmetry class.
+verification: expert
+uses: [syk-form-factor, syk-density]
+checked: 2026-12-22
+evidence: Search of paper abstracts on Delphi. No expert has reviewed this entry.
+references:
+  - {title: "Black Holes and Random Matrices", url: "https://arxiv.org/abs/1611.04650", role: numerics, year: 2016}

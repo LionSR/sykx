@@ -1,0 +1,14 @@
+title: Chaos exponent of the SYK model at every temperature
+statement: >-
+  Find the growth rate of the out-of-time-order correlator at large N for each fixed temperature, and prove it.
+status: open
+claimed_solved: true
+target: A proof for q = 4 at every fixed temperature.
+verification: expert
+uses: [syk-large-n, syk-chaos, syk-free-energy]
+checked: 2026-12-22
+evidence: Search of paper abstracts on Delphi. No expert has reviewed this entry.
+references:
+  - {title: "The conformal limit, residual entropy, chaos and macroscopic thermalization in Majorana SYK", url: "https://hexagonmath.org/abs/2612.02434v1", role: claim, year: 2026}
+  - {title: "Comments on the Sachdev-Ye-Kitaev model", url: "https://arxiv.org/abs/1604.07818", role: reference, year: 2016}
+  - {title: "Many-Body Chaos in the Sachdev-Ye-Kitaev Model", url: "https://arxiv.org/abs/2002.05725", role: numerics, year: 2020}

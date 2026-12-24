@@ -1,0 +1,13 @@
+title: Zero-temperature entropy of the SYK model
+statement: >-
+  Take the number of Majorana fermions to infinity first and the temperature to zero second. Prove that the entropy per fermion has a limit, and find its value for each even q of 4 or more.
+status: open
+claimed_solved: true
+target: A proof that the limit exists and has the stated value, for q = 4 at least.
+verification: expert
+uses: [syk-large-n, syk-free-energy]
+checked: 2026-12-22
+evidence: Search of paper abstracts on Delphi. No expert has reviewed this entry.
+references:
+  - {title: "The conformal limit, residual entropy, chaos and macroscopic thermalization in Majorana SYK", url: "https://hexagonmath.org/abs/2612.02434v1", role: claim, year: 2026}
+  - {title: "Comments on the Sachdev-Ye-Kitaev model", url: "https://arxiv.org/abs/1604.07818", role: reference, year: 2016}

@@ -2,21 +2,39 @@
 
 An open library for the Sachdev-Ye-Kitaev model, built by the community from scratch.
 
-It grows by reproducing papers. Each reproduction adds the code or proofs that the next ones need, until the library is strong enough for open problems. The full list of papers and problems is the [SYK mission](https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml).
+It grows by reproducing papers. Each reproduction adds the code or proofs that the next ones need, until the library is strong enough for open problems. The papers and problems are listed in order in [mission.yaml](mission.yaml).
 
-So far it has the [notation](NOTATION.md) and a few [basic modules](#modules), tested against known results. No paper is reproduced yet. The first four papers are open to anyone:
+## Read first
+
+Start with these two lecture notes:
+
+- [Rosenhaus, An introduction to the SYK model](https://arxiv.org/abs/1807.03334): a short overview.
+- [Sárosi, AdS2 holography and the SYK model](https://arxiv.org/abs/1711.08482): Section 4 derives the large-N equations, the conformal limit, large q, the entropy and the four-point function. The first part of the library is this section turned into code.
+
+Then, for the topic you work on:
+
+- [Trunin, Pedagogical introduction to SYK model and 2D dilaton gravity](https://arxiv.org/abs/2002.12187): two- and four-point functions with every step.
+- [Mertens and Turiaci, Solvable models of quantum black holes](https://arxiv.org/abs/2210.10846): the gravity side, wormholes and random matrices.
+- [Chowdhury, Georges, Parcollet and Sachdev, Sachdev-Ye-Kitaev models and beyond](https://arxiv.org/abs/2109.05037): complex fermions, lattices of SYK dots and strange metals.
+- [Gu, Kitaev, Sachdev and Tarnopolsky, Notes on the complex Sachdev-Ye-Kitaev model](https://arxiv.org/abs/1910.14099): the model with a conserved charge.
+- [Berkooz and Mamroud, A cordial introduction to double scaled SYK](https://arxiv.org/abs/2407.09396): chord diagrams and the exact spectrum when q grows with N.
+- [Jha, Introduction to Sachdev-Ye-Kitaev model](https://arxiv.org/abs/2507.07195): a textbook from the side of condensed matter, with real time and transport.
+
+## Start here
+
+So far the library has the [notation](NOTATION.md) and a few [basic modules](#modules), tested against known results. These papers come next, and anyone can take one:
 
 | Paper | What it adds |
 |---|---|
-| [Remarks on the Sachdev-Ye-Kitaev model](https://arxiv.org/abs/1604.07818) | The large-N equations, thermodynamics and the chaos exponent |
-| [Black holes and random matrices](https://arxiv.org/abs/1611.04650) | The random Hamiltonian, its spectrum and the spectral form factor |
-| [Traversable wormhole dynamics on a quantum processor](https://doi.org/10.1038/s41586-022-05424-3) | Time evolution, the teleportation protocol, and comparison with measured data |
+| [Remarks on the Sachdev-Ye-Kitaev model](https://arxiv.org/abs/1604.07818) | The large-N equations in real time and the chaos exponent |
+| [Black holes and random matrices](https://arxiv.org/abs/1611.04650) | The full spectrum in each symmetry class and the spectral form factor |
 | [Spectrum of SYK model](https://arxiv.org/abs/1801.10073) | The Majorana matrices, the Hamiltonian and its moments, in Lean |
 
 To take part, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Layout
 
+- `mission.yaml`, `problems/`: the papers to reproduce and the open problems.
 - `src/sykx/`: Python code in JAX. Fock spaces and time evolution come from [gaussianx](https://github.com/LionSR/gaussianx).
 - `lean/`: proofs in Lean 4 with Mathlib. The first proof starts it.
 - `test/`: tests.
@@ -55,12 +73,3 @@ with jax.enable_x64():
 ```
 
 For time evolution, pass `model.block(couplings)` to `evolve` in gaussianx.
-
-## Lecture notes
-
-- [Sárosi, AdS2 holography and the SYK model](https://arxiv.org/abs/1711.08482): the model, the large-N equations and large q.
-- [Trunin, Pedagogical introduction to SYK model and 2D dilaton gravity](https://arxiv.org/abs/2002.12187): two- and four-point functions with full derivations.
-- [Jha, Introduction to Sachdev-Ye-Kitaev model](https://arxiv.org/abs/2507.07195): a textbook that starts from condensed matter, with real time and transport.
-- [Berkooz and Mamroud, A cordial introduction to double scaled SYK](https://arxiv.org/abs/2407.09396): the double-scaled limit.
-- [Rosenhaus, An introduction to the SYK model](https://arxiv.org/abs/1807.03334): a short overview.
-- [Chowdhury, Georges, Parcollet and Sachdev, Sachdev-Ye-Kitaev models and beyond](https://arxiv.org/abs/2109.05037): complex fermions and strange metals.

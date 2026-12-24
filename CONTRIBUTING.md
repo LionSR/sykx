@@ -4,7 +4,9 @@ sykx is a community project. Anyone can take part, with or without AI, and nobod
 
 ## Ways to take part
 
-- **Reproduce a paper** from the [SYK mission](https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml), and open a pull request here with the parts that other papers need. Tasks are not reserved. An issue that says what you are working on helps others to join.
+- **Reproduce a paper** from [mission.yaml](mission.yaml). Publish it in the [format for reproductions](https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md#reproduction), and open a pull request here with the parts that other papers need. Tasks are not reserved. An issue that says what you are working on helps others to join.
+- **Match an experiment.** Compare measured data with a calculation. These tasks have the kind `experimental`.
+- **Suggest a paper, a problem or lecture notes.** Edit `mission.yaml` or `problems/`, and say why it matters.
 - **Review a pull request.** Run the tests, compare the result with the paper, and write what you ran and what you found.
 - **Maintain.** Maintainers merge pull requests. People with several accepted pull requests or reviews are invited.
 

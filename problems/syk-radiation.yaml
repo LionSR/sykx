@@ -1,0 +1,18 @@
+title: Information in part of the radiation of an SYK black hole
+statement: >-
+  In the model of arXiv:2609.28962, a black hole of SYK fermions is suddenly coupled to a larger, colder bath.
+  Compute the second Rényi entropy of a part of the fermions after the evaporation, at large N.
+  Find how large the part must be to recover a fermion that fell into the black hole.
+status: open
+target: >-
+  The mutual information between the infalling fermion and a part of the fermions, for each size of the part and several times,
+  computed twice independently.
+verification: expert
+uses: [syk-evaporation]
+checked: 2026-12-23
+evidence: >-
+  The outlook of arXiv:2609.28962 names this as open. INSPIRE lists two papers that cite it, and neither abstract answers it.
+  No expert has reviewed this entry.
+references:
+  - {title: "Blast freezing a black hole", url: "https://arxiv.org/abs/2609.28962", role: reference, year: 2026}
+  - {title: "Replica wormhole and information retrieval in the SYK model coupled to Majorana chains", url: "https://arxiv.org/abs/2003.13147", role: numerics, year: 2020}
