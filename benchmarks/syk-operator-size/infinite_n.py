@@ -1,4 +1,4 @@
-"""Sizes at infinite N for q = 4, 6, 8, 32 and 64, from the large-N equations on the contour with e^(-mu n) inserted.
+"""Sizes at infinite N for q = 4, 6, 8, 32, 64 and 128, from the large-N equations on the contour with e^(-mu n) inserted.
 
 python infinite_n.py run Q       computes the missing points, one saved file for each (resumes)
 python infinite_n.py sizes       computes P_n at infinite temperature for q = 4 and 8
@@ -22,7 +22,7 @@ ROOT = RUNS / "infinite_n"
 LAST_TIME = {0.0: 4.0, 1.0: 4.0, 2.0: 4.0, 4.0: 5.0, 8.0: 8.0, 16.0: 10.0}
 SPACING = 0.07  # on the coarse grid, in units of 1/curly J
 GRID = {4: (BETAS, MU_HATS), 6: (BETAS[:5], (1.0,)), 8: (BETAS[:5], (1.0,)), 32: ((0.0, 2.0, 8.0), (1.0, 2.0))}
-GRID[64] = GRID[32]
+GRID[64] = GRID[128] = GRID[32]
 SIZES = 128  # number of sizes in the discrete Fourier transform for P_n
 RADIUS = 1e-7 ** (1 / SIZES)  # P_(k + SIZES) enters P_k with the factor 1e-7
 
@@ -75,8 +75,9 @@ def compute(config, run):
 
 def sizes():
     """P_n at size n = 1 + (q - 2) k from G_mu at complex mu, with y = exp(-(q - 2) mu) on a circle of radius RADIUS."""
+    cost = []
     for q in (4, 8):
-        unit, tables, changes = scale(q), [], []
+        start, unit, tables, changes = perf_counter(), scale(q), [], []
         y = RADIUS * np.exp(2j * np.pi * np.arange(SIZES // 2 + 1) / SIZES)
         mus = -np.log(y) / (q - 2)
         for factor in (2, 3):
@@ -88,14 +89,16 @@ def sizes():
             p = np.fft.irfft(ratio.conj(), SIZES, axis=0) / RADIUS ** np.arange(SIZES)[:, None]
             tables.append(np.stack([at_times(times, row, FIGURE_8_TIMES) for row in p]))
             changes.append(max(float(r.change) for r in runs))
-        p = extrapolate(*tables)[: SIZES // 2]
+        p, change, seconds = extrapolate(*tables)[: SIZES // 2], max(changes), perf_counter() - start
         rows = [
             {"q": q, "time": t, "k": k, "size": 1 + (q - 2) * k, "p": p[k, i], "error": abs(p[k, i] - tables[1][k, i])}
+            | {"change": change}
             for i, t in enumerate(FIGURE_8_TIMES)
             for k in range(len(p))
         ]
         write_rows(DATA / f"infinite_n_sizes_q{q}.csv", rows)
-        print(f"q = {q}: largest change in the last step {max(changes):.1e}")
+        cost.append({"q": q, "solutions": 2 * len(mus), "largest_change": change, "seconds": seconds})
+    write_rows(DATA / "infinite_n_sizes_cost.csv", cost)
 
 
 def at_times(times, values, targets):

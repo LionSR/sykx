@@ -159,11 +159,11 @@ class Growth(NamedTuple):
 def solve_growth(
     beta, t_max, mu, q: int = 4, *, points: int, steps: int, start=None, tolerance: float = 1e-10, max_steps: int = 1000
 ):
-    r"""Solve $G = G_0 + G_0 \Sigma G$, $\Sigma = G^{q-1}$, on the contour with $e^{-\mu n}$ inserted (Sections 3.2 and 3.3).
+    r"""Solve $G = G_0 + G_0 \Sigma G$, $\Sigma = G^{q-1}$, on the contour with $e^{-\mu n}$ inserted (Eqs. 3.9 and 3.10).
 
     The contour is the thermal circle, cut at $\beta/4$ and $3\beta/4$ by $e^{-\mu n}$. On each side of the first cut a
     fold runs along real time to `t_max` and back. With H = 0, G is $\pm 1/2$, times $e^{-\mu}$ between the two sides of
-    the cuts, and this is $G_0$. It contains the twisted boundary condition (Eq. 3.21).
+    the cuts, and this is $G_0$. It contains the twisted boundary condition (Eq. 3.17).
 
     There are 4 `points` on the circle and `steps` on each of the four parts in real time. The error falls as the square
     of the spacings `beta / (4 points)` and `t_max / steps`. Check `change < tolerance` in the result.

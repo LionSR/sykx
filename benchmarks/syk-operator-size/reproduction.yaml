@@ -7,13 +7,13 @@ reproductions:
     kind: numerical
     outcome: discrepancy
     coverage: >-
-      Figs. 7 to 9 through the formulas in their captions, at large q, at infinite N for q = 4, 6 and 8, and at finite N
-      up to 24 for q = 4 and 20 for q = 6 and 8. The formulas for the mean size and the effective coupling agree at large
-      q. The formula for the size distribution at finite temperature agrees only for sizes near the mean at late times.
-      The drawn curves could not be read.
+      Partial. Figs. 7 to 9 through the formulas in their captions, at large q, at infinite N for q = 4, 6 and 8, and at
+      finite N up to 24 for q = 4 and 20 for q = 6 and 8. The formulas for the mean size and the effective coupling agree
+      at large q. The formula for the size distribution at finite temperature agrees only for sizes near the mean at late
+      times. The drawn curves could not be read.
     library: https://github.com/LionSR/sykx/pull/3
     compute: 2 CPU cores, 7 GB of memory, no GPU
-    runtime: "3.2 hours of wall time for the runs"
+    runtime: "4.1 hours of wall time for the runs"
     ai:
       - model: Claude Opus 5.6 (claude-opus-5-6)
         agent: Claude Code
@@ -26,36 +26,42 @@ reproductions:
       - target: Eq. 5.2, the mean size of rho^(1/2)
         outcome: reproduced
         evidence: benchmarks/syk-operator-size/data/large_q_limit.csv
-        limits: Extrapolated from q = 32 and 64, at beta J = 2 and 8 (curly J).
+        limits: Extrapolated from q = 32, 64 and 128, at beta J = 2 and 8 (curly J).
       - target: Fig. 7
         outcome: partial
         evidence: benchmarks/syk-operator-size/data/figure7.csv
         limits: >-
           Compared with Eq. 5.2, which the caption names. The drawn curves, their two values of q and their range could not
           be read. For q = 4 the size at infinite N is up to 0.016 N above the formula, and at N = 24 up to 0.081 N.
-      - target: c(4) = 0.9 and an error of at worst 10% for q = 4, after Eq. 5.3
+      - target: c(4) = (2/pi)^(1/4), after Eq. 5.3
         outcome: reproduced
         evidence: benchmarks/syk-operator-size/data/low_temperature.csv
-        limits: The error is 10.6% at beta J = 800 and tends to 10.7%.
+        limits: 0.8928 at beta J = 800, where the limit is 0.8932. The paper prints 0.9.
+      - target: An error of at worst 10% for q = 4, after Eq. 5.3
+        outcome: discrepancy
+        evidence: benchmarks/syk-operator-size/data/low_temperature.csv
+        limits: Small. The error is 10.6% at beta J = 800 and tends to 10.7%. The paper rounds c(4) to 0.9.
       - target: Eq. 5.4, a variance of the size proportional to N
-        outcome: reproduced
+        outcome: partial
         evidence: benchmarks/syk-operator-size/data/thermal_variance.csv
-        limits: For q = 4 at beta J = 4. At beta J = 16 the variance divided by N still changes with N up to N = 24.
+        limits: >-
+          For q = 4 the variance divided by N at N = 24 is within 9% of infinite N up to beta J = 4. It is 11% too small at
+          beta J = 8 and 29% at 16, so these N are too small there.
       - target: Eq. 5.5, the generating function of the growth
         outcome: reproduced
         evidence: benchmarks/syk-operator-size/data/large_q_limit.csv
-        limits: Extrapolated from q = 32 and 64, at beta J = 0, 2 and 8 and two values of mu.
+        limits: Extrapolated from q = 32, 64 and 128, at beta J = 0, 2 and 8 and two values of mu.
       - target: Eqs. 5.10, 5.11 and 5.14, the growth distribution at infinite temperature
         outcome: reproduced
         evidence: benchmarks/syk-operator-size/data/large_q_limit.csv
-        limits: Extrapolated from q = 32 and 64.
+        limits: Extrapolated from q = 32, 64 and 128.
       - target: Eqs. 5.10, 5.11 and 5.14, the growth distribution at finite temperature
         outcome: discrepancy
         evidence: benchmarks/syk-operator-size/data/large_q_limit.csv
         limits: >-
-          The equations use alpha where Eq. 5.5 has alpha_mu, "in the Lyapunov regime" and without a reason. Our solution
-          agrees with alpha_mu. With alpha the mean is right, and so are sizes near the mean at late times. The weight of
-          small sizes is wrong, by a factor that grows with time.
+          The equations use alpha where Eq. 5.5 has alpha_mu, "in the Lyapunov regime" (alpha t >> 1) and without a reason.
+          Our solution agrees with alpha_mu, and at fixed mu the difference grows with time up to alpha t = 2.5, the
+          latest time here. With alpha the mean is right, and so are sizes near the mean at late times.
       - target: Fig. 8
         outcome: partial
         evidence: benchmarks/syk-operator-size/data/figure8.csv
@@ -65,10 +71,10 @@ reproductions:
       - target: Eqs. 5.6 and 5.7, the mean size of the growing operator
         outcome: reproduced
         evidence: benchmarks/syk-operator-size/data/large_q_limit.csv
-        limits: Extrapolated from q = 32 and 64. The error of the extrapolation reaches 2% at the largest size.
+        limits: Extrapolated from q = 32, 64 and 128.
       - target: Fig. 9 and Eq. 5.12, the effective coupling
         outcome: partial
         evidence: benchmarks/syk-operator-size/data/figure9.csv
         limits: >-
-          The formula agrees within 0.0005 at large q. The drawn curves could not be read, and the temperatures are those
+          The formula agrees within 0.00002 at large q. The drawn curves could not be read, and the temperatures are those
           of the same figure in Streicher's thesis. For q = 4 the coupling starts at 0.71 instead of 1.

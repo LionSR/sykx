@@ -1,6 +1,7 @@
 """Operator sizes against brute force, against free fermions (q = 2), and against numerical solutions."""
 
 from itertools import combinations
+from math import comb
 
 import jax
 import jax.numpy as jnp
@@ -12,7 +13,7 @@ from scipy.linalg import expm
 
 from sykx import SYK, large_n, limits
 from sykx import operator_size as size
-from sykx.conventions import curly_j
+from sykx.conventions import curly_j, energy_factor, variance
 from sykx.model import _bases
 
 
@@ -77,6 +78,9 @@ def test_thermal_sizes(n, q):
         for j, t in enumerate(times):
             operator = expm(1j * h * t) @ a[flavor] @ expm(-1j * h * t) @ rho
             assert np.allclose(evolved[i, j], brute_force(operator, a))
+            # The weight of size 1 is a two-point function at beta/2, squared and summed over the operators.
+            overlaps = sum(abs(np.trace(x @ operator)) ** 2 for x in a) / abs(np.trace(rho)) ** 2
+            assert np.isclose(evolved[i, j, 1] / root[i, 0], overlaps)
             mean = -sum(np.trace(operator.conj().T @ x @ operator @ x) for x in a) / np.vdot(operator, operator)
             assert np.isclose(1 - 2 * np.arange(n + 1) @ evolved[i, j] / n, mean / n)
 
@@ -108,21 +112,17 @@ def test_early_growth(n, q):
     assert np.isclose(evolved[0, 0, q - 1] / t**2, rate, rtol=1e-4)
 
 
-@pytest.mark.parametrize("beta", [0.5, 3.0, 20.0])
-def test_large_q_boundary_value_problem(beta):
-    """Eqs. 4.8 to 4.10 against a numerical solution of Liouville's equation with the twist, for curly J = 1.
+def liouville(beta, mu_hat, alpha, gamma, points=1500):
+    """Solve Liouville's equation with the twist for curly J = 1, starting from the angles of region I.
 
     With u = tau_1 - beta/4 and v = beta/4 - tau_2, region II has d^2 sigma / du dv = 2 exp(sigma), and sigma is known on
-    u = 0 and on v = 0 from region I. The symmetry (3.22) requires sigma = -mu_hat again at u = v = beta/2.
+    u = 0 and on v = 0 from region I. Returns u, sigma in region I, and sigma at v = u in region II.
     """
-    mu_hat, points = 0.7, 1500
-    alpha, gamma = size.large_q_angles(beta, mu_hat)
     u = np.linspace(0, beta / 2, points + 1)
-    slope = -2 * alpha / np.tan(gamma)
     options = {"method": "DOP853", "t_eval": u, "rtol": 1e-12, "atol": 1e-12}
-    sigma = solve_ivp(lambda _, y: [y[1], 2 * np.exp(y[0])], (0, u[-1]), [0, slope], **options).y[0]
-    assert np.allclose(sigma, 2 * np.log(np.sin(gamma) / np.sin(alpha * u + gamma)), atol=1e-7)
-    column = row = sigma - mu_hat
+    start = [0, -2 * alpha / np.tan(gamma)]
+    inside = solve_ivp(lambda _, y: [y[1], 2 * np.exp(y[0])], (0, u[-1]), start, **options).y[0]
+    column = row = inside - mu_hat
     diagonal = [-mu_hat]
     for i in range(1, points + 1):
         new = np.empty(points + 1)
@@ -131,12 +131,37 @@ def test_large_q_boundary_value_problem(beta):
             new[j] = new[j - 1] + column[j] - column[j - 1] + 2 * (u[1] ** 2) * np.exp((new[j - 1] + column[j]) / 2)
         column = new
         diagonal.append(new[i])
+    return u, inside, np.array(diagonal)
+
+
+@pytest.mark.parametrize("beta", [0.5, 3.0, 20.0])
+def test_large_q_boundary_value_problem(beta):
+    """Eqs. 4.8 to 4.10 against a numerical solution of the same equation.
+
+    The symmetry (3.18) requires sigma = -mu_hat again at u = v = beta/2.
+    """
+    mu_hat = 0.7
+    alpha, gamma = size.large_q_angles(beta, mu_hat)
+    u, inside, diagonal = liouville(beta, mu_hat, alpha, gamma)
+    assert np.allclose(inside, 2 * np.log(np.sin(gamma) / np.sin(alpha * u + gamma)), atol=1e-7)
     g = np.sin(gamma) / np.sin(2 * alpha * u + gamma)  # G_mu^(q/2) between u and -u
     exact = 2 * np.log(g / (1 + (1 - np.exp(-mu_hat)) / np.sin(gamma) ** 2 * g * np.sin(alpha * u) ** 2)) - mu_hat
     assert np.allclose(diagonal, exact, atol=2e-3)
     assert abs(diagonal[-1] + mu_hat) < 2e-3
-    # the condition fails for the angles at mu = 0
-    assert abs(size.large_q_angles(beta)[0] - alpha) > 1e-3
+
+
+def test_large_q_boundary_condition_needs_the_twist():
+    """The angles at mu = 0 do not satisfy the symmetry (3.18) at another mu."""
+    diagonal = liouville(3.0, 0.7, *size.large_q_angles(3.0))[2]
+    assert abs(diagonal[-1] + 0.7) > 0.1
+
+
+def test_convention():
+    """The variance in Eq. 4.1 gives Tr H^2 / 2^(N/2) = N / (2 q^2), and G at large N is that of the library."""
+    for n, q in [(12, 4), (24, 4), (20, 6), (16, 8)]:
+        square = variance(n, q) * comb(n, q) / 2**q
+        assert np.isclose(energy_factor("1810.11958", n, q) ** 2 * square, n / (2 * q**2))
+        assert np.isclose(energy_factor("1810.11958", 10**6, q), 1 / curly_j(q), rtol=1e-4)
 
 
 def test_large_q_formulas():
@@ -154,6 +179,8 @@ def test_large_q_formulas():
     assert np.isclose(weights @ (1 + q * k), 1 + 2 * (np.sinh(alpha * t) / alpha) ** 2)
     assert np.isclose(weights @ np.exp(-mu * delta * (1 + q * k)), size.large_q_growth(t, beta, q, mu, shift=False))
     assert not np.isclose(weights @ np.exp(-mu * delta * (1 + q * k)), size.large_q_growth(t, beta, q, mu), rtol=1e-3)
+    # At mu_hat = infinity, alpha is that of half the inverse temperature
+    assert np.isclose(size.large_q_angles(beta, 50.0)[0], size.large_q_angles(beta / 2)[0])
     # The variance is the derivative of G_mu(beta/2) in mu (Eq. 5.4)
     mu = 1e-6
     alpha, gamma = size.large_q_angles(beta, q * mu * delta)

@@ -137,11 +137,11 @@ def figure_9():
 
 
 def generating():
-    """Eqs. 5.5 and 5.10 against the large-N equations at large q, extrapolated in 1/q."""
+    """Eqs. 5.5 and 5.10 against the large-N equations at large q, extrapolated as in compare.py."""
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
     for ax, beta in zip(axes, (2.0, 8.0), strict=True):
         for color, mu_hat in ((RAMP[2], 1.0), (RAMP[4], 2.0)):
-            data = {q: rows("generating_function", q=q, n="inf", beta=beta, mu_hat=mu_hat) for q in (32, 64)}
+            data = {q: rows("generating_function", q=q, n="inf", beta=beta, mu_hat=mu_hat) for q in (32, 64, 128)}
             time = column(data[64], "time")
             value = {q: q * column(d, "log_growth") for q, d in data.items()}
             fine = np.linspace(0, time[-1], 200)
@@ -159,7 +159,7 @@ def generating():
         handles=handles(
             {"linestyle": "-", "label": r"Eq. 5.5, with $\alpha_\mu$"},
             {"linestyle": ":", "label": r"Eq. 5.10, with $\alpha$"},
-            {"marker": "o", "mfc": "none", "label": "ours, from q = 32 and 64"},
+            {"marker": "o", "mfc": "none", "label": "ours, from q = 32, 64 and 128"},
         ),
         loc="lower left",
     )

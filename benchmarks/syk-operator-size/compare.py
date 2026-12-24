@@ -205,36 +205,40 @@ def figure_9():
 
 
 def large_q_limit():
-    """The large-N equations at q = 32 and 64, extrapolated linearly in 1/q, against the formulas for large q.
+    """The large-N equations at q = 32, 64 and 128, extrapolated to infinite q, against the formulas for large q.
 
     The quantities have a finite limit: q log delta_beta (Eq. 5.2), the size added at t divided by the size added at 0
     (Eq. 5.7), the effective coupling (Eq. 5.12) and q log G_mu(t) (Eq. 5.5, and Eq. 5.10 in the last two columns).
+    The fit is a + b/q + c/q^2. `error` is its difference from a + b/q through q = 64 and 128.
     """
     rows = []
 
     def add(name, beta, mu_hat, time, values, paper, simple=None):
-        limit = 2 * values[1] - values[0]
-        entry = {"quantity": name, "beta": beta, "mu_hat": mu_hat, "time": time, "q32": values[0], "q64": values[1]}
-        entry |= {"extrapolated": limit, "paper": paper, "difference": limit - paper}
+        first, second, third = values
+        limit, linear = (8 * third - 6 * second + first) / 3, 2 * third - second
+        entry = {"quantity": name, "beta": beta, "mu_hat": mu_hat, "time": time, "q32": first, "q64": second}
+        entry |= {"q128": third, "extrapolated": limit, "error": abs(limit - linear), "paper": paper}
+        entry |= {"difference": limit - paper}
         extra = {"eq_5_10": "", "difference_5_10": ""}
         rows.append(entry | (extra if simple is None else {"eq_5_10": simple, "difference_5_10": limit - simple}))
 
+    large, last = (32, 64, 128), 128
     deltas = {(r["q"], r["beta"]): r["delta"] for r in table("thermal")}
     for q, beta in deltas:
-        if q == 64:
-            values = [p * np.log(deltas[p, beta]) for p in (32, 64)]
+        if q == last:
+            values = [p * np.log(deltas[p, beta]) for p in large]
             add("q log delta", beta, "", "", values, q * np.log(large_q_delta(beta, q)))
     growth = {(r["q"], r["beta"], r["time"]): r["size_change"] for r in table("growth")}
     for q, beta, time in growth:
-        if q == 64 and time > 0:
-            values = np.array([growth[p, beta, time] / growth[p, beta, 0.0] for p in (32, 64)])
+        if q == last and time > 0:
+            values = np.array([growth[p, beta, time] / growth[p, beta, 0.0] for p in large])
             x = renormalized_time(time, beta)
             add("ratio", beta, "", time, values, np.cosh(2 * x))
             add("coupling", beta, "", time, np.arccosh(values) / (2 * time), x / time)
     logs = {(r["q"], r["beta"], r["mu_hat"], r["time"]): r["q"] * r["log_growth"] for r in table("generating")}
     for q, beta, mu_hat, time in logs:
-        if q == 64:
-            values = [logs[p, beta, mu_hat, time] for p in (32, 64)]
+        if q == last:
+            values = [logs[p, beta, mu_hat, time] for p in large]
             mu = mu_hat / (q * large_q_delta(beta, q))
             paper = [q * np.log(large_q_growth(time, beta, q, mu, shift=shift)) for shift in (True, False)]
             add("q log G", beta, mu_hat, time, values, *paper)
@@ -242,7 +246,7 @@ def large_q_limit():
 
 
 def growth_kernel(q=4, n=20, terms=6):
-    """K_m of Eqs. 3.10 and 3.11 at finite N, by dividing the power series of the averaged distributions in exp(-mu)."""
+    """K_m of Eqs. 3.11 and 3.12 at finite N, by dividing the power series of the averaged distributions in exp(-mu)."""
     data = next(d for p, m, d in finite() if (p, m) == (q, n))
     rows = []
     for beta in data.beta.values[:4]:
@@ -260,8 +264,9 @@ def growth_kernel(q=4, n=20, terms=6):
 def alpha_shift(q=4):
     """What alpha in place of alpha_mu changes, from the closed formulas (no independent calculation).
 
-    `first` is the weight of the smallest size: Eq. 5.11 for n = 0, and Eq. 5.5 for mu_hat to infinity. The last columns
-    are q log G at mu_hat = (alpha / sinh(alpha t))^2, the scale of the mean size, from Eq. 5.5 and Eq. 5.10.
+    `first` is the weight of the smallest size: Eq. 5.11 for n = 0, and Eq. 5.5 for mu_hat to infinity. The latter has
+    the alpha of half the inverse temperature, `alpha_half_beta`, as it must: this weight is exactly the square of a
+    two-point function at beta/2 (see README.md). The last columns are q log G at mu_hat = (alpha / sinh(alpha t))^2, the scale of the mean size, from Eq. 5.5 and Eq. 5.10.
     """
     rows = []
     for beta in (2.0, 8.0, 16.0):
@@ -271,6 +276,7 @@ def alpha_shift(q=4):
                 alpha = large_q_angles(beta, mu_hat)[0]
                 entry[f"first_{name}"] = (1 + (np.sinh(alpha * time) / alpha) ** 2) ** (-2 / q)
                 entry[f"alpha_{name}"] = alpha
+            entry["alpha_half_beta"] = large_q_angles(beta / 2)[0]
             alpha = entry["alpha_eq_5_11"]
             mu_hat = (alpha / np.sinh(alpha * time)) ** 2
             mu = mu_hat / (q * large_q_delta(beta, q))
@@ -321,6 +327,10 @@ def print_tables():
 
     points = [(f"{10**x:.3g}", {"beta": 10**x}) for x in (0, 0.5, 1, 1.5, 2)]
     show("Fig. 7: mean size of rho^(1/2) / N", "figure7", "paper", "difference", "sem", 1, points)
+    print("\nEq. 5.4: variance of the size of rho^(1/2) / N")
+    for n in ("inf", 24, 22, 20, 16, 12):
+        cells = [f"{pick('thermal_variance', 'variance_per_n', q=4, n=n, beta=b):.4f}" for b in (1, 2, 4, 8, 16)]
+        print(f"| N = {n} | " + " | ".join(cells) + " |")
     points = [(f"{t:g}", {"time": t, "k": 0}) for t in FIGURE_8_TIMES]
     show("Fig. 8: P at k = 0", "figure8", "paper", "difference", "sem", 1, points)
     points = [(f"{t:g}", {"time": t, "k": 1}) for t in FIGURE_8_TIMES]
