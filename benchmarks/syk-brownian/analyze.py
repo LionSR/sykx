@@ -74,7 +74,10 @@ def growth():
     prefactor = 1e6 * (1 + data["F_0_1_1"]) * np.exp(-4 * t / 3) / (1 - np.exp(-2 * np.maximum(t, 0.1)))
     early = (t >= 0.5) & (t <= 2)
     d = largest(prefactor[early], 2)
-    where = "N (1 + F_xy) exp(-4t/3)/(1 - exp(-2t)) at every time in 0.5 <= t <= 2, N = 1e6; no fit"
+    plain = (prefactor * (1 - np.exp(-2 * t)))[early]
+    low, high = plain.min(), plain.max()
+    where = "N (1 + F_xy) exp(-4t/3)/(1 - exp(-2t)) at every time in 0.5 <= t <= 2, N = 1e6; no fit. "
+    where += f"The factor 1/(1 - exp(-2t)) is ours; without it the value runs from {low:.2f} to {high:.2f}"
     add("Fig. 6(a): prefactor and rate together", 2, "Eq. 69", 2 + d, where, within(d, 0.02))
 
     def half_time(n):
@@ -111,11 +114,12 @@ def growth():
         gap = data["F_1_0_0"] - data["F_0_1_1"]
         at_star[n] = np.interp(scrambling_time(n), data["t"], gap)
         later = max(later, np.abs(gap[data["t"] >= 7]).max())
-    # The paper gives no time and no threshold, and we do not choose one: the verdict is partial.
+    # The caption says that the curves coincide after the scrambling time. It gives no threshold, and we do not choose
+    # one: the verdict is partial.
     sizes = ", ".join(f"{at_star[n]:.3f} (N = {n:.0e})" for n in (100, 10**4, 10**6))
     where = f"largest F_xx - F_xy for t >= 7, N = 100 to 1e6; at t*(N) it is {sizes}"
-    paper = "indistinguishable after an initial window"
-    add("Fig. 5(c): F_xx and F_xy", paper, "text on Fig. 5(c)", "", where, "partial", later)
+    paper = "coincide after the scrambling time"
+    add("Fig. 5(c): F_xx and F_xy", paper, "caption and text on Fig. 5(c)", "", where, "partial", later)
 
 
 def decay():
@@ -323,10 +327,14 @@ def quadratic():
         "matched" if smallest > 0 else "discrepancy",
         "",
     )
-    last = (data["t"] == 15) & (data["lbar"] == 100)
-    ours = data["S_AC"][last][0]
-    where = "N = 200, lbar = 100, t = 15; the dotted line is not reached for q = 2, and the paper prints no value"
-    add("Fig. 13(a): S_AC at late times, q = 2", haar_line(200, 100, "S_AC"), "dotted line", ours, where, "not tested")
+    late = data["t"] == 15
+    line = np.array([haar_line(200, bar, "S_AC") for bar in data["lbar"][late]])
+    ratio = data["S_AC"][late][1:] / line[1:]
+    ours = data["S_AC"][late][100]
+    where = f"S_AC at N = 200, lbar = 100, t = 15; the ratio to the line is {ratio[0]:.3f} at lbar = 1, {ratio[19]:.3f} at 20"
+    verdict = "matched" if ratio[19:].max() < 0.9 else "discrepancy"
+    paper = f"below the Haar average at finite lbar/N ({line[100]:.2f})"
+    add("Fig. 13(a): late entropy for q = 2", paper, "text on Fig. 13", ours, where, verdict, ours - line[100])
 
 
 def printed_formulas():
@@ -338,7 +346,11 @@ def printed_formulas():
     for equation, what in (("A6", "Eq. A6, H for q = 2"), ("A7", "Eq. A7, H for q = 2"), ("A12", "Eq. A12, mean size")):
         rows = table[[name.startswith(f"Eq. {equation} ") for name in table["quantity"]]]
         d = float(rows["ours_minus_paper"][np.argmax(np.abs(rows["ours_minus_paper"]))])
-        where = "q = 2 and 4, N = 50 and 400" if equation == "A12" else "N = 4, 8, 12"
+        where = (
+            "consistency check with our F_xx and F_xy; q = 2 and 4, N = 50 and 400"
+            if equation == "A12"
+            else "N = 4, 8, 12"
+        )
         where += f", {len(rows)} values, 0 <= t <= 2"
         add(what, "printed formula", f"Eq. {equation}", "", where, within(d, 1e-10), d)
 

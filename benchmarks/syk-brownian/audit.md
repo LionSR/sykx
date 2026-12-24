@@ -56,3 +56,40 @@ Each audit was made by a separate session that had not seen the work. It was giv
 > 4. Mark the Fig. 10 "Paper" values as evaluated from 3 ln(N)/4.
 
 What changed: all seven corrections and the four optional ones. For Fig. 5(c) we tried a criterion, a difference below 0.02 from t = 7. N = 100 misses it by 0.002. The paper gives no threshold, so the row is now partial and shows the numbers. The fit for the decay time is now partial too, because its window is our choice. Eqs. A6, A7 and A12 are new rows.
+
+## Second audit, commit 3714be3
+
+> # Second audit: Brownian SYK, arXiv:1908.00775v2
+>
+> - **Auditor:** Claude Opus 5.6 (`claude-opus-5-6`), the same model as the record's author.
+> - **Commit:** 3714be3.
+> - **Verdict: pass with corrections.** The calculations are right. Some statements are not.
+> - **Limit:** I read the papers through a web reader and could not see the drawn curves.
+>
+> ## Answers
+>
+> 1. **Citations: yes.** The papers state what the rows cite.
+> 2. **Independence: no**, for Eq. A12. Its "paper" value is computed from the library's own F_xx and F_xy (`paper_method.py:230-232`). This is an unlabelled identity.
+> 3. **Units: yes.** A dense two-copy average at N = 4, with {ψ,ψ} = 2δ, variance 1/N^(q−1) and no permutation symmetry, gives the saved correlators for q = 2 (Eqs. A6, A7) and q = 4 within 4e-15.
+> 4. **Rerun: yes.** I wrote a separate chain.
+>    - F_xy at N = 10^5, t ≤ 3, agrees to 4e-13.
+>    - The average S_AD agrees to 7e-14, with minima at t = 3.2, 2.1, 1.9 and 1.6 for N = 20, 40, 50 and 100. This confirms the discrepancy.
+>    - Eq. 69 without a fit: the largest deviation from 2 is −0.022 at N = 10^4 and −0.0023 at 10^5. The saved value at 10^6 is −0.00023.
+> 5. **Nothing hidden: no.** No disagreement was dropped, but README.md:28, 72 and 78 are wrong (corrections 1 to 3). The other prose numbers I recomputed agree.
+> 6. **Verdicts: no**, for Eq. A12 ("matched" against a local value) and Fig. 13(a) (correction 5). `discrepancy` is the right outcome for the paper.
+> 7. **Choices: no**, for the factor in correction 3. Others are marked.
+> 8. **First audit: yes.** All its corrections were made. Errors 1, 3 and 4 are in text and rows added then.
+>
+> ## Required corrections
+>
+> 1. README.md:72 and `analyze.py:114` say that the paper gives no time for Fig. 5(c). Its caption says that the curves coincide after the scrambling time. N = 200 also misses the 0.02 criterion (0.0202 at t = 7).
+> 2. README.md:78: "far below the Haar average" fails for small regions. At N = 200, t = 15, S_AC is 0.688 against 0.693 for ℓ̄ = 1. Limit it to finite ℓ̄/N, as the paper does.
+> 3. README.md:28: the row without a fit has a window, 0.5 ≤ t ≤ 2. Say that the factor 1 − e^(−2t) is not in the paper. Without it the value runs from 1.26 to 1.96.
+> 4. Label Eq. A12 a consistency check in the ledger and `reproduction.yaml:44-47`.
+> 5. README.md:62: the text says that the q = 2 entropies do not reach the Haar values at finite ℓ̄/N. Cite this and give a verdict.
+>
+> ## Optional
+>
+> README.md:80: I₃ also rises from t = 0.4 to 1 for ℓ̄ ≤ 10.
+
+What changed: all five corrections and the optional one.
