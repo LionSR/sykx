@@ -1,0 +1,228 @@
+# Open runs and checks. scripts/check_records.py checks the fields.
+title: Open runs and checks
+
+intro: >-
+  A run needs a calculation. A check needs a source, a reading or a person. Tasks are not reserved. To take one, say so in
+  the pull request that belongs to it, or open a draft. The order of the papers is in mission.yaml, and the settings in the
+  text below come from there or from the open checks of the records. Formal tasks (Lean) are only in mission.yaml.
+
+# Fields of an entry:
+#   task      the id in mission.yaml
+#   refs      figures, equations or sections of the paper
+#   needs     compute, library, source (the paper's files), author (an answer from the authors) or person (a human reader)
+#   target    what the paper has, or what would settle the question
+#   baseline  what we have now
+#   compare   what to do, and what a difference would mean
+#   blocked   what has to come first
+#   evidence  a record or a pull request
+
+runs:
+  large-n-figures:
+    task: syk-large-n
+    refs: [every numerical figure for q = 4]
+    needs: compute
+    target: The two-point functions, the thermodynamics and the chaos exponent for q = 4.
+    baseline: In progress.
+    compare: Follow the record of the pull request.
+    evidence: https://github.com/LionSR/sykx/pull/5
+
+  form-factor-n32-n34:
+    task: syk-form-factor
+    refs: [Fig. 1, Fig. 3, Fig. 4]
+    needs: compute
+    target: N = 32 and 34, and more samples at N = 28 and 30.
+    baseline: N = 10 to 30, with 6 samples at N = 30.
+    compare: >-
+      The plateau time at N = 34 is extrapolated from smaller sizes so far. N = 32 needs all energies of real matrices of
+      dimension 32768 (8.6 GB each), and N = 34 complex matrices of dimension 65536 (69 GB). This is a run for a cluster.
+    evidence: https://github.com/LionSR/sykx/pull/2
+
+  form-factor-gap-ratio-n22:
+    task: syk-form-factor
+    refs: [Section 3.1]
+    needs: compute
+    target: The gap ratio of the GUE.
+    baseline: The gap ratio at N = 22 is 3.0 standard errors (0.0006) high.
+    compare: Repeat with more samples and another seed. If the difference stays at 3 errors or grows, look for a cause.
+    evidence: https://github.com/LionSR/sykx/pull/2
+
+  operator-size-late-rate:
+    task: syk-operator-size
+    refs: [Eq. 5.9]
+    needs: compute
+    target: The growth rate of the size at late times is 2 alpha.
+    baseline: Not fitted.
+    compare: >-
+      Fit the late rate at infinite N for q = 4, and compare it with 2 alpha and with the chaos exponent of sykx.chaos. The
+      two solvers are independent, so a difference would show an error in one of them.
+    blocked: The module chaos of syk-large-n.
+    evidence: https://github.com/LionSR/sykx/pull/3
+
+  operator-size-epidemic-model:
+    task: syk-operator-size
+    refs: [Eq. 5.15]
+    needs: compute
+    target: The epidemic model for the growth at finite N.
+    baseline: Not tested. Growth at finite N is computed for N up to 24.
+    compare: Solve Eq. 5.15 at the N of the data and compare the mean size after the scrambling time.
+    evidence: https://github.com/LionSR/sykx/pull/3
+
+  ramp-saddle:
+    task: syk-ramp
+    refs: [the saddle points and the comparison at N = 34]
+    needs: compute
+    target: The saddle point with two replicas in real time, and the ramp at N = 34.
+    baseline: The spectrum up to N = 30 (syk-form-factor).
+    compare: Compare the slope of the ramp with the spectrum at the same N and temperature, or at a stated smaller N.
+    blocked: syk-large-n and syk-form-factor.
+
+  coupled-copies:
+    task: syk-coupled
+    refs: [every numerical figure for q = 4]
+    needs: compute
+    target: The energy gap, the free energy and the phase transition of two coupled copies.
+    compare: Solve the coupled large-N equations from both sides of the transition, and compare the overlap at finite N.
+    blocked: syk-large-n and syk-form-factor.
+
+  strange-metal:
+    task: syk-strange-metal
+    refs: [every figure]
+    needs: library
+    target: The entropy, the spectral function and the resistivity of the lattice of dots.
+    baseline: The library has no complex fermions. Their conventions are not fixed in NOTATION.md.
+    compare: Fix the convention first, then solve the equations in real time.
+    blocked: syk-large-n.
+
+  chaos-finite-n:
+    task: syk-chaos
+    refs: [the correlators and the exponents at each temperature]
+    needs: compute
+    target: N up to 60.
+    baseline: >-
+      SYK.apply gives H times a vector without storing H, and four_point.thermal_average the exact correlators in imaginary
+      time up to N of about 18.
+    compare: Time evolution of random states, and the exponents against sykx.chaos.
+    blocked: syk-large-n and syk-form-factor.
+
+  chain:
+    task: syk-chain
+    refs: [Eq. 4.10, Eq. 5.9]
+    needs: compute
+    target: The diffusion constant D and the butterfly velocity v, with v^2 = 2 pi T D at strong coupling.
+    baseline: four_point.ladder has the ladder sum of one dot in imaginary time.
+    compare: Extend the ladder to finite momentum, and give the deviation from v^2 = 2 pi T D at several temperatures.
+    blocked: syk-large-n.
+
+  coupled-spectrum:
+    task: syk-coupled-spectrum
+    refs: [Figs. 2 to 6]
+    needs: compute
+    target: The energies and lifetimes of the lowest peaks, for q = 4 and q = 20.
+    compare: Solve the equations of two coupled copies in real time on both sides of the transition.
+    blocked: syk-coupled.
+
+  page-curve:
+    task: syk-page-curve
+    refs: [every numerical figure]
+    needs: compute
+    target: The second Rényi entropy in real time and the Page time.
+    compare: Follow both saddle points through the time where one takes over from the other.
+    blocked: syk-ramp.
+
+  blast-freezing:
+    task: syk-evaporation
+    refs: [Figs. 2 to 5]
+    needs: compute
+    target: The correlators, the bulk geometry, the operator sizes and the second Rényi entropy.
+    compare: The authors' code is public. Write the solver before you read it, so that the comparison is independent.
+    blocked: syk-operator-size, syk-coupled-spectrum and syk-page-curve.
+
+checks:
+  brownian-curves:
+    task: syk-brownian
+    refs: [Figs. 5 to 13]
+    needs: source
+    target: The N values, labels and curves of the figures.
+    baseline: Only the captions could be read. The parameters of Figs. 5 to 8 and 11 to 13 are our choice.
+    compare: Read them from the source of the paper and compare them with the saved data.
+    evidence: https://github.com/LionSR/sykx/pull/1
+
+  brownian-figure-10:
+    task: syk-brownian
+    refs: [the text on Fig. 10, Fig. 7(b)]
+    needs: author
+    target: What "decreasing up to t*" refers to, and the window of the fit in Fig. 7(b).
+    baseline: The average of S_AD is lowest at t = 1.5 for N = 200, where t* = 3.97.
+    compare: A definition of t* or of the average under which the sentence holds would resolve the discrepancy.
+    evidence: https://github.com/LionSR/sykx/pull/1
+
+  brownian-untested-parts:
+    task: syk-brownian
+    refs: [Section V.C, Appendix B]
+    needs: compute
+    target: The limits of the bosonic Hamiltonian, and the relations between entropies and correlators.
+    baseline: Not tested.
+    compare: Evaluate Eqs. 121 to 130 and the relations of Appendix B with sykx.brownian at small N.
+    evidence: https://github.com/LionSR/sykx/pull/1
+
+  brownian-infinite-n-formula:
+    task: syk-brownian
+    refs: [scaling_otoc in sykx.brownian]
+    needs: source
+    target: An earlier source of the closed formula for the correlator at infinite N.
+    baseline: Derived in the record. The literature was not searched.
+    compare: If the formula is known, cite it.
+    evidence: https://github.com/LionSR/sykx/pull/1
+
+  operator-size-curves:
+    task: syk-operator-size
+    refs: [Figs. 7 to 9]
+    needs: source
+    target: The curves, and the values of q, beta and t.
+    baseline: The comparison uses the formulas in the captions, and times from the same figures in a thesis.
+    compare: Digitize the curves with a reading error, and compare them with the saved data.
+    evidence: https://github.com/LionSR/sykx/pull/3
+
+  operator-size-alpha:
+    task: syk-operator-size
+    refs: [Eq. 5.10, Eq. 5.11]
+    needs: author
+    target: Why alpha takes the place of alpha_mu.
+    baseline: The numerical solution agrees with alpha_mu. With alpha the weight of small sizes is wrong at finite temperature.
+    compare: An argument that limits the formula to sizes near the mean would resolve the discrepancy.
+    evidence: https://github.com/LionSR/sykx/pull/3
+
+  form-factor-curves:
+    task: syk-form-factor
+    refs: [every figure, Eq. 22, Eq. 23]
+    needs: source
+    target: The drawn curves, and the temperature range and the weights of the fits.
+    baseline: Compared with the printed formulas and numbers only.
+    compare: Point by point, with the data at the same N.
+    evidence: https://github.com/LionSR/sykx/pull/2
+
+  basics-misprints:
+    task: syk-basics
+    refs: [Eqs. 145, 148, 152, 158, 160 to 162, 165, 169, 172, 184, 186 and 191]
+    needs: author
+    target: Whether later versions or the author's notes correct them.
+    baseline: Each has a test of the printed form that fails and a test of the corrected form that passes.
+    compare: Write to the author before the list is published anywhere outside the record.
+    evidence: https://github.com/LionSR/sykx/pull/4
+
+  basics-review:
+    task: syk-basics
+    refs: [Section 4]
+    needs: person
+    target: A review by someone who knows the model.
+    baseline: Audited by the model that wrote it.
+    compare: Read the ledger against the notes, and run the tests.
+    evidence: https://github.com/LionSR/sykx/pull/4
+
+  form-of-the-records:
+    task: syk-basics
+    refs: [benchmarks/README.md]
+    needs: person
+    target: One layout for all records.
+    baseline: The protocol was written after the first three records.
+    compare: Say where the protocol does not fit the records, and change the protocol or the record.

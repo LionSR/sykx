@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
+reproductions:
+  - paper: arxiv/<0000.00000>
+    version: v<1>
+    task: LionSR/sykx#<task-id>
+    kind: numerical             # formal, numerical or experimental
+    outcome: partial            # discrepancy if any claim differs, reproduced if all match, failed if none was tested
+    coverage: <the figures, tables and equations that were tried, with sizes>
+    library: none               # the pull request that adds the reusable parts, or none
+    compute: <hardware>
+    runtime: <wall time>
+    ai:                         # or "ai: none"
+      - model: <exact name and version>
+        agent: <the program it ran in>
+        did: <what the AI did>
+    claims:                     # one entry for each figure, table or formula
+      - target: <Fig. 1>
+        outcome: partial        # reproduced, partial, discrepancy or failed
+        evidence: benchmarks/<task-id>/data/<file>.csv
+        limits: <what was not checked or does not agree; needed unless the outcome is reproduced>
