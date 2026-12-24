@@ -30,7 +30,7 @@ A paper with $\{\chi_i, \chi_j\} = c\, \delta_{ij}$ and variance $V$ has the ene
 | [2407.09396](https://arxiv.org/abs/2407.09396) | 2 | $N\mathbb{J}^2/(2q^2\binom{N}{q})$ | $\sqrt{2^q N^q/(2 q^2 (q-1)!\binom{N}{q})}$ |
 
 - In 1801.10073, 2607.27185 and 2608.03771 the average of $\mathrm{Tr}\,H^2/2^{N/2}$ is 1.
-- In 2407.09396 the interaction order is called $p$, and $q$ is $e^{-\lambda}$.
+- In 2407.09396 the interaction order is called $p$, and $q$ is $e^{-\lambda}$, called `t` in `chords`.
 - In 1609.07832, a chain, $J^2 = J_0^2 + J_1^2$ for the couplings within a site and between neighbors.
 - In 2609.28962 the interaction order is called $p$, and $N$ counts the fermions that interact with each other.
 - For q = 4 the factor $i^{q/2}$ is $-1$. These papers leave it out: 1609.07832, 1610.03816, 1611.04650, 1807.03334, 2002.05725, 2002.12187, 2003.13147, 2507.07530 and 2610.05953. Averages do not change. With the same couplings, their Hamiltonian is minus ours, so change the sign of the couplings before you compare with measured data.

@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
+reproductions:
+  - paper: arxiv/1711.08482
+    version: v6
+    task: LionSR/sykx#syk-basics
+    kind: numerical
+    outcome: discrepancy
+    coverage: >-
+      Section 4, Eqs. 87 to 194, except that definitions are only used in tests. The references are a second solver of the
+      large-N equations, exact diagonalization up to N = 18, and numerical integrals. The results of the section hold. A
+      list of formulas is wrong as printed, mostly by a sign or a factor in one step. Figs. 5 and 6 are drawings that could
+      not be read.
+    library: https://github.com/LionSR/sykx/pull/4
+    compute: 2 CPU cores, 7 GB of memory, no GPU
+    runtime: 45 minutes of wall time for the runs and the tests
+    ai:
+      - model: Claude Opus 5.6 (claude-opus-5-6)
+        agent: Claude Code
+        did: >-
+          Read the notes through a web reader, reviewed and extended the library code, wrote the tests, the scripts and this
+          record, and ran them. A separate session of the same model did two audits.
+    claims:
+      - target: Eqs. 87, 89 to 92 and 94, the operators and the Hamiltonian
+        outcome: reproduced
+        evidence: test/test_sarosi_model.py
+      - target: Eq. 88, the pairs of fermions
+        outcome: discrepancy
+        evidence: test/test_sarosi_model.py
+        limits: The printed indices need a fermion N + 1. The pairs (2i - 1, 2i) work.
+      - target: Eq. 93, the Hamiltonian for q = 4
+        outcome: discrepancy
+        evidence: test/test_sarosi_model.py
+        limits: The sum over all indices is 4! times Eq. 94 for antisymmetric couplings. The ordered sum of Eq. 108 agrees.
+      - target: Eqs. 95 and 127, the order of the limits
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+      - target: Eqs. 96 to 98, 101, 150, 151, 154, 156, 157, 159, 166 and 189, definitions
+        outcome: partial
+        evidence: benchmarks/syk-basics/README.md
+        limits: Definitions have nothing to compare. They are used in the tests of the other formulas.
+      - target: Eqs. 99, 100 and 102 to 107, the free fermions and the large-N equations
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: q = 2, 4 and 6 and beta J up to 40.
+      - target: Eq. 108, the path integral for fixed couplings
+        outcome: partial
+        evidence: test/test_sarosi_large_n.py
+        limits: Tested for q = 2 only, where it is a determinant.
+      - target: Eqs. 109 to 111, 115, 116 and 135, the average and the action
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+      - target: Eqs. 112 to 114, G and Sigma as fields
+        outcome: partial
+        evidence: test/test_sarosi_large_n.py
+        limits: Steps of the derivation, tested only through the value of the action.
+      - target: Eqs. 117 to 126, the conformal limit
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+      - target: Eqs. 128 to 144, large q
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: Extrapolated from q = 32, 64 and 128, at two temperatures. Eqs. 140 and 141 are consistency checks.
+      - target: Eqs. 145 to 148, the derivative with respect to q
+        outcome: discrepancy
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: The overall sign is wrong. The sizes agree.
+      - target: Eq. 149, the entropy at zero temperature
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+      - target: Eq. 152, the effective action
+        outcome: discrepancy
+        evidence: test/test_sarosi_schwarzian.py
+        limits: The second line has the wrong sign. The first line and the line after Eq. 159 agree.
+      - target: Eqs. 153 and 155, short times and the regularized derivative
+        outcome: reproduced
+        evidence: test/test_sarosi_schwarzian.py
+      - target: The inverse after Eq. 155, and Eq. 158
+        outcome: discrepancy
+        evidence: test/test_sarosi_schwarzian.py
+        limits: A factor pi too much, and a missing factor b. Neither has an effect on Eq. 162.
+      - target: Eqs. 160 to 162, the Schwarzian action
+        outcome: discrepancy
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: The coefficient is 1/(6q), not 1/(12q), so the action is larger by 2. The other factors agree.
+      - target: Eq. 163, the scaling of the action
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: Only the scaling with 1/J, from the entropy at low temperature.
+      - target: Eq. 164, the conformal blocks
+        outcome: reproduced
+        evidence: test/test_sarosi_four_point.py
+      - target: Eq. 165, the cross ratio
+        outcome: discrepancy
+        evidence: test/test_sarosi_four_point.py
+        limits: tau_24 in the numerator should be tau_34.
+      - target: Eq. 167, the four-point function at order 1/N
+        outcome: partial
+        evidence: benchmarks/syk-basics/data/four_point.csv
+        limits: >-
+          Holds for the connected part, not with the saddle point G* as printed. Compared with exact diagonalization for N
+          up to 18. The extrapolation depends on the form of the fit. With beta scaled for the self-energy at finite N, it is
+          within 2.5% of the ladders at beta J = 1, and between -10% and +12% at beta J = 2 with two or three constants.
+      - target: Eqs. 168, 170, 171 and 173 to 183, the kernel, its symmetry and its eigenvalues
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: >-
+          The weights in Eq. 183 are those of arXiv:1604.07818. The series of Eq. 173 converges only for beta J below about
+          9 at q = 4.
+      - target: Eqs. 169 and 172, the powers of G
+        outcome: discrepancy
+        evidence: test/test_sarosi_four_point.py
+        limits: The exponent is -q/2, not -2/q, and there is a sign for negative times. Eq. 172 also leaves out a constant.
+      - target: Eq. 184 and the step to Eq. 186
+        outcome: discrepancy
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: The residues need a factor 2 pi, and the step leaves out a double pole at lambda = 2.
+      - target: Eq. 186, the sum over operators
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: The part without the modes lambda = 2, from the sum of ladders at beta J = 32 to 128 and q = 4.
+      - target: Eqs. 185, 187, 188, 190 and 192 to 194, the dimensions, the operators and the bulk
+        outcome: reproduced
+        evidence: benchmarks/syk-basics/data/ledger.csv
+        limits: Eq. 193 up to a constant factor.
+      - target: Eq. 191, the kernel near a dimension
+        outcome: discrepancy
+        evidence: test/test_sarosi_four_point.py
+        limits: The sign is wrong. Eq. 190 has the right one.
+      - target: Fig. 5, the energies at N = 20
+        outcome: partial
+        evidence: benchmarks/syk-basics/data/figure5.csv
+        limits: The statements in the text agree for one set of couplings. The drawing could not be read.
+      - target: Fig. 6, the entropy at large q
+        outcome: partial
+        evidence: benchmarks/syk-basics/data/figure6.csv
+        limits: The formula and the statement in the caption agree. The drawing could not be read.
