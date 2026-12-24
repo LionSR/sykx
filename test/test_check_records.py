@@ -91,7 +91,7 @@ def change(entry, path, value):
         (["claims", 1, "limits"], None, "missing limits"),
         (["claims", 1, "outcome"], "discrepancy", "the claims add up to discrepancy"),
         (["claims", 0, "evidence"], "data/a.csv", "evidence data/a.csv does not exist"),
-        (["coverage"], "<the figures>", "angle brackets"),
+        (["runtime"], "<wall time>", "replace <wall time> from the template"),
     ],
 )
 def test_one_mistake(repository, path, value, message):
@@ -101,9 +101,11 @@ def test_one_mistake(repository, path, value, message):
     assert any(message in error for error in errors), errors
 
 
-def test_own_fields(repository):
+def test_own_fields_and_averages(repository):
+    """Fields that start with x- are allowed, and brackets that are not from the template, such as an average."""
     _, entry, check = repository
     entry["x-seed"] = 3
+    entry["coverage"] = "The variance <Z^2> - <Z>^2 of Z(4 beta)"
     assert check() == ([], [])
 
 

@@ -26,7 +26,7 @@ OPTIONAL = {"task", "compute", "runtime"}
 CLAIM = {"target", "outcome", "evidence"}
 NEEDS = {"compute", "library", "source", "author", "person"}
 QUEUE_FIELDS = {"task", "refs", "needs", "target", "baseline", "compare", "blocked", "evidence"}
-PLACEHOLDER = re.compile(r"<[^<>\n]*>")
+TEMPLATE = Path(__file__).parent.parent / "benchmarks" / "_template"
 DATA = {".csv", ".nc"}
 MAX_BYTES = 10_000_000
 
@@ -36,6 +36,11 @@ def overall(outcomes: set[str]) -> str:
     if "discrepancy" in outcomes:
         return "discrepancy"
     return next(iter(outcomes)) if outcomes in ({"reproduced"}, {"failed"}) else "partial"
+
+
+def placeholders(name: str) -> set[str]:
+    """The texts in <angle brackets> of a template file. Other brackets can be averages, such as <Z>."""
+    return set(re.findall(r"<[^<>\n]*>", (TEMPLATE / name).read_text(encoding="utf-8")))
 
 
 class Checker:
@@ -73,6 +78,11 @@ class Checker:
         path = str(value).split("#")[0]
         if not path.startswith("https://") and not (self.root / path).exists():
             self.errors.append(f"{where}: evidence {path} does not exist")
+
+    def unfilled(self, where: str, path: Path):
+        text = path.read_text(encoding="utf-8")
+        left = sorted(mark for mark in placeholders(path.name) if mark in text)
+        self.errors += [f"{where}: replace {mark} from the template" for mark in left]
 
     def reproduction(self, where: str, entry, folder: Path):
         if not self.fields(where, entry, REQUIRED, REQUIRED | OPTIONAL):
@@ -140,8 +150,7 @@ class Checker:
             self.errors.append(f"{name}: missing reproduction.yaml")
         elif (content := self.load(path)) is not None:
             where = f"{name}/reproduction.yaml"
-            if PLACEHOLDER.search(path.read_text(encoding="utf-8")):
-                self.errors.append(f"{where}: replace the text in <angle brackets>")
+            self.unfilled(where, path)
             if self.fields(where, content, {"reproductions"}, {"protocol", "reproductions"}):
                 for entry in content.get("reproductions") or []:
                     self.reproduction(where, entry, folder)
@@ -151,6 +160,7 @@ class Checker:
         if not readme.exists():
             self.errors.append(f"{name}: missing README.md")
         else:
+            self.unfilled(f"{name}/README.md", readme)
             self.ledger(f"{name}/README.md", readme.read_text(encoding="utf-8"), outcomes)
         audit = folder / "audit.md"
         if not audit.exists():
