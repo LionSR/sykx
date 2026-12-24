@@ -28,5 +28,7 @@ def density(theta, t: float, factors: int = 2000):
     r"""Energies $E(\theta) = 2\cos\theta/\sqrt{1-t}$ and their density in $\theta$ on $[0, \pi]$, for $0 \le t < 1$."""
     theta = np.asarray(theta, float)
     powers = t ** np.arange(factors)
-    product = np.prod(np.abs(1 - np.exp(2j * theta)[..., None] * powers) ** 2, axis=-1)
-    return 2 * np.cos(theta) / np.sqrt(1 - t), np.prod(1 - powers[1:]) * product / (2 * np.pi)
+    # Logarithms, because for t close to 1 the two products overflow and underflow while their product is finite.
+    with np.errstate(divide="ignore"):  # the density vanishes at theta = 0 and pi
+        logs = 2 * np.log(np.abs(1 - np.exp(2j * theta)[..., None] * powers)).sum(-1) + np.log1p(-powers[1:]).sum()
+    return 2 * np.cos(theta) / np.sqrt(1 - t), np.exp(logs) / (2 * np.pi)

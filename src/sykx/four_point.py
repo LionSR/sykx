@@ -24,7 +24,7 @@ import jax.numpy as jnp
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
-from scipy.special import digamma, gamma, hyp2f1, rgamma
+from scipy.special import digamma, gamma, gammaln, hyp2f1, rgamma
 
 from . import large_n
 from .limits import conformal_b
@@ -104,6 +104,9 @@ def thermal_average(model: SYK, couplings, beta, times: tuple[float, float, floa
     states = bases[:, None, :] ^ flip[:, None]
     source, value = jnp.asarray(index[states]), 1j ** phase[:, None] / np.sqrt(2) * _signs(states, sign[:, None])
     spectra = [jnp.linalg.eigh(model.block(couplings, p)) for p in (0, 1)]
+    # Energies from the lowest one. The times in each trace add up to beta, so this cancels against Z.
+    lowest = jnp.minimum(spectra[0][0][0], spectra[1][0][0])
+    spectra = [(levels - lowest, vectors) for levels, vectors in spectra]
     z = sum(jnp.exp(-beta * levels).sum() for levels, _ in spectra)
 
     def damped(t, p):  # exp(-t beta H) in block p
@@ -144,6 +147,10 @@ def thermal_average(model: SYK, couplings, beta, times: tuple[float, float, floa
     return jnp.stack([four, g12, g34]) / z
 
 
+def _kernel_scale(q):
+    return -(q - 1) * np.pi * conformal_b(q) ** q * (gamma(1 - 1 / q) * rgamma(0.5 + 1 / q)) ** 2
+
+
 def kernel_eigenvalue(h, q: int = 4):
     r"""$k_c(h)$, the eigenvalue of K on $\mathrm{sgn}(\tau_{12}) |\tau_{12}|^{h-1}$ in the conformal limit. h can be complex.
 
@@ -153,15 +160,27 @@ def kernel_eigenvalue(h, q: int = 4):
     if q == 2:
         return -np.ones_like(h, float)
     d, h = 1 / q, np.asarray(h) / 2
-    scale = -(q - 1) * np.pi * conformal_b(q) ** q * (gamma(1 - d) * rgamma(0.5 + d)) ** 2
-    return scale * gamma(d + h) * gamma(0.5 + d - h) * rgamma(1.5 - d - h) * rgamma(1 - d + h)
+    return _kernel_scale(q) * gamma(d + h) * gamma(0.5 + d - h) * rgamma(1.5 - d - h) * rgamma(1 - d + h)
+
+
+def _rgamma_slope(z):
+    """The derivative of 1/Gamma(z). It is finite at z = 0, -1, ..., where the reflection formula is used."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        direct = -digamma(z) * rgamma(z)
+        reflected = gamma(1 - z) * (np.cos(np.pi * z) - digamma(1 - z) * np.sin(np.pi * z) / np.pi)
+    return np.where(z > 0.5, direct, reflected)
 
 
 def kernel_slope(h, q: int = 4):
     r"""The derivative $k_c'(h)$ for real h."""
+    if q == 2:
+        return np.zeros_like(h, float)
     d, x = 1 / q, np.asarray(h) / 2
-    logs = digamma(d + x) - digamma(0.5 + d - x) + digamma(1.5 - d - x) - digamma(1 - d + x)
-    return kernel_eigenvalue(h, q) * logs / 2
+    top = gamma(d + x) * gamma(0.5 + d - x)
+    a, b = 1.5 - d - x, 1 - d + x
+    slope = (digamma(d + x) - digamma(0.5 + d - x)) * rgamma(a) * rgamma(b)
+    slope = slope - _rgamma_slope(a) * rgamma(b) + rgamma(a) * _rgamma_slope(b)
+    return _kernel_scale(q) * top * slope / 2
 
 
 def dimensions(count: int, q: int = 4) -> np.ndarray:
@@ -184,7 +203,7 @@ def ope_coefficients(count: int, q: int = 4) -> np.ndarray:
     r"""The coefficients $c_h^2$ in Eq. 186, for the first `count` dimensions."""
     h = dimensions(count, q)
     alpha = 1 / ((q - 1) * conformal_b(q) ** q)
-    measure = (h - 0.5) / (np.pi * np.tan(np.pi * h / 2)) * gamma(h) ** 2 / gamma(2 * h)
+    measure = (h - 0.5) / (np.pi * np.tan(np.pi * h / 2)) * np.exp(2 * gammaln(h) - gammaln(2 * h))
     return alpha * measure / kernel_slope(h, q)
 
 

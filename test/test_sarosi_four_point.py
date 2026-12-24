@@ -269,6 +269,17 @@ def test_eq172_173_low_temperature(compare, q):
     compare(np.asarray(ours.f)[first, second], edge * inverse * edge[column] / (q - 1) / step**2, rtol=0, atol=1e-7)
 
 
+def test_thermal_average_at_low_temperature(compare):
+    """N = 4 has two energies in each block, +-1 for the coupling 4. At beta = 1000 only the ground states are left.
+
+    psi_i takes a ground state to an excited one, with the energy 2 above, so each product psi_i(t) psi_i(0) gives
+    exp(-2 t)/2.
+    """
+    times = (0.8, 0.79, 0.78, 0.77)
+    four, g12, g34 = four_point.thermal_average(SYK(4), jnp.array([4.0]), 1000.0, times)
+    compare([four, g12, g34], [np.exp(-40) / 4, np.exp(-20) / 2, np.exp(-20) / 2], rtol=1e-8, atol=0)
+
+
 def test_ladder_errors():
     with pytest.raises(ValueError):
         four_point.ladder(1.0, tau3=0)
@@ -522,6 +533,18 @@ def test_eq185_dimensions(compare):
     compare(h[0], 3.7735, rtol=0, atol=1e-4)
     assert np.all((h > 2 / 4 + 1 + 2 * np.arange(1, 7)) & (h < 2 / 4 + 2 + 2 * np.arange(1, 7)))
     assert np.allclose(dimensions(3, 1000), [3, 5, 7], atol=0.01)
+
+
+def test_kernel_slope_and_many_terms(compare):
+    """The slope at a zero of k_c, from the tangent in Eq. 181, and against differences. Many terms do not overflow."""
+    compare(four_point.kernel_slope(2.5), -3 * np.pi / 8)
+    for q in (4, 6):
+        for h in (0.7, 2.0, 3 - 2 / q, 3.7, 7 - 2 / q, 9.1):
+            d = 1e-4
+            values = [kernel_eigenvalue(h + k * d, q) for k in (-2, -1, 1, 2)]
+            difference = (8 * (values[2] - values[1]) - (values[3] - values[0])) / (12 * d)
+            compare(difference, four_point.kernel_slope(h, q), rtol=1e-6)
+    compare(four_point.conformal_ladder(0.5, terms=80), four_point.conformal_ladder(0.5, terms=40), rtol=1e-12, atol=0)
 
 
 def test_eq187_large_dimensions(compare):
