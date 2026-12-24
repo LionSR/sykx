@@ -38,6 +38,16 @@ def largest(ours, paper):
     return float(difference[np.argmax(np.abs(difference))])
 
 
+# Both sides come from our own code, so agreement is not a match with the paper.
+CHECK = "not tested (consistency check)"
+
+
+def consistent(difference, tolerance):
+    if abs(difference) > tolerance:
+        raise ValueError(f"inconsistent by {difference}")
+    return CHECK
+
+
 def within(difference, tolerance):
     return "matched" if abs(difference) <= tolerance else "discrepancy"
 
@@ -203,8 +213,8 @@ def entropies():
         "(N/2) ln 2",
         "text on Fig. 8(b)",
         "",
-        "N = 400, every lbar; only a consistency check, since it follows from U(0) = 1",
-        within(start, 1e-9),
+        "N = 400, every lbar; it follows from U(0) = 1",
+        consistent(start, 1e-9),
         start,
     )
     peak = {n: read_csv(f"entropy_time/n{n}.csv")["I3"].max() for n in (50, 400, 10**4)}
@@ -261,8 +271,8 @@ def entropies():
         0,
         "text on Fig. 9",
         d,
-        "N = 200, lbar = 120, 160, 190; only a consistency check of our code with itself",
-        within(d, 1e-9),
+        "N = 200, lbar = 120, 160, 190; our code with itself",
+        consistent(d, 1e-9),
     )
 
     # N = 20 and 40 are also calculated with the printed equations of the paper, in paper_method.py.
@@ -331,7 +341,10 @@ def quadratic():
     line = np.array([haar_line(200, bar, "S_AC") for bar in data["lbar"][late]])
     ratio = data["S_AC"][late][1:] / line[1:]
     ours = data["S_AC"][late][100]
-    where = f"S_AC at N = 200, lbar = 100, t = 15; the ratio to the line is {ratio[0]:.3f} at lbar = 1, {ratio[19]:.3f} at 20"
+    where = (
+        f"S_AC at N = 200, lbar = 100, t = 15. The ratio to the line is {ratio[0]:.3f} at lbar = 1, {ratio[9]:.3f} at 10 "
+        f"and {ratio[19]:.3f} at 20. Criterion: below 0.9 for every lbar >= 20, at this N only"
+    )
     verdict = "matched" if ratio[19:].max() < 0.9 else "discrepancy"
     paper = f"below the Haar average at finite lbar/N ({line[100]:.2f})"
     add("Fig. 13(a): late entropy for q = 2", paper, "text on Fig. 13", ours, where, verdict, ours - line[100])
@@ -347,12 +360,11 @@ def printed_formulas():
         rows = table[[name.startswith(f"Eq. {equation} ") for name in table["quantity"]]]
         d = float(rows["ours_minus_paper"][np.argmax(np.abs(rows["ours_minus_paper"]))])
         where = (
-            "consistency check with our F_xx and F_xy; q = 2 and 4, N = 50 and 400"
-            if equation == "A12"
-            else "N = 4, 8, 12"
+            "mean size against our F_xx and F_xy; q = 2 and 4, N = 50 and 400" if equation == "A12" else "N = 4, 8, 12"
         )
         where += f", {len(rows)} values, 0 <= t <= 2"
-        add(what, "printed formula", f"Eq. {equation}", "", where, within(d, 1e-10), d)
+        verdict = consistent(d, 1e-10) if equation == "A12" else within(d, 1e-10)
+        add(what, "printed formula", f"Eq. {equation}", "", where, verdict, d)
 
 
 def trajectories():

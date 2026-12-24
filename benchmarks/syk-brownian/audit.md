@@ -93,3 +93,21 @@ What changed: all seven corrections and the four optional ones. For Fig. 5(c) we
 > README.md:80: I₃ also rises from t = 0.4 to 1 for ℓ̄ ≤ 10.
 
 What changed: all five corrections and the optional one.
+
+## Check of the corrections, commit db221e7
+
+> ### Check of the corrections, commit db221e7
+>
+> By the second auditor, Claude Opus 5.6 (`claude-opus-5-6`).
+>
+> - **Corrections: yes.** All five and the optional one are made, and their numbers agree with the saved data.
+> - **Quotation: yes.** The report is quoted without change.
+> - **Rerun: yes.** `analyze.py` reproduces the ledger, and `reproduction.yaml` passes its schema.
+> - **New errors: none found.**
+> - **Verdicts: no**, for one part. README.md:66 still marks Eq. A12 `matched`, while `reproduction.yaml` says `partial`. The protocol says that repeating a formula is "a consistency check, not a match". The same holds for README.md:47 and 52, which were there before. My report should have said so.
+>
+> **Required:** in these three rows, replace `matched` with a verdict such as `consistency check`.
+>
+> **Optional:** README.md:62 should state the criterion behind its new verdict: a ratio below 0.9 for every ℓ̄ ≥ 20, tested only at N = 200. At ℓ̄ = 10 the ratio is 0.931.
+
+What changed: the three rows now say "not tested (consistency check)", and the row for Fig. 13(a) states its criterion. No data or other claim changed after this check.

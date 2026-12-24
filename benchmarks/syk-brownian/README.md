@@ -6,6 +6,8 @@ The couplings of the model change randomly in time. The paper uses the permutati
 
 **Result.** The printed numbers and formulas in the ledger agree with our calculation. One sentence about Fig. 10 does not: for N from 40 to 400 the average of S_AD stops decreasing before the scrambling time, and the gap grows with N. The curves of the figures could not be read here, so the figures without a formula are marked partial. Our largest sizes are N = 10^6 for the correlators, N = 10^4 for the entropies of a region of 10 fermions, and N = 2000 for equal regions.
 
+The record was written by Claude Opus 5.6 (`claude-opus-5-6`) in Claude Code and checked by two separate sessions of the same model ([audit.md](audit.md)). No person has reviewed it yet.
+
 ## Model and units
 
 Eqs. 1 to 3 of the paper, for q = 4:
@@ -44,12 +46,12 @@ The tolerances behind the verdicts are in [analyze.py](analyze.py). We set them 
 | Fig. 7(b): decay time tau_N, exact | 1.53 +- 0.04 | text on Eq. 73 | 1.5001 | -0.0299 | N = 1e5, slowest eigenvalue of the generator | matched |
 | Fig. 7(a): strings of length 3 | same curve | caption of Fig. 7 |  | 5.62e-04 | N = 1e4, (3,0,0), (2,1,1), (1,2,2), (0,3,3): spread at t* + 2; it is 2.0 at t = 0 | partial |
 | Fig. 8(a): limit of S_AC, largest difference | ℓ̄ ln[2/(1 + exp(-2t/3))] | Eq. 74 |  | -0.0036 | ℓ̄ = 10, 0 <= t <= 15, N = 1e4; N = 400 gives -0.0912, so it falls as 1/N | matched |
-| Fig. 8(b): S_AD at t = 0 | (N/2) ln 2 | text on Fig. 8(b) |  | -5.68e-14 | N = 400, every ℓ̄; only a consistency check, since it follows from U(0) = 1 | matched |
+| Fig. 8(b): S_AD at t = 0 | (N/2) ln 2 | text on Fig. 8(b) |  | -5.68e-14 | N = 400, every ℓ̄; it follows from U(0) = 1 | not tested (consistency check) |
 | Fig. 8(c): largest I3 at short times | positive | text on Fig. 8(c) | 0.7889 |  | ℓ̄ = 10, N = 400; N = 50 gives 0.113 and N = 1e4 1.153 | matched |
 | Fig. 9(a): Haar average at late times | dashed line | Eqs. 66 and 70 of Ref. 9 |  | -0.0072 | S_AC minus the line, N = 200, t = 15, every ℓ̄; the line is 68.62 at ℓ̄ = N/2 | matched |
 | Fig. 10(b): Haar average at late times | dashed line | Eqs. 66 and 70 of Ref. 9 |  | -0.0024 | S_AD minus the line, N = 200, t = 15, every ℓ̄; the line is 68.62 at ℓ̄ = N/2 | matched |
 | Fig. 9(c): Haar average at late times | dashed line | Eqs. 66 and 70 of Ref. 9 |  | 0.0141 | I3 minus the line, N = 400, t = 15, every ℓ̄; the line is -137.2 at ℓ̄ = N/2 | matched |
-| Figs. 9 and 10: exchange of ℓ̄ and N - ℓ̄ | 0 | text on Fig. 9 | 9.95e-14 | 9.95e-14 | N = 200, ℓ̄ = 120, 160, 190; only a consistency check of our code with itself | matched |
+| Figs. 9 and 10: exchange of ℓ̄ and N - ℓ̄ | 0 | text on Fig. 9 | 9.95e-14 | 9.95e-14 | N = 200, ℓ̄ = 120, 160, 190; our code with itself | not tested (consistency check) |
 | Fig. 10: time where S_AD stops decreasing | t* = 3 ln(N)/4, which is 2.25 | text on Fig. 10 | 3.2000 | 0.9532 | N = 20, S_AD averaged over ℓ̄ = 0 ... N, grid of 0.1 in t | discrepancy |
 | Fig. 10: time where S_AD stops decreasing | t* = 3 ln(N)/4, which is 2.77 | text on Fig. 10 | 2.1000 | -0.6667 | N = 40, S_AD averaged over ℓ̄ = 0 ... N, grid of 0.1 in t | discrepancy |
 | Fig. 10: time where S_AD stops decreasing | t* = 3 ln(N)/4, which is 2.93 | text on Fig. 10 | 1.9000 | -1.0340 | N = 50, S_AD averaged over ℓ̄ = 0 ... N, grid of 0.1 in t | discrepancy |
@@ -59,11 +61,11 @@ The tolerances behind the verdicts are in [analyze.py](analyze.py). We set them 
 | Fig. 11: F_xx and F_xy for q = 2 | Eqs. A8, A9 | Eqs. A8 and A9 |  | -9.77e-15 | N = 10, 20, 50, 100, 0 <= t <= 3 | matched |
 | Fig. 12(a): limit of S_AC for q = 2 | ℓ̄ ln[2/(1 + exp(-4t))] | Eq. A13 |  | -0.0991 | ℓ̄ = 10, 0 <= t <= 3, N = 1000; N = 400 gives -0.244, so it falls as 1/N | matched |
 | Fig. 12(c): I3 for q = 2 | always positive | caption of Fig. 12 | 0.0025 |  | smallest value for t > 0, ℓ̄ = 10 for N = 20 to 1000 and ℓ̄ = 1 ... 100 for N = 200 | matched |
-| Fig. 13(a): late entropy for q = 2 | below the Haar average at finite ℓ̄/N (68.62) | text on Fig. 13 | 31.6544 | -36.9671 | S_AC at N = 200, ℓ̄ = 100, t = 15; the ratio to the line is 0.993 at ℓ̄ = 1, 0.867 at 20 | matched |
+| Fig. 13(a): late entropy for q = 2 | below the Haar average at finite ℓ̄/N (68.62) | text on Fig. 13 | 31.6544 | -36.9671 | S_AC at N = 200, ℓ̄ = 100, t = 15. The ratio to the line is 0.993 at ℓ̄ = 1, 0.931 at 10 and 0.867 at 20. Criterion: below 0.9 for every ℓ̄ >= 20, at this N only | matched |
 | Eqs. 50, 56, 59, 60, 80, 88-93 | printed formulas | the same equations |  | -4.65e-13 | N = 4, 8, 12, 16, 216 values, 0 <= t <= 4 | matched |
 | Eq. A6, H for q = 2 | printed formula | Eq. A6 |  | 8.88e-15 | N = 4, 8, 12, 36 values, 0 <= t <= 2 | matched |
 | Eq. A7, H for q = 2 | printed formula | Eq. A7 |  | -2.66e-15 | N = 4, 8, 12, 36 values, 0 <= t <= 2 | matched |
-| Eq. A12, mean size | printed formula | Eq. A12 |  | 2.65e-13 | consistency check with our F_xx and F_xy; q = 2 and 4, N = 50 and 400, 12 values, 0 <= t <= 2 | matched |
+| Eq. A12, mean size | printed formula | Eq. A12 |  | 2.65e-13 | mean size against our F_xx and F_xy; q = 2 and 4, N = 50 and 400, 12 values, 0 <= t <= 2 | not tested (consistency check) |
 | Figs. 5 to 10, 12 and 13: the curves | drawn | figures |  |  | not readable here; only the captions of Figs. 9 and 10 give N and t | not tested |
 <!-- end of ledger -->
 
