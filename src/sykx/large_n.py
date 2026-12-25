@@ -24,14 +24,29 @@ class Solution(NamedTuple):
     change: jax.Array
 
 
-@partial(jax.jit, static_argnames=("q", "points", "max_steps"))
-def solve(beta, q: int = 4, *, start=None, points: int = 2**14, tolerance: float = 1e-11, max_steps: int = 5000):
-    """Solve at inverse temperature `beta` by damped iteration from `start`, or from the free G = 1/2.
+@partial(jax.jit, static_argnames=("q", "points", "max_steps", "mixing"))
+def solve(
+    beta,
+    q: int = 4,
+    *,
+    start=None,
+    points: int = 2**14,
+    tolerance: float = 1e-11,
+    max_steps: int = 5000,
+    mixing: float | None = None,
+):
+    r"""Solve at inverse temperature `beta` by damped iteration from `start`, or from the free G = 1/2.
 
     Check `change < tolerance` in the result. The error of G and of the energy falls as
     `(beta / points)**4`, and that of log Z and of the entropy as `(beta / points)**3`.
+
+    Each step adds `mixing` times the change of G. The derivative of the iteration is the ladder kernel. At strong coupling
+    its lowest eigenvalue is $k_c(1/2)$ (Eq. 3.73), which is -2.4 for q = 4 and goes to -8 at large q. The iteration
+    converges for `mixing < 2 / (1 - k)`, so 1/2, the default up to q = 4, diverges at large q, and the default above
+    q = 4 is 1/5.
     """
     _need_double()
+    mixing = (1 / 2 if q <= 4 else 1 / 5) if mixing is None else mixing
     tau = (jnp.arange(points) + 0.5) * beta / points
     n = jnp.fft.fftfreq(points, 1 / points)
     omega = (2 * n + 1) * jnp.pi / beta
@@ -51,7 +66,7 @@ def solve(beta, q: int = 4, *, start=None, points: int = 2**14, tolerance: float
         rest = 1 / (-1j * omega - self_energy(g)) - free_omega
         new = free_g + (jnp.fft.fft(rest * half.conj()) * turn.conj()).real / beta
         new = (new + new[::-1]) / 2  # G(beta - tau) = G(tau); rounding errors break this and then grow
-        return (g + new) / 2, jnp.abs(new - g).max(), count + 1
+        return g + mixing * (new - g), jnp.abs(new - g).max(), count + 1
 
     def unfinished(state):
         return (state[1] > tolerance) & (state[2] < max_steps)

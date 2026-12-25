@@ -5,7 +5,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from sykx import SYK, large_n, limits
+from sykx import SYK, four_point, large_n, limits
 from sykx.conventions import curly_j
 
 
@@ -64,6 +64,18 @@ def test_low_temperature(q):
     if q == 4:  # Eq. 5.181 of arXiv:1604.07818 and Section 4 of arXiv:1611.04650
         assert np.isclose(c, 0.396, atol=1e-3)
         assert np.isclose(solutions[2].energy, -0.0406, atol=5e-5)
+
+
+@pytest.mark.parametrize("q", [10, 32])
+def test_strong_coupling_above_q4(q):
+    """The iteration converges, and S - c T approaches S_0. With `mixing=1/2` it does not converge: k_c(1/2) < -3."""
+    betas = np.array([100.0, 200.0]) / curly_j(q)
+    solutions = [large_n.solve(beta, q=q) for beta in betas]
+    assert max(s.change for s in solutions) < 1e-11
+    s0 = 2 * solutions[1].entropy - solutions[0].entropy  # removes c T
+    assert np.isclose(s0, limits.zero_temperature_entropy(q), rtol=0, atol=2e-5)
+    assert four_point.kernel_eigenvalue(0.5, q) < -3
+    assert large_n.solve(betas[1], q=q, mixing=0.5).change > 1e-3
 
 
 def test_finite_n_approaches_large_n():
