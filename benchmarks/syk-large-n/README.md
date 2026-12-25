@@ -53,7 +53,7 @@ Differences are ours minus paper. The numbers are in [data/ledger.csv](data/ledg
 | Fig. 11, right: circles | drawing | Fig. 11 | 25 values | | [figure11_right.csv](data/figure11_right.csv) | not tested: no reference |
 | Fig. 11, right: curve | Eq. 3.166 | Fig. 11 | | +0.139, +0.019, +0.0021 at $\beta\mathcal{J}$ = 10, 31.6, 100 | same, with $\alpha_G$ = 0.1872 | consistent: times $(\beta\mathcal{J})^2$ these are 14, 19 and 21 |
 | Fig. 13: spectrum | drawing, one realization | Fig. 13 | one realization, 300 bins | | [figure13.csv](data/figure13.csv) | not tested: no reference |
-| Levels in a band of 0.3 J, center | $e^{0.33N}$ | Section 5 | 0.3314 ± 0.0007 | +0.0014 | [level_count_fits.csv](data/level_count_fits.csv): $|E| < 0.15 J$, N = 24, 26, 28, 30, 32 | matched |
+| Levels in a band of 0.3 J, center | $e^{0.33N}$ | Section 5 | 0.3314 ± 0.0007 | +0.0014 | [level_count_fits.csv](data/level_count_fits.csv): $\lvert E\rvert < 0.15 J$, N = 24, 26, 28, 30, 32 | matched |
 | Levels in a band of 0.3 J, edge | $e^{0.24N}$ | Section 5 | 0.246 ± 0.004 | +0.006 | same, lowest and highest 0.3 J of each spectrum | partial: the paper does not say where the band is. The next 0.3 J gives 0.275 |
 | Fig. 15: solid curves | drawing | Fig. 15 | curves | | [figure15.csv](data/figure15.csv) | not tested: no reference |
 | Fig. 15: dashed curves | $G_c(1 - \alpha_G f_0/\beta\mathcal{J})$ | Eqs. 3.121 and 3.122 | | at most −2.0% ($\beta J$ = 10) and −0.11% ($\beta J$ = 50) for $\pi/2 \le \theta \le 3\pi/2$ | same, with $\alpha_G$ = 0.1872 | consistent: 19 times smaller at 5 times the coupling, where a term of second order alone gives 25 |
