@@ -92,7 +92,7 @@ def inverse_applied(factor, eps=0.3, tau=0.35):
     half = (quad(u, -8, tau, epsabs=1e-10)[0] - quad(u, tau, 8, epsabs=1e-10)[0]) / 2
     h = 1e-2
     slope = (8 * (u(tau + h) - u(tau - h)) - (u(tau + 2 * h) - u(tau - 2 * h))) / (12 * h)
-    return half - factor * eps**2 * slope, f(tau)
+    return f(tau), half - factor * eps**2 * slope
 
 
 def test_inverse_after_eq155(compare):

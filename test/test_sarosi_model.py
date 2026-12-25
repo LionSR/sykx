@@ -89,30 +89,32 @@ def test_eq91_92_94_hamiltonian(compare, n, q):
     compare(np.sort(np.ravel(model.levels(couplings))), np.linalg.eigvalsh(printed))
 
 
-def eq93_square(ordered):
-    """Tr H^2/2^(N/2) for Eq. 93 divided by its value for Eq. 94, with couplings that are antisymmetric in the indices."""
+def eq93_and_eq94(orders):
+    """Eq. 93 with the sum over these orders of each four indices, and Eq. 94, for couplings that are antisymmetric."""
     n = 6
     psi = printed_matrices(n // 2)
     couplings = np.random.default_rng(0).normal(size=comb(n, 4))
     h = 0
     for j, term in zip(couplings, combinations(range(n), 4), strict=True):
-        for order in [(0, 1, 2, 3)] if ordered else permutations(range(4)):
+        for order in orders:
             sign = np.linalg.det(np.eye(4)[list(order)])
             h = h + sign * j * np.linalg.multi_dot([psi[term[k]] for k in order])
-    reference = hamiltonian(psi, couplings, 4)
-    return np.trace(h @ h).real / np.trace(reference @ reference).real
+    return h, hamiltonian(psi, couplings, 4)
 
 
 def test_eq93_ordered_sum(compare):
-    """With the sum over i < j < k < l, as in Eq. 108, Eq. 93 is Eq. 94 up to the sign i^2."""
-    compare(eq93_square(ordered=True), 1)
+    """With the sum over i < j < k < l, as in Eq. 108, Eq. 93 is minus Eq. 94, because of the factor i^2."""
+    eq93, eq94 = eq93_and_eq94([(0, 1, 2, 3)])
+    compare(-eq94, eq93)
 
 
 @pytest.mark.xfail(
     strict=True, reason="Eq. 93 sums over all i, j, k, l = 1 ... N, which gives 4! times the H of Eq. 94"
 )
 def test_eq93_printed_sum(compare):
-    compare(eq93_square(ordered=False), 1)
+    """The largest energy, so that the sign does not matter."""
+    eq93, eq94 = eq93_and_eq94(list(permutations(range(4))))
+    compare(np.linalg.norm(eq94, 2), np.linalg.norm(eq93, 2))
 
 
 @pytest.mark.parametrize("n, q", [(10, 4), (8, 6), (12, 2)])

@@ -22,7 +22,7 @@ Then, for the topic you work on:
 
 ## Start here
 
-So far the library has the [notation](NOTATION.md) and a few [basic modules](#modules), tested against known results. These papers come next, and anyone can take one:
+So far the library has the [notation](NOTATION.md) and a few [basic modules](#modules). They follow Section 4 of Sárosi's notes, and [benchmarks/syk-basics](benchmarks/syk-basics/README.md) compares each formula with an independent calculation. These papers come next, and anyone can take one:
 
 | Paper | What it adds |
 |---|---|
@@ -53,6 +53,7 @@ pytest
 | `SYK` | The random Hamiltonian for even N and even q: couplings, both parity blocks, energies, and its action on a vector without storing it |
 | `large_n` | The Schwinger-Dyson equations in imaginary time: G, energy, entropy and free energy |
 | `limits` | Closed formulas: conformal G, zero-temperature entropy, large q, and q = 2 |
+| `four_point` | The four-point function at order 1/N: the sum of ladders at any temperature, exact values at finite N, and the kernel in the conformal limit |
 | `chords` | Moments and density of the energies in the double-scaled limit |
 | `conventions` | The factor between the energies here and in each paper |
 

@@ -68,12 +68,12 @@ def moebius_change(ratio):
 
 
 def test_eq165_with_tau34(compare):
-    compare(moebius_change(cross_ratio), 0, atol=1e-14)
+    compare(0, moebius_change(cross_ratio), atol=1e-14)
 
 
 @pytest.mark.xfail(strict=True, reason="The numerator of Eq. 165 is tau_12 tau_34. As printed, tau_24 cancels")
 def test_eq165_printed(compare):
-    compare(moebius_change(printed_cross_ratio), 0, atol=1e-14)
+    compare(0, moebius_change(printed_cross_ratio), atol=1e-14)
 
 
 def correlators_by_definition(n, couplings, beta, times):
@@ -217,29 +217,74 @@ def test_eq172_to_176_ladder(compare):
     compare(f, np.asarray(ours.f)[first, second], atol=1e-8)
 
 
-def normalized(power, q=4, beta=6.0, points=24):
-    """|G12|^power <g g> |G34|^power with <g g> = 2 Q^(-1)/(N (q-1)), and F of Eq. 167 from `ladder`, for one tau_3."""
+def ladder_and_formula(power, q=4, beta=6.0, points=24):
+    r"""F of Eq. 167 from `ladder`, and $\pm|G_{12}|^{power} |G_{34}|^{power}\, 2Q^{-1}/(q - 1)$, for both signs of both times.
+
+    The sign is $\mathrm{sgn}(\tau_{12})\,\mathrm{sgn}(\tau_{34})$, and $Q^{-1}$ is antisymmetric in each pair of times.
+    """
     kernel, g, step, (first, second) = dense_kernel(beta, q, points)
-    column = np.flatnonzero((first == points // 3) & (second == 0))[0]
-    inverse = np.linalg.solve(np.eye(len(kernel)) - kernel, kernel)[:, column]
-    size = np.abs(g[first, second])
-    ours = np.asarray(four_point.ladder(beta, q, tau3=points // 3, points=points).f)[first, second]
-    return size**power * inverse * size[column] ** power / (q - 1) / step**2, ours / (size * size[column])
+    third = points // 3
+    column = np.flatnonzero((first == third) & (second == 0))[0]
+    inverse = np.zeros_like(g)
+    inverse[first, second] = np.linalg.solve(np.eye(len(kernel)) - kernel, kernel)[:, column] / (q - 1) / step**2
+    inverse -= inverse.T
+    off = ~np.eye(points, dtype=bool)
+    size, sign = np.abs(g) + np.eye(points), np.where(off, np.sign(g), 1)  # the diagonal is not used
+    # tau_3 = c and tau_4 = 0, for the index c = `third`.
+    f = np.asarray(four_point.ladder(beta, q, tau3=third, points=points).f)
+    ours = [f / (sign * size * g[third, 0])]
+    formula = [sign * size**power * inverse * size[third, 0] ** power]
+    # tau_3 = 0 and tau_4 = c: subtract c from all times. A fermion that leaves [0, beta) comes back with a minus sign.
+    f = np.asarray(four_point.ladder(beta, q, tau3=points - third, points=points).f)
+    index = np.arange(points) - third
+    wrap = np.where(index < 0, -1, 1)
+    f = -np.outer(wrap, wrap) * f[np.ix_(index % points, index % points)]
+    ours.append(f / (sign * size * g[0, third]))
+    formula.append(-sign * size**power * -inverse * size[0, third] ** power)
+    return tuple(np.concatenate([x[off] for x in side]) for side in (ours, formula))
 
 
 def test_eq169_172_with_the_exponent_q_over_2(compare):
-    compare(*normalized(-4 / 2), rtol=1e-6)
+    compare(*ladder_and_formula(-4 / 2), rtol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="The exponent of G in Eqs. 169 and 172 is -q/2, by Eq. 168, not -2/q")
 def test_eq169_172_printed_exponent(compare):
     """The constant 2/(J^2 (q - 1)), which Eq. 172 leaves out, is included here."""
-    compare(*normalized(-2 / 4), rtol=1e-6)
+    compare(*ladder_and_formula(-2 / 4), rtol=1e-6)
 
 
-def test_ladder_input():
+@pytest.mark.parametrize("q", [4, 6])
+def test_eq172_173_low_temperature(compare, q):
+    """At low temperature the kernel has eigenvalues below -1. There the series of Eq. 173 diverges, and `ladder` does not."""
+    beta, points = 20.0, 48
+    kernel, g, step, (first, second) = dense_kernel(beta, q, points)
+    k = np.linalg.eigvalsh(kernel)
+    assert k[0] < -1.2 and k[-1] < 1
+    column = np.flatnonzero((first == points // 3) & (second == 0))[0]
+    edge = np.abs(g[first, second]) ** ((2 - q) / 2)
+    inverse = np.linalg.solve(np.eye(len(kernel)) - kernel, kernel)[:, column]
+    ours = four_point.ladder(beta, q, tau3=points // 3, points=points)
+    assert ours.residual < 1e-10
+    compare(np.asarray(ours.f)[first, second], edge * inverse * edge[column] / (q - 1) / step**2, rtol=0, atol=1e-7)
+
+
+def test_thermal_average_at_low_temperature(compare):
+    """N = 4 has two energies in each block, +-1 for the coupling 4. At beta = 1000 only the ground states are left.
+
+    psi_i takes a ground state to an excited one, with the energy 2 above, so each product psi_i(t) psi_i(0) gives
+    exp(-2 t)/2.
+    """
+    times = (0.8, 0.79, 0.78, 0.77)
+    four, g12, g34 = four_point.thermal_average(SYK(4), jnp.array([4.0]), 1000.0, times)
+    compare([four, g12, g34], [np.exp(-40) / 4, np.exp(-20) / 2, np.exp(-20) / 2], rtol=1e-8, atol=0)
+
+
+def test_ladder_errors():
     with pytest.raises(ValueError):
         four_point.ladder(1.0, tau3=0)
+    with pytest.raises(RuntimeError, match="did not converge"):
+        four_point.ladder(20.0, tau3=16, max_steps=5)
 
 
 def test_ladder_error_is_second_order(compare):
@@ -271,6 +316,16 @@ def smooth(t):
     return jnp.sin(t[0]) * jnp.exp(0.3 * t[1]) + t[0] * t[1] ** 2
 
 
+def three_point(h, t0=1.9):
+    """The eigenfunction f of Eq. 180."""
+
+    def f(t):
+        d = jnp.abs
+        return jnp.sign(t[0] - t[1]) * d(t0 - t[0]) ** -h * d(t0 - t[1]) ** -h * d(t[0] - t[1]) ** (h - 1)
+
+    return f
+
+
 def test_eq177_algebra(compare):
     t = jnp.array([0.7, -0.4])
     for p, q in ((0, 1), (0, 2), (1, 2)):
@@ -280,21 +335,40 @@ def test_eq177_algebra(compare):
 
 @pytest.mark.parametrize("h", [0.3, 2.0, 3.7])
 def test_eq178_to_180_eigenfunctions(compare, h):
-    def f(t, t0=1.9):
-        d = jnp.abs
-        return jnp.sign(t[0] - t[1]) * d(t0 - t[0]) ** -h * d(t0 - t[1]) ** -h * d(t[0] - t[1]) ** (h - 1)
-
+    f = three_point(h)
     for t in (jnp.array([0.7, -0.4]), jnp.array([2.5, 0.2])):
         compare(casimir(f)(t), h * (h - 1) * f(t))
     assert not np.isclose(casimir(smooth)(t), h * (h - 1) * smooth(t), rtol=0.01)
 
 
-def test_eq178_commutes_with_the_kernel(compare):
-    """The Casimir operator commutes with the generators, and so with the kernel, which is invariant."""
-    t = jnp.array([0.7, -0.4])
+def conformal_kernel(t, q, power=None):
+    """Eq. 171 with the conformal G. With another power of G it is not invariant."""
+    d, power = 1 / q, 2 / q if power is None else power
+    edges = jnp.abs((t[0] - t[1]) * (t[2] - t[3])) ** (-d * (q - 2))
+    lines = [jnp.sign(x) * jnp.abs(x) ** -power for x in (t[0] - t[2], t[1] - t[3])]
+    return -(q - 1) * limits.conformal_b(q) ** q * edges * lines[0] * lines[1]
+
+
+@pytest.mark.parametrize("q", [4, 6])
+def test_eq177_178_commute_with_the_kernel(compare, q):
+    r"""The text after Eq. 177: the generators, and so C, commute with $\tilde K$.
+
+    For the kernel as a function of four times this is $L_p^{(12)} \tilde K = (L_p^{(34)})^T \tilde K$, where the transpose is
+    $-|\tau_{34}|\,(\partial_3 \tau_3^p + \partial_4 \tau_4^p)\,|\tau_{34}|^{-1}$.
+    """
+    x = jnp.array([0.7, -0.4, 1.6, 0.2])
+
+    def sides(p, power=None):
+        left = generator(p)(lambda t: conformal_kernel(jnp.concatenate([t, x[2:]]), q, power))(x[:2])
+
+        def flux(t, k):
+            return t[k] ** p * conformal_kernel(jnp.concatenate([x[:2], t]), q, power) / jnp.abs(t[0] - t[1])
+
+        return left, -jnp.abs(x[2] - x[3]) * sum(jax.grad(flux)(x[2:], k)[k] for k in (0, 1))
+
     for p in (0, 1, 2):
-        a = generator(p)
-        compare(casimir(a(smooth))(t), a(casimir(smooth))(t), rtol=1e-9)
+        compare(*sides(p))
+    assert not np.isclose(*sides(2, power=1.1 * 2 / q), rtol=1e-2)
 
 
 def sine_transform(power):
@@ -313,7 +387,7 @@ def test_eq181_kernel_eigenvalue(compare, q, h):
     d = 1 / q
     convolved = -(sine_transform(-2 * d) ** 2) * sine_transform(h - 2 + 2 * d)  # i^2 from the two factors of G
     ours = (q - 1) * limits.conformal_b(q) ** q * convolved / sine_transform(h - 2 * d)
-    compare(kernel_eigenvalue(h, q), ours, rtol=1e-7)
+    compare(ours, kernel_eigenvalue(h, q), rtol=1e-7)
 
 
 def test_eq181_printed_cases(compare):
@@ -397,6 +471,34 @@ def test_eq184_to_186_printed(compare, expansion):
     compare(left, right, rtol=1e-2)
 
 
+def test_eq186_low_temperature(compare):
+    r"""The full sum of ladders at low temperature approaches Eq. 186, without the term from the double pole.
+
+    For the order 1 > 2 > 3 > 4 the modes with h = 2 depend on tau_12 and tau_34, but not on the distance of the pairs. So
+    the change of F with this distance, here at tau_12 = tau_34 = beta/4, is that of the sum over h_1, h_2, ... In
+    arXiv:1604.07818 (Section 3.4) the double pole cancels against corrections to the modes with h = 2.
+    """
+    k = np.array([8, 7, 6, 5])  # tau_23 = (k - 4) beta/16
+    z = np.sin(np.pi / 4) ** 2 / np.sin(np.pi * k / 16) ** 2
+
+    def change(values):
+        return values[1:] - values[0]
+
+    def full(beta, n):
+        s = four_point.ladder(beta, tau3=n // 4, points=n)
+        assert s.residual < 1e-10
+        second = k * n // 16
+        return change(np.asarray(s.f[second + n // 4, second] / (s.g[second + n // 4, second] * s.g[n // 4, 0])))
+
+    printed = change(four_point.conformal_ladder(z))
+    ladders = [(4 * full(b, 8 * int(b)) - full(b, 4 * int(b))) / 3 for b in (32.0, 64.0, 128.0)]
+    distance = [np.abs(x / printed - 1).max() for x in ladders]
+    assert distance[1] < 0.6 * distance[0] and distance[2] < 0.6 * distance[1]
+    compare(ladders[2], printed, rtol=0.1)
+    with_the_pole = change(np.array([four_point.conformal_ladder(x) + pole_at_two(x, 4) for x in z]))
+    assert np.all(with_the_pole > 3 * ladders[2])
+
+
 @pytest.fixture(scope="module", params=[2, 3, 5])
 def discrete_and_residue(request):
     """The term n of the sum in Eq. 183, and the residue of the integrand of Eq. 184 at h = 2n, for q = 4."""
@@ -431,6 +533,18 @@ def test_eq185_dimensions(compare):
     compare(h[0], 3.7735, rtol=0, atol=1e-4)
     assert np.all((h > 2 / 4 + 1 + 2 * np.arange(1, 7)) & (h < 2 / 4 + 2 + 2 * np.arange(1, 7)))
     assert np.allclose(dimensions(3, 1000), [3, 5, 7], atol=0.01)
+
+
+def test_kernel_slope_and_many_terms(compare):
+    """The slope at a zero of k_c, from the tangent in Eq. 181, and against differences. Many terms do not overflow."""
+    compare(four_point.kernel_slope(2.5), -3 * np.pi / 8)
+    for q in (4, 6):
+        for h in (0.7, 2.0, 3 - 2 / q, 3.7, 7 - 2 / q, 9.1):
+            d = 1e-4
+            values = [kernel_eigenvalue(h + k * d, q) for k in (-2, -1, 1, 2)]
+            difference = (8 * (values[2] - values[1]) - (values[3] - values[0])) / (12 * d)
+            compare(difference, four_point.kernel_slope(h, q), rtol=1e-6)
+    compare(four_point.conformal_ladder(0.5, terms=80), four_point.conformal_ladder(0.5, terms=40), rtol=1e-12, atol=0)
 
 
 def test_eq187_large_dimensions(compare):
@@ -473,6 +587,25 @@ def test_eq190_expansion_of_the_kernel(compare):
             printed = 1 - (x * (x - 1) - h * (h - 1)) / (2 * h - 1) * four_point.kernel_slope(h)
             errors.append(1 / kernel_eigenvalue(x) - printed)
         compare(errors[1] / errors[0], 0.25, atol=0.01)
+
+
+def test_eq189_191_peaked_field(compare):
+    """A field with a narrow weight at h + 0.001, h = h_1: K^(-1) - 1 acts as 1/k - 1, and C as a differential operator.
+
+    Eq. 191 with a minus sign holds up to the relative distance of the weight from h.
+    """
+    h = dimensions(1)[0]
+    x, w = np.polynomial.legendre.leggauss(8)
+    values, weights = h + 1e-3 + 2e-4 * x, w * np.exp(-((2 * x) ** 2))
+
+    def field(t):
+        return sum(weight * three_point(value)(t) for value, weight in zip(values, weights, strict=True))
+
+    t = jnp.array([0.7, -0.4])
+    eigenvalues = 1 / kernel_eigenvalue(values) - 1
+    left = sum(e * a * three_point(v)(t) for e, a, v in zip(eigenvalues, weights, values, strict=True))
+    right = four_point.kernel_slope(h) / (2 * h - 1) * (casimir(field)(t) - h * (h - 1) * field(t))
+    compare(left, -right, rtol=1e-2)
 
 
 def ratio_of_eigenvalues(m):
