@@ -1,0 +1,13 @@
+statement,pairs_compared,pairs_in_other_order,smallest_step
+"Fig. 5(a): F_xx, N increases from top to bottom",600,0,7.09587016101132e-06
+"Fig. 5(b): F_xy, N increases from left to right",600,0,3.72799191705742e-06
+"Fig. 6(a): l_N(t), N increases from bottom to top",600,0,5.19746426892453e-05
+"Fig. 6(c): Eqs. 64, 71 and minus 72 from bottom to top, N = 1e5",300,0,4.14204161391929e-06
+"Fig. 8(a): S_AC, N increases from bottom to top",450,0,8.41364280201873e-05
+"Fig. 8(b): S_AD - (N/2) ln 2, N increases from top to bottom",450,0,9.70867392346975e-05
+"Fig. 8(c): I3, N increases from bottom to top",450,56,-0.00171725115289068
+"Fig. 9(a): S_AC, N = 200, t from bottom to top",600,0,0.020357217513833
+"Fig. 9(b): S_AC at t = 1, lbar = 1 ... 25, N from bottom to top",75,0,0.00337896350024697
+"Fig. 9(c): I3, N = 400, t from top to bottom",1200,95,-1.26358680601336
+"Fig. 10(a): S_AD, N = 200, t = 0 ... 1 from top to bottom",300,0,0.0899568034348022
+"Fig. 10(b): S_AD, N = 200, t = 2 ... 15 from bottom to top",300,1,-0.0304106165796014

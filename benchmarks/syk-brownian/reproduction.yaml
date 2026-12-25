@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
+reproductions:
+  - paper: arxiv/1908.00775
+    version: v2
+    task: LionSR/sykx#syk-brownian
+    kind: numerical
+    outcome: discrepancy
+    coverage: >-
+      Figs. 5 to 13, with N up to 10^6 for the correlators, 10^4 for the entropies of 10 fermions and 2000 for equal
+      regions. The printed numbers and formulas that were tested agree. One sentence about Fig. 10 does not. The drawn
+      curves could not be read. Section V.C and Appendix B were not tested.
+    library: https://github.com/LionSR/sykx/pull/1
+    compute: 2 CPU cores, 7 GB of memory, no GPU
+    runtime: 1.8 hours of wall time, on one core
+    ai:
+      - model: Claude Opus 5.6 (claude-opus-5-6)
+        agent: Claude Code
+        did: Read the paper through a web reader, wrote the library code, the tests and the scripts, ran them, and wrote this record.
+    claims:
+      - target: Eqs. 50, 56, 59, 60, 80 and 88 to 93, the printed method
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/paper_method.csv
+        limits: N = 4 to 16.
+      - target: Eq. 65, the limit of F_xx
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/otoc/n1000000.csv
+      - target: Eq. 66, the limit of F_xy
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/otoc/n1000000.csv
+      - target: Eq. 69, growth rate 4/3 and prefactor 2
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/ledger.csv
+      - target: Eq. 70, data collapse with t* = 3 ln(N)/4
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/ledger.csv
+        limits: The collapse at N = 800 is within 0.004, not exact.
+      - target: Eq. 73, decay time 1.53 +- 0.04 at N = 10^5
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/decay_fits.csv
+        limits: >-
+          The exact value is 1.5001. The fit of the paper depends on the window, which it does not give: windows that end
+          at t >= 20 give 1.520 to 1.543, and earlier ones 1.469 to 1.592.
+      - target: Eqs. A6 and A7, the model with q = 2
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/paper_quadratic.csv
+        limits: N = 4 to 12.
+      - target: Eq. A12, the mean size from the correlators
+        outcome: partial
+        evidence: benchmarks/syk-brownian/data/paper_quadratic.csv
+        limits: Only a consistency check. Both sides come from our code, at N = 50 and 400.
+      - target: Eq. 74, the limit of S_AC
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/entropy_time/n10000.csv
+        limits: For a region of 10 fermions.
+      - target: Eq. A13, the limit of S_AC for q = 2
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/quadratic/entropy_n1000.csv
+        limits: For a region of 10 fermions.
+      - target: Fig. 5
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig5.pdf
+        limits: The limits and the order of the curves agree. The curves are only drawn, and their N could not be read.
+      - target: Fig. 6
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig6.pdf
+        limits: The straight line, the collapse and the order of the curves agree. The fit window is our choice. The curves are only drawn, and their N could not be read.
+      - target: Fig. 7
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig7.pdf
+        limits: The labels (p, n, m) and N could not be read. For our choice the curves of strings of equal length meet after t*.
+      - target: Fig. 8
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig8.pdf
+        limits: Eq. 74, the start of S_AD and the sign of I3 agree. The curves are only drawn, and their N could not be read.
+      - target: Fig. 9
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig9.pdf
+        limits: Calculated at the N and times of the caption. The late curves reach the Haar average. The drawn curves could not be read.
+      - target: Fig. 10
+        outcome: discrepancy
+        evidence: benchmarks/syk-brownian/data/entropy_average/n200.csv
+        limits: >-
+          The text says that the average of S_AD over all regions appears to decrease up to t*(N). In our data it is
+          lowest at t = 1.5 for N = 200, where t* = 3.97, and before t* for every N from 40 to 400. At N = 20 it is lowest
+          after t*. The order of the curves in the caption agrees with our data. The drawn curves could not be read.
+      - target: Fig. 11 and Eqs. A8 and A9, the correlators for q = 2
+        outcome: reproduced
+        evidence: benchmarks/syk-brownian/data/quadratic/otoc_n100.csv
+        limits: The N of the figure could not be read. The formulas agree at N = 10, 20, 50 and 100.
+      - target: Fig. 12
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig12.pdf
+        limits: Eq. A13 and the sign of I3 agree. The curves are only drawn, and their N could not be read.
+      - target: Fig. 13
+        outcome: partial
+        evidence: benchmarks/syk-brownian/figures/fig13.pdf
+        limits: >-
+          N and the times could not be read. For our choice the entropies at finite lbar/N stay below the Haar average, as
+          the text says.
