@@ -6,6 +6,7 @@ python large_n_runs.py checks [SECONDS]   some points of Fig. 11 again on finer 
 python large_n_runs.py hot [SECONDS]      infinite temperature, for Table I of arXiv:1812.08657
 python large_n_runs.py sizes [SECONDS]    q = 4 at the temperatures of the size growth in the pull request syk-operator-size
 python large_n_runs.py curves             Figs. 15 and 16
+python large_n_runs.py limits             cutoffs and failures of the solver in imaginary time and of the thermal kernel
 python large_n_runs.py collect            writes the tables in data/
 
 No new point starts after SECONDS (default 480). Run the command again to go on.
@@ -98,7 +99,7 @@ GRIDS = {
         for change in ({"cutoff": 54.0}, {"length": 56.0}, {"cutoff": 24.0, "length": 18.0})
     ],
     "hot": [Point(q=q, beta_curly_j=0.001) for q in HOT],
-    "sizes": [Point(q=4, beta_curly_j=x) for x in (4.0, 8.0, 16.0)],
+    "sizes": [Point(q=4, beta_curly_j=x) for x in (1.0, 2.0, 4.0, 8.0, 16.0)],
 }
 
 
@@ -133,6 +134,30 @@ def curves():
     write_arrays(DATA / "two_point.nc", data)
 
 
+def solver_limits():
+    """Other grids for the entropy and for k(2, n), and the points where large_n.solve does not converge."""
+    entropy, pairs, failures = [], [], []
+    with jax.enable_x64():
+        for q in (4, 6):
+            beta = 400 / curly_j(q)
+            for points in (2**17, 2**18, 2**19):
+                e = large_n.solve(beta, q, points=points)
+                row = {"q": q, "beta_curly_j": 400, "points": points, "entropy": float(e.entropy)}
+                entropy.append(row | {"energy": float(e.energy), "change": float(e.change)})
+                if points == 2**18:
+                    for count in (100, 200, 400):
+                        k = [chaos.thermal_eigenvalue(e.g, beta, n, q, pairs=count) for n in (2, 3)]
+                        pairs.append({"q": q, "beta_curly_j": 400, "pairs": count, "k_2_2": k[0], "k_2_3": k[1]})
+        for q in (8, 10, 20):
+            for x in (25, 100, 400):
+                e = large_n.solve(x / curly_j(q), q, points=2**16, max_steps=1000)
+                row = {"q": q, "beta_curly_j": x, "steps_at_most": 1000, "change": float(e.change)}
+                failures.append(row | {"converged": bool(e.change < 1e-11)})
+    write_rows(DATA / "entropy_grid.csv", entropy)
+    write_rows(DATA / "kernel_cutoff.csv", pairs)
+    write_rows(DATA / "imaginary_time_convergence.csv", failures)
+
+
 def collect():
     for name, grid in GRIDS.items():
         rows, arrays = [], []
@@ -162,4 +187,4 @@ if __name__ == "__main__":
     if command in GRIDS:
         run_grid(GRIDS[command], float(sys.argv[2]) if len(sys.argv) > 2 else 480)
     else:
-        {"curves": curves, "collect": collect}[command]()
+        {"curves": curves, "limits": solver_limits, "collect": collect}[command]()

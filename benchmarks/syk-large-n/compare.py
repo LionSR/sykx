@@ -1,8 +1,15 @@
 """Compares the runs with the numbers and formulas of the paper, and writes one table for each figure in data/.
 
-Every difference is ours minus paper. Corrections to a leading coefficient are powers of 1/(beta curly J): 1, 2, 3 and so
-on, and h_1 - 2, where h_1 is the first dimension above 2 with k_c(h_1) = 1 (Section 3.2.6 of the paper). `*_error` is the
-change of an extrapolation when the power 3 and one more point are added. Run `python compare.py` for the tables and `python compare.py print` to print them.
+Every difference is ours minus paper. Coefficients at strong coupling come from fits in t = 1/(beta curly J) through the
+points with the smallest t. The powers are those of the theory:
+
+- G, the chaos exponent and the kernel, relative to the leading term: 1, h_1 - 2, 2 and h_1 - 1, where h_1 is the first
+  dimension above 2 with k_c(h_1) = 1. The next one is 3.
+- E and S: integers. The operator with dimension h_1 has no average in the thermal state, so it does not enter at first
+  order.
+
+`*_error` is the change of a coefficient when the next power and one more point are added. data/extrapolation_choices.csv
+has the results for other powers. Run `python compare.py` for the tables and `python compare.py print` to print them.
 """
 
 import sys
@@ -51,17 +58,24 @@ def next_dimension(q):
     return float(dimensions(1, q)[0])
 
 
+def power_fit(t, y, powers, extra, term=0):
+    """One coefficient of a constant plus powers of t, through the points with the smallest t, and its change with the
+    extra powers and as many more points."""
+
+    def fit(exponents):
+        order = np.argsort(t)[: len(exponents) + 1]
+        scale = t[order[-1]]
+        basis = np.stack([(t[order] / scale) ** p for p in (0, *exponents)], axis=1)
+        return np.linalg.solve(basis, y[order])[term] / scale ** (0, *exponents)[term]
+
+    value = fit(powers)
+    return value, abs(fit((*powers, *extra)) - value)
+
+
 def extrapolate(x, y, q):
-    """The value at x = 0 of a fit through the points with the smallest x, and its change with one more power and point."""
-    powers = (1, next_dimension(q) - 2, 2, 3)
-    order = np.argsort(x)
-    x, y = np.asarray(x)[order], np.asarray(y)[order]
-
-    def fit(count):
-        basis = np.stack([x[: count + 1] ** p for p in (0, *powers[:count])], axis=1)
-        return np.linalg.solve(basis, y[: count + 1])[0]
-
-    return fit(3), abs(fit(4) - fit(3))
+    """The value at x = 0 of a coefficient of G, of the chaos exponent or of the kernel, and its error."""
+    h = next_dimension(q)
+    return power_fit(x, y, (1, h - 2, 2, h - 1), (3,))
 
 
 def strong():
@@ -69,7 +83,7 @@ def strong():
     rows, data = table("strong"), read_arrays(DATA / "strong_g.nc")
     theta, x = data.theta.values, 1 / data.beta_curly_j.values
     f = f_0(theta)
-    by_beta, figure_9, figure_12, chaos = [], [], [], []
+    by_beta, figure_9, figure_12, chaos, choices = [], [], [], [], []
     for q in QS:
         mine = sorted((row for row in rows if row["q"] == q), key=lambda row: row["beta_curly_j"])
         beta = np.array([row["beta_curly_j"] for row in mine]) / curly_j(q)
@@ -88,13 +102,12 @@ def strong():
         energy = np.array([row["energy"] for row in mine])
         slope = 2 * np.diff(energy) / np.diff(1 / beta**2)
         t = 1 / beta
-        energy_powers = (2, 3, next_dimension(q))
-        c, c_error = (2 * value for value in power_fit(t, energy, energy_powers, (4,), term=1))
-        e_0, e_0_error = power_fit(t, energy, energy_powers, (4,))
+        c, c_error = (2 * value for value in power_fit(t, energy, (2, 3, 4, 5), (6,), term=1))
+        e_0, e_0_error = power_fit(t, energy, (2, 3, 4, 5), (6,))
         s_0 = limits.zero_temperature_entropy(q)
         entropy = np.array([row["imaginary_entropy"] for row in mine])
-        c_entropy, c_entropy_error = extrapolate(x, (entropy - s_0) * beta, q)
-        free_s_0, free_s_0_error = power_fit(t, entropy, (1, 2, next_dimension(q) - 1), (3,))
+        c_entropy, c_entropy_error = power_fit(t, (entropy - s_0) * beta, (1, 2), (3,))
+        free_s_0, free_s_0_error = power_fit(t, entropy, (1, 2, 3), (4,))
 
         coefficients = (1 - np.array([row["exponent"] for row in mine]) * beta / (2 * np.pi)) / x
         coefficient, coefficient_error = extrapolate(x, coefficients, q)
@@ -151,6 +164,27 @@ def strong():
             }
         )
         formula = alpha_k_factor(q) / k_r_slope(q)
+        h = next_dimension(q)
+        for name, relative, thermal in (
+            ("first version", (1, 2, 3), (2, 3, 4, 5)),
+            ("audited version", (1, h - 2, 2), (2, 3, h)),
+            ("final", (1, h - 2, 2, h - 1), (2, 3, 4, 5)),
+        ):
+            a, k = (power_fit(x, y, relative, ())[0] for y in (alphas, coefficients))
+            heat = 2 * power_fit(t, energy, thermal, (), term=1)[0]
+            choices.append(
+                {
+                    "q": q,
+                    "choice": name,
+                    "powers_of_g": " ".join(f"{p:.4g}" for p in relative),
+                    "powers_of_energy": " ".join(f"{p:.4g}" for p in thermal),
+                    "alpha_g": a,
+                    "c": heat,
+                    "chaos_coefficient": k,
+                    "chaos_relative_difference": k / (formula * a) - 1,
+                    "c_relative_difference": heat * curly_j(q) / (4 * np.pi**2) / (alpha_s_factor(q) * a) - 1,
+                }
+            )
         chaos.append(
             {
                 "q": q,
@@ -168,6 +202,7 @@ def strong():
     write_rows(DATA / "figure9.csv", figure_9)
     write_rows(DATA / "figure12.csv", figure_12)
     write_rows(DATA / "chaos_strong_coupling.csv", chaos)
+    write_rows(DATA / "extrapolation_choices.csv", choices)
     row = next(row for row in figure_12 if row["q"] == 4)
     return [
         ("h_1, q = 4", 3.7735, next_dimension(4), 0),
@@ -187,20 +222,6 @@ def strong():
             )
         ),
     ]
-
-
-def power_fit(t, y, powers, extra, term=0):
-    """One coefficient of a constant plus powers of t, through the points with the smallest t, and its change with the
-    extra powers and as many more points."""
-
-    def fit(exponents):
-        order = np.argsort(t)[: len(exponents) + 1]
-        scale = t[order[-1]]
-        basis = np.stack([(t[order] / scale) ** p for p in (0, *exponents)], axis=1)
-        return np.linalg.solve(basis, y[order])[term] / scale ** (0, *exponents)[term]
-
-    value = fit(powers)
-    return value, abs(fit((*powers, *extra)) - value)
 
 
 def figure_11():
@@ -345,7 +366,8 @@ def infinite_temperature():
 def growth_of_size():
     """The exponent against the growth of operator size in the pull request syk-operator-size (#3).
 
-    data/size_growth_pr3.csv is copied from benchmarks/syk-operator-size/data/infinite_n_growth.csv there. It comes from
+    data/size_growth_pr3.csv has the rows with q = 4 and beta > 0 of benchmarks/syk-operator-size/data/infinite_n_growth.csv
+    there. They come from
     `operator_size.solve_growth`, which solves the equations on a contour in real time. Times and beta are in units of
     1/curly J. The size is fitted by A exp(lambda t) + B + C exp(-lambda t), its form at large q.
     """

@@ -3,6 +3,7 @@
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from scipy.linalg import eigh
 
 from sykx import chaos, large_n, limits, real_time
 from sykx.conventions import curly_j
@@ -42,25 +43,30 @@ def test_strong_coupling():
 
 
 def test_quadrature_in_time():
-    """The kernel as a matrix in time, as in Appendix G of arXiv:1604.07818, with plain sums over both times."""
-    s = real_time.solve(10.0, points=2**12, omega_max=32.0)
-    growth = chaos.exponent(s)
-    lam, middle = float(growth.exponent), s.t.size // 2
-    dt = float(s.t[1] - s.t[0])
-    n = 500
-    g_r = np.asarray(s.retarded[middle:])
-    weights = np.where(np.arange(len(g_r)) == 0, 0.5, 1.0) * dt * np.exp(-lam * dt * np.arange(len(g_r)))
-    # Integrate G_R(u) G_R(u + t) exp(-lambda (u + t/2)) over u.
-    rung = np.array([(weights[: len(g_r) - k] * g_r[: len(g_r) - k] * g_r[k:]).sum() for k in range(2 * n + 1)])
-    rung *= np.exp(-lam * dt * np.arange(2 * n + 1) / 2)
-    window = np.arange(-n, n + 1)
-    potential = 3 * np.asarray(s.wightman[middle + window]) ** 2
-    matrix = np.sqrt(potential[:, None] * potential) * rung[np.abs(window[:, None] - window)] * dt
-    values, vectors = np.linalg.eigh(matrix)
-    assert np.isclose(values[-1], 1, atol=2 * dt**2)  # the trapezoidal rule
-    mode = np.abs(vectors[:, -1]) / np.sqrt(potential)
-    near = np.abs(window) < 100
-    assert np.allclose((mode / mode[n])[near], growth.mode[middle + window[near]], atol=2 * dt**2)
+    """The kernel as a matrix in time, as in Appendix G of arXiv:1604.07818, with plain sums over both times.
+
+    The error of the trapezoidal rule falls as the square of the spacing, and two spacings remove it.
+    """
+    eigenvalues, modes = [], []
+    for refine in (1, 2):
+        s = real_time.solve(10.0, points=2**12 * refine, omega_max=32.0 * refine)
+        growth = chaos.exponent(s)
+        lam, dt, middle = float(growth.exponent), float(s.t[1] - s.t[0]), s.t.size // 2
+        g_r, n = np.asarray(s.retarded[middle:]), 400 * refine
+        weights = np.where(np.arange(len(g_r)) == 0, 0.5, 1.0) * dt * np.exp(-lam * dt * np.arange(len(g_r)))
+        # Integrate G_R(u) G_R(u + t) exp(-lambda (u + t/2)) over u.
+        rung = np.array([(weights[: len(g_r) - k] * g_r[: len(g_r) - k] * g_r[k:]).sum() for k in range(2 * n + 1)])
+        rung *= np.exp(-lam * dt * np.arange(2 * n + 1) / 2)
+        window = np.arange(-n, n + 1)
+        potential = 3 * np.asarray(s.wightman[middle + window]) ** 2
+        matrix = np.sqrt(potential[:, None] * potential) * rung[np.abs(window[:, None] - window)] * dt
+        values, vectors = eigh(matrix, subset_by_index=[2 * n, 2 * n])
+        mode = np.abs(vectors[:, 0]) / np.sqrt(potential)
+        eigenvalues.append(values[0])
+        modes.append((mode / mode[n])[n - 100 * refine : n + 100 * refine + 1 : refine])
+    assert np.isclose((4 * eigenvalues[1] - eigenvalues[0]) / 3, 1, rtol=0, atol=1e-6)
+    ours = np.asarray(growth.mode[middle - 200 : middle + 201 : 2])
+    assert np.allclose((4 * modes[1] - modes[0]) / 3, ours, rtol=0, atol=1e-5)
 
 
 @pytest.mark.parametrize("q", [4, 6])

@@ -103,7 +103,7 @@ def thermal_eigenvalue(g, beta: float, n: int, q: int = 4, *, pairs: int = 400) 
     on functions with $F(\tau_1, \tau_2) = -F(\tau_2, \tau_1)$.
 
     `g` holds G at the midpoints $\tau = (k + 1/2)\beta/$`points`, as in `large_n.solve`. At strong coupling the h = 2 mode
-    has the eigenvalue 1, and $1 - \alpha_K |n|/(\beta\mathcal{J})$ to the next order (Eq. 3.125). `pairs` cuts off the pairs
+    has the eigenvalue 1, and $1 - \alpha_K |n|/(\beta\mathcal{J})$ to the next order (Eq. 3.124). `pairs` cuts off the pairs
     of Matsubara frequencies, and the error falls as a power of it. Compare two values.
     """
     if n < 2:
