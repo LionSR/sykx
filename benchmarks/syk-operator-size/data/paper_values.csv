@@ -1,0 +1,6 @@
+item,value,source,how it was read
+c(4) in Eq. 5.3,0.9,"arXiv:1810.11958v3, Section 5.1, after Eq. 5.3","printed as (2/pi)^(1/4), approximately 0.9; text of the page, 2026-12-24"
+largest error of the large-q approximation,0.10,"arXiv:1810.11958v3, Section 5.1, after Eq. 5.3","printed as 'at worst 10%', largest for q = 4 and large beta curly J; text of the page, 2026-12-24"
+number of values of q in Fig. 7,2,"arXiv:1810.11958v3, Section 5.1","text; the values themselves and the axis range could not be read"
+legend of Fig. 8,t = 0.1; 1; 2; 3; 4,"A. Streicher, PhD thesis, UC Santa Barbara, Fig. 4.8 (escholarship.org/content/qt9pf6p26d)","legend in the text of the thesis; same caption as Fig. 8; the value of beta and q could not be read"
+legend of Fig. 9,beta = 0; 1; 2; 4; 8; 16,"A. Streicher, PhD thesis, UC Santa Barbara, Fig. 4.9 (escholarship.org/content/qt9pf6p26d)","legend in the text of the thesis; same caption as Fig. 9"
