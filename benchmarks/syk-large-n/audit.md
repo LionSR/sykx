@@ -161,3 +161,140 @@ By the author of the record, by finding:
 14. The test uses two spacings and has a tolerance of 1e-6.
 15. The README says that the table is a selection and names the rest.
 16. The README of the repository is left to the maintainer, because the task allows no change to it. The pull request lists what to add.
+
+# Second audit
+
+## Second audit of the syk-large-n record (arXiv:1604.07818v1)
+
+**Commit audited:** `7cdc678340704786dd321db622c68f0040e614a7`, branch `claude/syk-large-n`.
+
+**Scope:** the changes since `ff63e37` in `benchmarks/syk-large-n/`, `src/sykx/chaos.py` and `test/test_chaos.py`.
+
+**Auditor:** Claude Opus 5.6 (`claude-opus-5-6`), the same session as the first audit and the same model as the author. I proposed several of the changes that I check here, the integer powers and a tolerance of one digit among them. This is not an independent review.
+
+### Summary
+
+- **All four medium findings of the first audit are resolved or nearly so.** Of the 16 findings, 13 are resolved, 2 partly, and 1 is not.
+- **All numbers I compared in `README.md` and `reproduction.yaml` match `data/`**, and the tables regenerate byte for byte.
+- **The new powers are right.** New points at stronger coupling confirm the extrapolated values.
+- **No remaining finding changes a comparison with a printed number.** Two findings change a claim about the record itself: where the "first version" results come from, and the size of some stated errors.
+
+### What I ran
+
+Everything ran in a scratch directory on a copy of the commit. No file in the repository changed.
+
+| Check | Result |
+|---|---|
+| `compare.py` on the copy | all files in `data/` identical |
+| Run tables against the cached runs (168 rows) | identical |
+| `figures.py` on the copy | all six PNG files identical |
+| `size_growth_pr3.csv` against its source at 7bd599b | exactly the rows with q = 4 and β > 0 |
+| Tests of the two modules | 19 passed |
+| `test_quadrature_in_time` with a rung factor wrong by 0.7% | fails now; it passed before |
+| First report in `audit.md` | identical to the author's copy of my report, apart from heading levels |
+| **New point from scratch:** q = 8, β𝒥 = 25, own solver without `sykx` | E = −0.0037232333986 J, saved −0.0037232333994 J; λ_L = 0.05668776308 J, saved 0.05668776443 J (2.4e-8 relative) |
+| New points at β𝒥 = 566 and 800, and those from 71 to 400 again, for q = 2.5, 4, 6 and 10, iterated to a change of 2e-14 instead of 1e-11 | see finding 2 |
+| Grid error of the entropy at q = 4, carried through the extrapolation | −1.0e-8 of the −1.2e-8 in S₀ |
+
+Two attempts failed first. My solver reached a wrong solution at q = 8 until I started it from a decaying function. New points with the default tolerance were too noisy to use, and those for q = 20 did not finish in time.
+
+### 1. The 16 findings
+
+| Finding | Status | Evidence |
+|---|---|---|
+| 1. Headline | resolved | README.md:9 names the numbers; the edge exponent is given as partial |
+| 2. Use of `matched` | resolved, with gaps in the definitions | README.md:32-34; finding 4 below |
+| 3. Power T^{h₁} in the energy | resolved | `compare.py:105`; Eq. 5.181 now holds within 2.3e-6 instead of 2.1e-4 |
+| 4. One-sided disclosure | partly | all choices are shown, good and bad; the origin of the "first version" is not stated (finding 1 below) |
+| 5. α_G at q = 6 | resolved | a rule and a separate claim; see finding 3 below |
+| 6. Undisclosed subset | resolved | data and README agree |
+| 7. Upper edge | resolved | 1.477 J |
+| 8. Sign | resolved | −2.3e-6 to +1.0e-6 |
+| 9. Meaning and size of ± | partly | the meaning is clear; some errors are still too small (finding 2 below) |
+| 10. `audit.md` missing | resolved | |
+| 11. Methods and code differ | resolved | |
+| 12. Evidence not stored | resolved | `kernel_cutoff.csv`, `imaginary_time_convergence.csv` |
+| 13. Docstring | resolved | cites Eq. 3.124 |
+| 14. Loose test | resolved | tolerance 1e-6, two spacings |
+| 15. Ranges left out | resolved | the README says that the table is a selection |
+| 16. Main README | not resolved | see finding 5 below |
+
+### 2. The new fits
+
+**The reason is right.** A conformal operator other than the identity has no average in the thermal state, so the first irrelevant operator enters E and S only at second order. It enters G at first order. The powers 1, h₁ − 2, 2 and h₁ − 1 are then all those below 3.
+
+**The choices are reported fairly.** The README says that the powers changed twice after results were seen. The table also shows where the first version did better, at q = 2.5 and 3. "No digit that the paper prints depends on the choice" is true. The one problem is the origin of the first version (finding 1).
+
+**The errors are mostly plausible.** With points up to β𝒥 = 800 the difference in Eq. 3.166 at q = 2.5 falls from 3.2e-5 to 2.3e-6. It was an error of the extrapolation, as the stated error said. Some other errors are too small (finding 2).
+
+### 3. Numbers against the data
+
+**Yes.** I checked the ledger, every table, the prose and `reproduction.yaml`.
+
+### 4. The rules for the verdicts
+
+**Sound in substance, with gaps.** They separate a match with the paper from a comparison with a first-order formula and from a test between two of our results. The verdict on the edge exponent is stricter than the rule requires, for a stated reason. The gaps are in findings 3 and 4. README and `reproduction.yaml` agree on the outcome and on every number, and differ in the word for Fig. 11, left.
+
+### 5. Rerun
+
+**Yes, it matches.** See the q = 8 point above.
+
+### 6. Findings, by severity
+
+**1. Low to medium. The "first version" is a reconstruction. Changes a claim about the record.**
+README.md:149 and `extrapolation_choices.csv` present its results as those of an earlier version. No commit contains it: every version of `compare.py` that I found, including ac6d889 and unreachable commits, already has h₁ − 2 and T^{h₁}. Its rows are computed now (`compare.py:169`), and its energy fit is the same as in the final version, (2, 3, 4, 5). So the row "c, first version" at README.md:156 differs from the final row only through α_G. I cannot tell which powers the first version used for the energy.
+*Fix:* say that the rows were recomputed with integer powers and that the original output was not kept.
+
+**2. Low to medium. Some stated errors are too small. Changes the ± of two ledger rows.**
+
+| Quantity | Stated | With tighter convergence and points up to β𝒥 = 800 |
+|---|---|---|
+| α_G, q = 10 (README.md:41) | 0.1336041 ± 0.0000001; 1.2e-8 in `figure9.csv` | 0.1336038 |
+| c, q = 4 (README.md:46) | 0.3960169 ± 0.0000001 | 0.3960168 |
+| α_G, q = 2.5 (`figure9.csv`) | 0.11992909 ± 0.00000001 | 0.11992913 |
+
+- α_G for q = 4 and 6, and the slope of λ_L for q = 2.5, 4 and 10, stay within their errors. The slope for q = 6 moves by 1.2 times its error.
+- The change between two fits is sometimes small by accident: `figure9.csv` gives 6.6e-10 for q = 12.
+- For q = 4 the tolerance of the iteration, 1e-11, matters. It alone moves c by 1.4e-7, more than the stated error, because the extrapolation enlarges it.
+- For q = 4 to 6 the two values of c, from the energy and from the entropy, differ by about twice the stated error.
+
+*Fix:* state ± as an estimate that can be too small by a factor of a few, quote at least 5e-7 for α_G, or converge the runs further.
+
+**3. Low. The tolerance was chosen after the comparison.** README.md:32 allows one unit of the last printed digit. Every other printed number with verdict `matched` agrees within half a unit, so only q = 6 needs this. The README is open about the digit, but not about when the rule was made.
+*Fix:* add one sentence.
+
+**4. Low. The definitions do not cover three rows.**
+- README.md:42 and 43 (Padé formula, α_K) test statements such as "within about 1%". They are neither a printed digit nor a formula tested within our errors.
+- README.md:52 (Fig. 11, left) is "consistent", which is defined for formulas of first order at strong coupling. Its formula is the limit of large q. `reproduction.yaml:50` calls the same comparison `reproduced`.
+
+*Fix:* extend the definitions to approximate statements of the paper and to the limit of large q.
+
+**5. Low. The main README is still out of date, and the reason given is not yet true.** `audit.md:163` says that the pull request lists what to add. When I checked, the description of #5 was still the one of the first commit.
+*Fix:* update the description.
+
+**6. Low. Not every route covers every q.** README.md:10 lists four routes to α_G and then says "For every q from 3 to 20 the values agree". The kernel in imaginary time was used only for q = 3 to 6.
+
+**7. Low. A verdict without its yardstick.** README.md:59 calls Fig. 15 consistent because the difference is 19 times smaller at 5 times the coupling. It does not say what is expected. A term of second order gives 25.
+
+**8. Low. The list of open checks is incomplete.** README.md:183 leaves out Fig. 13. It also does not say that the condition in `mission.yaml`, every numerical figure for q = 4 compared, is not met yet.
+
+**9. Low. The next power of the energy.** For q ≥ 8 it is 2h₁ − 1 (5.4 to 5.9), from the irrelevant operator at second order, and not 6 (`compare.py:105`). At q = 20 this raises the estimated error of c from 7.6e-7 to 1.0e-6. No quoted digit changes.
+
+### Still open
+
+- Nobody has compared the drawn curves of Figs. 9, 11, 12, 13, 15 and 16. The outcome `partial` is right.
+- The position of the band at the edge is unknown.
+- No person and no other model has reviewed the record.
+
+Model: Claude Opus 5.6 (`claude-opus-5-6`)
+
+# What changed after the second audit
+
+By the author of the record, by finding. These changes weaken or explain statements and change no result, so there was no third audit.
+
+1. The README says that the output of the first version was not committed and that its rows are computed again. Its powers were 1, 2, 3 for G and 2, 3, 4, 5 for the energy.
+2. The ledger gives larger errors, and the README says why the ones in the tables can be too small. The tables keep the change between two fits.
+3. and 4. The definitions of the verdicts say when the tolerance was chosen, and cover approximate statements and the limit of large q.
+5. The description of the pull request lists what to add to the README of the repository.
+6., 7. and 8. Corrected.
+9. The error of c uses the power 2h₁ − 1 where it is below 6.

@@ -102,8 +102,10 @@ def strong():
         energy = np.array([row["energy"] for row in mine])
         slope = 2 * np.diff(energy) / np.diff(1 / beta**2)
         t = 1 / beta
-        c, c_error = (2 * value for value in power_fit(t, energy, (2, 3, 4, 5), (6,), term=1))
-        e_0, e_0_error = power_fit(t, energy, (2, 3, 4, 5), (6,))
+        # At second order the operator with dimension h_1 does enter the energy, as T^(2 h_1 - 1).
+        following = min(6, 2 * next_dimension(q) - 1)
+        c, c_error = (2 * value for value in power_fit(t, energy, (2, 3, 4, 5), (following,), term=1))
+        e_0, e_0_error = power_fit(t, energy, (2, 3, 4, 5), (following,))
         s_0 = limits.zero_temperature_entropy(q)
         entropy = np.array([row["imaginary_entropy"] for row in mine])
         c_entropy, c_entropy_error = power_fit(t, (entropy - s_0) * beta, (1, 2), (3,))
@@ -167,7 +169,7 @@ def strong():
         h = next_dimension(q)
         for name, relative, thermal in (
             ("first version", (1, 2, 3), (2, 3, 4, 5)),
-            ("audited version", (1, h - 2, 2), (2, 3, h)),
+            ("first audit", (1, h - 2, 2), (2, 3, h)),
             ("final", (1, h - 2, 2, h - 1), (2, 3, 4, 5)),
         ):
             a, k = (power_fit(x, y, relative, ())[0] for y in (alphas, coefficients))
