@@ -76,11 +76,12 @@ def grid(points: int, omega_max: float):
 def _large_q(beta, q, t):
     r"""$2\,\mathrm{Re}\,G^>$ from $G = \frac{1}{2} [\cos\frac{\pi v}{2} / \cos \pi v(\frac{1}{2} - \frac{\tau}{\beta})]^{2/q}$ at
     $\tau = it$, with v from Eq. 2.19."""
-    a = beta * jnp.sqrt(q / 2.0 ** (q - 1)) / 2
+    curly_j = jnp.sqrt(q / 2.0 ** (q - 1))
+    a = beta * curly_j / 2
     y = jnp.pi / 2 * a / (a + jnp.pi / 2)
     for _ in range(6):  # Newton's method for y = pi v/2 = a cos y
         y -= (y - a * jnp.cos(y)) / (1 + a * jnp.sin(y))
-    z = y * (2 * jnp.abs(t) / beta - 1j)
+    z = curly_j * jnp.cos(y) * jnp.abs(t) - 1j * y  # 2 y/beta = curly J cos y holds at beta = 0, too
     log_cosh = z + jnp.log1p(jnp.exp(-2 * z)) - jnp.log(2)
     return jnp.exp((jnp.log(jnp.cos(y)) - log_cosh) * 2 / q).real
 

@@ -29,9 +29,11 @@ def test_large_q(beta_curly_j):
 
 @pytest.mark.parametrize(("q", "printed"), [(4, 0.620), (7, 0.799), (10, 0.863)])
 def test_infinite_temperature(q, printed):
-    r"""$\lambda_L/(2\mathcal{J})$ as printed in Table I of arXiv:1812.08657."""
-    x = 1e-3
-    assert np.isclose(exponent(x, q, 2**13) * np.pi / x, printed, rtol=0, atol=6e-4)
+    r"""$\lambda_L/(2\mathcal{J})$ at $\beta = 0$, as printed in Table I of arXiv:1812.08657."""
+    s = real_time.solve(0.0, q, points=2**13, omega_max=45 * curly_j(q))
+    assert s.change < 1e-11
+    assert s.energy == 0
+    assert np.isclose(chaos.exponent(s, q).exponent / (2 * curly_j(q)), printed, rtol=0, atol=6e-4)
 
 
 def test_strong_coupling():
