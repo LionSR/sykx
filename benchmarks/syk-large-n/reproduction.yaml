@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
+reproductions:
+  - paper: arxiv/1604.07818
+    version: v1
+    task: LionSR/sykx#syk-large-n
+    kind: numerical
+    outcome: partial
+    coverage: >-
+      Every numerical figure for q = 4 (Figs. 9, 11, 12, 13, 15 and 16) is calculated, Figs. 9, 11 and 12 also for other q
+      up to 20 and at large q. The printed numbers of the large-N solution and the relations between them agree, and so does
+      the growth of the number of levels at the center of the spectrum. At its edge the comparison is partial, because the
+      paper does not define the band. The numerical curves of the paper exist only as drawings, which could not be read, so
+      there is no comparison with them.
+    library: https://github.com/LionSR/sykx/pull/5
+    compute: 2 CPU cores, 8 GB of memory, no GPU
+    runtime: "1.7 hours of wall time for the runs, and 1.2 hours for spectra that were computed twice"
+    ai:
+      - model: Claude Opus 5.6 (claude-opus-5-6)
+        agent: Claude Code
+        did: Read the paper through a web reader, wrote the library code, the tests and the scripts, ran them, and wrote this record.
+      - model: Claude Opus 5.6 (claude-opus-5-6)
+        agent: Claude Code, a separate session
+        did: Audited the record with a solver of its own (audit.md).
+    claims:
+      - target: alpha_G for q = 4, 8 and 10 (Fig. 9 caption and Appendix G)
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/figure9.csv
+      - target: alpha_G for q = 6 (Fig. 9 caption and Appendix G)
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/figure9.csv
+        limits: >-
+          Within one unit of the last printed digit. We find 0.173759, which rounds to 0.1738, and the paper prints 0.1737.
+      - target: Fig. 9
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure9.csv
+        limits: >-
+          Compared with the printed values and the Padé formula G.237, which is within 1.1% of ours. The drawn curves could
+          not be read. alpha_K is also found directly from the kernel for q = 3 to 6.
+      - target: Eq. 3.167, the first correction to the chaos exponent for q = 4
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/chaos_strong_coupling.csv
+        limits: Extrapolated from beta J = 25 to 400 (curly J).
+      - target: Eq. 3.166, the first correction to the chaos exponent for general q
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/chaos_strong_coupling.csv
+        limits: >-
+          A relation between two of our own results, for twelve values of q from 2.5 to 20. They differ by 4 parts in 10^6 or
+          less for q from 3 to 20, and by 3 parts in 10^5 for q = 2.5.
+      - target: Fig. 11, left panel (large q)
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/figure11_left.csv
+        limits: >-
+          Compared with Eq. 3.160. Our values are extrapolated from q = 32 and 64 and differ by at most 0.00026.
+      - target: Fig. 11, right panel (q = 4)
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure11_right.csv
+        limits: >-
+          The curve, Eq. 3.166, is the first order at strong coupling, and ours approaches it as the next order should. The
+          circles of the paper could not be read.
+      - target: The specific heat c = 0.396 N/J for q = 4 (below Eq. 5.181)
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/figure12.csv
+      - target: Fig. 12, the coefficient alpha_S from alpha_G and from the specific heat
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure12.csv
+        limits: >-
+          The agreement of the two that the figure shows is confirmed for 12 values of q, within 3 parts in 10^6. The drawn
+          points could not be read.
+      - target: Eq. 2.33, the entropy at zero temperature
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/figure12.csv
+        limits: For q = 2.5, 3, 4, 5 and 6.
+      - target: Fig. 13, the spectrum for N = 32
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure13.csv
+        limits: One realization, with other random couplings than the paper. The drawn histogram could not be read.
+      - target: The number of levels at the center in a band of width 0.3 J, exp(0.33 N) (Section 5)
+        outcome: reproduced
+        evidence: benchmarks/syk-large-n/data/level_count_fits.csv
+        limits: exp(0.331 N) from N = 24 to 32, for energies within 0.15 J of zero.
+      - target: The number of levels at the edge in a band of width 0.3 J, exp(0.24 N) (Section 5)
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/level_count_fits.csv
+        limits: >-
+          exp(0.246 N), with an error of 0.004, for the lowest and highest 0.3 J of each spectrum. The paper does not say
+          where its band is. The band next to ours gives 0.275.
+      - target: Fig. 15, G on the thermal circle at beta J = 10 and 50
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure15.csv
+        limits: >-
+          Ours approaches the two formulas in the figure as it should at strong coupling. The numerical curves could not be
+          read.
+      - target: Fig. 16, G_R and G_lr at beta J = 10
+        outcome: partial
+        evidence: benchmarks/syk-large-n/data/figure16.csv
+        limits: >-
+          Ours approaches the two formulas in the figure as it should at strong coupling. The numerical curves could not be
+          read.
